@@ -1,5 +1,9 @@
 # RecoSeal
 
+[![ci](https://github.com/DiveshK007/Sealette/actions/workflows/ci.yml/badge.svg)](https://github.com/DiveshK007/Sealette/actions/workflows/ci.yml) ![testnet](https://img.shields.io/badge/network-qorechain--diana%20testnet-9e2a2b) ![license](https://img.shields.io/badge/license-MIT-blue)
+
+![RecoSeal cover](docs/media/cover.png)
+
 **A recommendation letter sealed to one office's `qor1`. Only that office can open it. A public hash on chain stops the writer from quietly swapping the text later.**
 
 QoreChain *Build Before Q-Day* · **Encrypted Apps** · **testnet `qorechain-diana` only. Test QOR has no value.**
