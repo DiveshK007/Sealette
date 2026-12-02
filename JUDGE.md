@@ -2,7 +2,7 @@
 
 Sealette, formerly RecoSeal. The memo prefix is still `recoseal-letter-v1`. The chain tx below is unsalted v1.
 
-Links: fest page https://build.qorechain.io/p/recoseal · live site https://recoseal.vercel.app · proof https://recoseal.vercel.app/proof · judges https://recoseal.vercel.app/judges · video https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4
+Links: fest page https://build.qorechain.io/p/sealette · live site https://recoseal.vercel.app · proof https://recoseal.vercel.app/proof · judges https://recoseal.vercel.app/judges · video https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4
 
 0. Open `/judges` and `/proof`. `/proof` re-reads the commit and the key rows from testnet REST.
 1. Open [PROOF.md](PROOF.md). Click the **letter commit** tx: the memo is `recoseal-letter-v1:<sha256>`, sender = writer, receiver = office.

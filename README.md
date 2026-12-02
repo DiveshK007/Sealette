@@ -10,7 +10,7 @@ Formerly RecoSeal. The memo prefix on chain is still `recoseal-letter-v1`. Produ
 
 QoreChain *Build Before Q-Day* · **Encrypted Apps** · **testnet `qorechain-diana` only. Test QOR has no value.**
 
-**Fest page:** https://build.qorechain.io/p/recoseal · **Live:** https://recoseal.vercel.app · **Proof:** https://recoseal.vercel.app/proof
+**Fest page:** https://build.qorechain.io/p/sealette · **Live:** https://recoseal.vercel.app · **Proof:** https://recoseal.vercel.app/proof
 
 Built on the official [Workshop 3 QoreSeal demo](https://github.com/qorechain/build-before-qday/tree/main/workshop-3/01-qoreseal) (Apache-2.0, credited in [`apps/seal/NOTICE.md`](apps/seal/NOTICE.md)).
 Kits: `@qorechain/qoreseal` 0.1.0, `@qorechain/qoresign` 0.1.0.

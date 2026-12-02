@@ -29,7 +29,7 @@ Attach: `docs/media/recoseal-demo-720p.mp4`.
 
 > People's Choice voting for Build Before Q-Day is open on QoreX until 15 Dec.
 >
-> If a letter only one office can open sounds useful, RecoSeal is here: https://build.qorechain.io/p/recoseal
+> If a letter only one office can open sounds useful, RecoSeal is here: https://build.qorechain.io/p/sealette
 >
 > #BuildBeforeQDay
 

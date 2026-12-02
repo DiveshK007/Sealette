@@ -1,6 +1,6 @@
 # Fest page: copy-paste fields
 
-Submitted: https://build.qorechain.io/p/recoseal (created 2 Dec 2026, 22:28 IST; kits and features Verified on Check again).
+Submitted: https://build.qorechain.io/p/sealette (created 2 Dec 2026, 22:28 IST; kits and features Verified on Check again).
 
 ## Locked state (2 Dec 2026, ~23:00 IST)
 
