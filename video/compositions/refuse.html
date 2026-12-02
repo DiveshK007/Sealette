@@ -1,43 +1,83 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; }
-    #rf-term { position: absolute; left: 100px; top: 120px; width: 1720px; height: 720px; background: #0f1015; border: 2px solid #343641; border-radius: 18px; overflow: hidden; }
-    .rf-bar { height: 52px; background: #1d1f26; display: flex; align-items: center; gap: 12px; padding: 0 22px; font: 28px Inter, sans-serif; color: #a49d91; }
-    .rf-bar i { width: 16px; height: 16px; border-radius: 50%; background: #3a3c47; display: inline-block; }
-    .rf-group { position: absolute; left: 34px; right: 34px; top: 78px; } #rf-gb { top: 190px; } .rf-group { font: 28px/1.5 "JetBrains Mono", monospace; word-break: break-all; }
-    .rf-l { opacity: 0; } .rf-dim { color: #a49d91; } .rf-bad { color: #ff7b72; font-weight: 700; } .rf-new { color: #ff7b72; } .rf-old { color: #5cc982; }
-    #rf-note { position: absolute; right: 100px; top: 64px; font: 28px Inter, sans-serif; color: #a49d91; }
-    #rf-stamp { position: absolute; left: 0; right: 0; top: 870px; text-align: center; font: 700 120px/1 "EB Garamond", serif; color: #ff7b72; letter-spacing: .04em; }
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; overflow: hidden; }
+    #rf-wrap { position: absolute; inset: 0; }
+    #rf-env { position: absolute; left: 200px; top: 200px; width: 560px; height: 360px; }
+    .rf-body { position: absolute; inset: 0; background: #e6dcc6; border-radius: 16px; box-shadow: 0 40px 90px rgb(0 0 0 / .5); }
+    .rf-front { position: absolute; inset: 0; border-radius: 16px; background: linear-gradient(160deg, #efe6d2, #ddd1b8); clip-path: polygon(0 30%, 50% 70%, 100% 30%, 100% 100%, 0 100%); }
+    .rf-flap { position: absolute; left: 0; top: 0; width: 560px; height: 230px; background: #d8cbb0; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+    #rf-seal { position: absolute; left: 230px; top: 140px; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #d4504d, #9e2a2b 58%, #5f1617); }
+    #rf-lock { position: absolute; left: 820px; top: 270px; padding: 18px 30px; border-radius: 14px; background: #3a1614; border: 3px solid #ff7b72; color: #ff7b72; font: 700 44px Inter, sans-serif; }
+    #rf-cursor { position: absolute; left: 0; top: 0; width: 64px; height: 64px; }
+    #rf-tag { position: absolute; left: 54px; top: 52px; padding: 6px 16px; border-radius: 8px; background: #a3271f; color: #fff; font: 700 28px Inter, sans-serif; white-space: nowrap; }
+    #rf-click { opacity: 0; position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 4px solid #ff7b72; }
+    #rf-letter { position: absolute; left: 860px; top: 150px; width: 840px; height: 300px; background: #f5efe3; color: #2b2b30; border-radius: 12px; padding: 40px 48px;
+      box-shadow: 0 40px 90px rgb(0 0 0 / .5); font: 40px/1.4 "EB Garamond", serif; }
+    #rf-la, #rf-lb { position: absolute; }
+    .rf-l { position: absolute; left: 48px; right: 48px; top: 40px; }
+    .rf-not { color: #c62828; font-weight: 700; }
+    #rf-chip { position: absolute; left: 860px; top: 480px; padding: 12px 24px; border-radius: 999px; background: #2b2412; border: 2px solid #f0b44c; color: #f0b44c; font: 700 30px Inter, sans-serif; }
+    .rf-lab { position: absolute; left: 200px; font: 700 28px Inter, sans-serif; letter-spacing: .1em; color: #a49d91; }
+    .rf-strip { position: absolute; left: 200px; font: 700 36px "JetBrains Mono", monospace; color: #ece6da; }
+    #rf-l1 { top: 640px; } #rf-a { top: 680px; }
+    #rf-l2 { top: 770px; } #rf-b { top: 810px; }
+    #rf-stamp { position: absolute; left: 0; right: 0; top: 890px; text-align: center; font: 700 150px/1 "EB Garamond", serif; color: #ff7b72; letter-spacing: .05em; }
+    #rf-ring { position: absolute; left: 960px; top: 960px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; border: 5px solid #ff7b72; }
   </style>
   <div id="root" data-composition-id="refuse" data-width="1920" data-height="1080">
-    <div id="rf-note" class="clip" data-start="0" data-duration="8.4">Replay of the recorded testnet run · evidence/m2-recoseal/run.txt</div>
-    <div id="rf-term" class="clip" data-start="0" data-duration="8.4">
-      <div class="rf-bar"><i></i><i></i><i></i>&nbsp; qorechain-diana (testnet)</div>
-      <div id="rf-ga" class="rf-group">
-        <div id="rf-a1" class="rf-l">$ node recoseal.mjs open eve</div>
-        <div id="rf-a2" class="rf-l rf-bad">CANNOT OPEN: eve holds none of the keys this letter was sealed to</div>
+    <div id="rf-wrap" class="clip" data-start="0" data-duration="8.4">
+      <div id="rf-env"><div class="rf-body"></div><div class="rf-front"></div><div class="rf-flap"></div><div id="rf-seal"></div></div>
+      <div id="rf-lock">🔒 CANNOT OPEN</div>
+      <div id="rf-letter">
+        <div id="rf-la" class="rf-l">To the Admissions Office: I recommend A. Student for the internship.</div>
+        <div id="rf-lb" class="rf-l">To the Admissions Office: I do <span class="rf-not">NOT</span> recommend A. Student.</div>
       </div>
-      <div id="rf-gb" class="rf-group">
-        <div id="rf-b1" class="rf-l">$ node recoseal.mjs swap alice bob samples/swapped.txt</div>
-        <div id="rf-b2" class="rf-l rf-dim">swapped letter sealed to bob, reusing commit 0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0</div>
-        <div id="rf-b3" class="rf-l">$ node recoseal.mjs open bob</div>
-        <div id="rf-b4" class="rf-l">  "To the Admissions Office: I do NOT recommend A. Student. Demo swapped letter, testnet only."</div>
-        <div id="rf-b5" class="rf-l"><span class="rf-dim">sha256 of letter   </span><span class="rf-new">390e210e8c8c1a494f71f164420ef8807fcd68c26037120474b76bf429d99fe3</span></div>
-        <div id="rf-b6" class="rf-l"><span class="rf-dim">sha256 on chain    </span><span class="rf-old">1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565</span><span class="rf-dim">  (block 11155919)</span></div>
-        <div id="rf-b7" class="rf-l rf-bad">REFUSED: letter does not match the writer's on-chain commit</div>
+      <div id="rf-chip">⛓ reusing the old commit · block 11,155,919</div>
+      <div id="rf-l1" class="rf-lab">SHA-256 OF THE SWAPPED LETTER</div>
+      <div id="rf-a" class="rf-strip"></div>
+      <div id="rf-l2" class="rf-lab">SHA-256 ON CHAIN</div>
+      <div id="rf-b" class="rf-strip"></div>
+      <div id="rf-stamp">REFUSED ✕</div>
+      <div id="rf-ring"></div>
+      <div id="rf-click"></div>
+      <div id="rf-cursor">
+        <svg width="64" height="64" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="#fff" stroke="#15161b" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        <div id="rf-tag">Eve (outsider)</div>
       </div>
     </div>
-    <div id="rf-stamp" class="clip" data-start="6.1" data-duration="2.3">REFUSED</div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#rf-term", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0);
-    tl.fromTo("#rf-a1", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "steps(18)" }, 0.2);
-    tl.fromTo("#rf-a2", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 1.5);
-    tl.fromTo("#rf-b1", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "steps(24)" }, 2.5);
-    [["#rf-b2", 3.2], ["#rf-b3", 3.6], ["#rf-b4", 4.0], ["#rf-b5", 4.6], ["#rf-b6", 5.2], ["#rf-b7", 6.1]].forEach(([id, t]) => tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.15 }, t));
-    tl.fromTo("#rf-stamp", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.22, ease: "power4.in" }, 6.1);
-    tl.to(["#rf-term", "#rf-stamp", "#rf-note"], { opacity: 0, duration: 0.25 }, 8.1);
+    // Real values from evidence/m2-recoseal/run.txt
+    const A = "390e210e8c8c1a494f71f164420ef8807fcd68c26037120474b76bf429d99fe3", B = "1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565";
+    const spans = (id, s) => { const el = document.querySelector(id); el.textContent = ""; return Array.from(s, (c) => { const sp = document.createElement("span"); sp.textContent = c; el.appendChild(sp); return sp; }); };
+    const sa = spans("#rf-a", A), sb = spans("#rf-b", B);
+    const wave = { v: 0 };
+    const paint = () => { const k = Math.floor(wave.v * 64); for (let i = 0; i < 64; i++) { const c = i < k ? (A[i] === B[i] ? "#5cc982" : "#ff7b72") : "#ece6da"; sa[i].style.color = c; sb[i].style.color = c; } };
+    paint();
+    tl.fromTo("#rf-wrap", { x: 260, opacity: 0, filter: "blur(14px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0);
+    // Eve tries to open the letter.
+    tl.fromTo("#rf-cursor", { x: 1500, y: 950, opacity: 0 }, { x: 480, y: 360, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.2);
+    tl.fromTo("#rf-click", { x: 480, y: 360, scale: 0.5, opacity: 1 }, { x: 480, y: 360, scale: 5, opacity: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, 0.85);
+    tl.fromTo("#rf-env", { x: 0 }, { x: 18, duration: 0.045, yoyo: true, repeat: 7, ease: "none" }, 0.9);
+    tl.fromTo("#rf-lock", { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.2, ease: "expo.out" }, 0.95);
+    tl.to("#rf-cursor", { x: 1700, y: 1050, opacity: 0, duration: 0.5, ease: "power2.in" }, 1.8);
+    tl.to("#rf-lock", { opacity: 0, y: -30, duration: 0.25 }, 2.0);
+    // The writer swaps the letter: it glitches into a different one.
+    tl.fromTo("#rf-letter", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 2.1);
+    tl.fromTo("#rf-lb", { opacity: 0 }, { opacity: 0, duration: 0.01 }, 0);
+    tl.fromTo("#rf-letter", { x: 0, textShadow: "0 0 0 rgba(0,0,0,0)" }, { x: 14, textShadow: "7px 0 #ff2d55, -7px 0 #00c8ff", duration: 0.05, yoyo: true, repeat: 7, ease: "none" }, 2.6);
+    tl.to("#rf-la", { opacity: 0, duration: 0.05 }, 2.8);
+    tl.to("#rf-lb", { opacity: 1, duration: 0.05 }, 2.82);
+    tl.fromTo("#rf-chip", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2.2)" }, 3.2);
+    // Hash compare: almost every character disagrees.
+    tl.fromTo(["#rf-l1", "#rf-a"], { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 4.3);
+    tl.fromTo(["#rf-l2", "#rf-b"], { opacity: 0, x: 200 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 4.6);
+    tl.fromTo(wave, { v: 0 }, { v: 1, duration: 0.8, ease: "power1.inOut", onUpdate: paint }, 5.0);
+    tl.fromTo("#rf-stamp", { opacity: 0, scale: 1.9 }, { opacity: 1, scale: 1, duration: 0.22, ease: "expo.out" }, 6.0);
+    tl.fromTo("#rf-wrap", { y: 0, rotation: 0 }, { y: 10, rotation: 0.6, duration: 0.033, yoyo: true, repeat: 7, ease: "none" }, 6.2);
+    tl.fromTo("#rf-ring", { scale: 0.02, opacity: 0.9 }, { scale: 1, opacity: 0, duration: 0.8, ease: "power2.out" }, 6.1);
+    tl.to("#rf-wrap", { x: -260, opacity: 0, filter: "blur(14px)", duration: 0.32, ease: "power3.in" }, 8.05);
     window.__timelines["refuse"] = tl;
   </script>
 </template>

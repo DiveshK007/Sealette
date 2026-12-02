@@ -1,43 +1,75 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; }
-    .cm-term { position: absolute; left: 100px; top: 120px; width: 1720px; height: 560px; background: #0f1015; border: 2px solid #343641; border-radius: 18px; overflow: hidden; }
-    .cm-bar { height: 52px; background: #1d1f26; display: flex; align-items: center; gap: 12px; padding: 0 22px; font: 28px Inter, sans-serif; color: #a49d91; }
-    .cm-bar i { width: 16px; height: 16px; border-radius: 50%; background: #3a3c47; display: inline-block; }
-    .cm-body { padding: 26px 34px; font: 28px/1.5 "JetBrains Mono", monospace; word-break: break-all; }
-    .cm-l { opacity: 0; } .cm-cmd { color: #ece6da; } .cm-dim { color: #a49d91; } .cm-ok { color: #5cc982; } .cm-hl { color: #f0b44c; }
-    .cm-note { position: absolute; right: 100px; top: 64px; font: 28px Inter, sans-serif; color: #a49d91; }
-    .cm-crop { position: absolute; left: 97px; width: 1725px; overflow: hidden; border-radius: 16px; border: 2px solid #343641; }
-    .cm-crop img { position: absolute; width: 2016px; left: -145.6px; }
-    #cm-x1 { top: 720px; height: 300px; } #cm-x1 img { top: -273px; }
-    #cm-x2 { top: 740px; height: 210px; } #cm-x2 img { top: -1330px; }
-    #cm-ring { position: absolute; left: 885px; top: 960px; width: 925px; height: 54px; border: 3px solid #e0605d; border-radius: 10px; }
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; overflow: hidden; }
+    #cm-wrap { position: absolute; inset: 0; }
+    #cm-label { position: absolute; left: 0; right: 0; top: 110px; text-align: center; font: 700 30px Inter, sans-serif; letter-spacing: .2em; color: #a49d91; }
+    #cm-hash { position: absolute; left: 0; right: 0; top: 190px; text-align: center; font: 700 64px/1.35 "JetBrains Mono", monospace; color: #f0b44c; letter-spacing: .02em; }
+    #cm-capsule { position: absolute; left: 560px; top: 470px; width: 800px; padding: 18px 26px; border-radius: 999px; background: #2b2412; border: 2px solid #f0b44c;
+      font: 30px "JetBrains Mono", monospace; color: #f0b44c; text-align: center; }
+    /* A chain of blocks sliding left; the new block lands on the right. */
+    #cm-chain { position: absolute; left: 0; top: 600px; width: 3000px; height: 300px; }
+    .cm-block { position: absolute; top: 0; width: 380px; height: 240px; border-radius: 18px; background: #1d1f26; border: 2px solid #343641; padding: 24px 28px; }
+    .cm-block b { display: block; font: 700 30px "JetBrains Mono", monospace; color: #a49d91; }
+    .cm-block i { display: block; font-style: normal; font: 28px Inter, sans-serif; color: #6f6a62; margin-top: 12px; }
+    .cm-link { position: absolute; top: 112px; width: 60px; height: 8px; background: #343641; }
+    #cm-new { border-color: #f0b44c; background: #241f12; width: 560px; }
+    #cm-new b { color: #f0b44c; }
+    #cm-new i { color: #ece6da; font: 28px "JetBrains Mono", monospace; }
+    .cm-stamp { position: absolute; padding: 12px 22px; border-radius: 10px; font: 700 30px Inter, sans-serif; border: 3px solid; }
+    #cm-s1 { left: 1170px; top: 540px; color: #7fb0ff; border-color: #7fb0ff; background: #142033; }
+    #cm-s2 { left: 1320px; top: 870px; color: #5cc982; border-color: #5cc982; background: #17261d; }
+    #cm-x { position: absolute; left: 120px; top: 190px; width: 1680px; height: 500px; overflow: hidden; border-radius: 18px; border: 2px solid #5cc982; box-shadow: 0 40px 100px rgb(0 0 0 / .7); }
+    #cm-x img { position: absolute; width: 3456px; left: -1536px; top: -470px; }
+    #cm-x-cap { position: absolute; left: 120px; top: 130px; font: 700 28px Inter, sans-serif; color: #5cc982; letter-spacing: .08em; }
+    #cm-sweep { position: absolute; left: 0; top: 0; width: 220px; height: 100%; background: linear-gradient(90deg, transparent, rgba(240,180,76,.35), transparent); }
   </style>
   <div id="root" data-composition-id="commit" data-width="1920" data-height="1080">
-    <div id="cm-note" class="cm-note clip" data-start="0" data-duration="9.6">Replay of the recorded testnet run · evidence/m2-recoseal/run.txt</div>
-    <div id="cm-term" class="cm-term clip" data-start="0" data-duration="9.6">
-      <div class="cm-bar"><i></i><i></i><i></i>&nbsp; apps/seal — qorechain-diana (testnet)</div>
-      <div class="cm-body">
-        <div id="cm-l1" class="cm-l cm-cmd">$ node recoseal.mjs seal alice bob samples/letter.txt</div>
-        <div id="cm-l2" class="cm-l cm-dim">sealed to bob (qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d) with purpose recoseal-letter-v1</div>
-        <div id="cm-l3" class="cm-l"><span class="cm-dim">sha256  </span><span class="cm-hl">1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565</span></div>
-        <div id="cm-l4" class="cm-l"><span class="cm-dim">commit  </span><span class="cm-ok">on chain</span><span class="cm-dim">  https://dashboard.qorechain.io/explorer/tx/0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0</span></div>
+    <div id="cm-wrap" class="clip" data-start="0" data-duration="9.6">
+      <div id="cm-label">SHA-256 OF THE LETTER</div>
+      <div id="cm-hash"></div>
+      <div id="cm-capsule">memo · recoseal-letter-v1:1225bf08…3f59f565</div>
+      <div id="cm-chain">
+        <div class="cm-block" style="left:0"><b>#11,155,916</b><i>txs…</i></div><div class="cm-link" style="left:380px"></div>
+        <div class="cm-block" style="left:440px"><b>#11,155,917</b><i>txs…</i></div><div class="cm-link" style="left:820px"></div>
+        <div class="cm-block" style="left:880px"><b>#11,155,918</b><i>txs…</i></div><div class="cm-link" style="left:1260px"></div>
+        <div id="cm-new" class="cm-block" style="left:1320px"><b>#11,155,919</b><i>MsgSend writer → office<br>memo recoseal-letter-v1:1225bf08…</i></div>
       </div>
+      <div id="cm-s1" class="cm-stamp">✓ secp256k1</div>
+      <div id="cm-s2" class="cm-stamp">✓ ML-DSA-87 · quantum-safe</div>
+      <div id="cm-x-cap">REAL TX ON THE TESTNET EXPLORER · STATUS, BLOCK, MEMO</div>
+      <div id="cm-x"><img src="assets/img/explorer-commit.png" alt="Explorer: status success, block 11,155,919, memo recoseal-letter-v1 hash"><div id="cm-sweep"></div></div>
     </div>
-    <div id="cm-x1" class="cm-crop clip" data-start="3.2" data-duration="3.4"><img src="assets/img/explorer-commit.png" alt="QoreChain testnet explorer: commit tx, status success, block 11,155,919, memo"></div>
-    <div id="cm-ring" class="clip" data-start="3.9" data-duration="2.7"></div>
-    <div id="cm-x2" class="cm-crop clip" data-start="6.6" data-duration="3"><img src="assets/img/explorer-commit.png" alt="Explorer: signature security, ML-DSA-87, verified on-chain"></div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#cm-term", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0);
-    tl.fromTo("#cm-l1", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.9, ease: "steps(30)" }, 0.3);
-    [["#cm-l2", 1.45], ["#cm-l3", 1.7], ["#cm-l4", 1.95]].forEach(([id, t]) => tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.15 }, t));
-    tl.fromTo("#cm-x1", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 3.2);
-    tl.fromTo("#cm-ring", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 3.9);
-    tl.to(["#cm-x1", "#cm-ring"], { opacity: 0, duration: 0.25 }, 6.35);
-    tl.fromTo("#cm-x2", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 6.6);
-    tl.to(["#cm-term", "#cm-x2", "#cm-note"], { opacity: 0, duration: 0.3 }, 9.25);
+    const HASH = "1225bf08 4296eda9 83ea02ba 0ead8d32\n0e8a0f3c d5a5ae92 6bd41a66 3f59f565";
+    // Deterministic scramble: fixed-seed glyph table, characters lock left to right.
+    let seed = 0x27c0ffee; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const GL = "0123456789abcdef#$%&*@";
+    const table = Array.from({ length: 48 }, () => Array.from(HASH, (c) => (c === " " || c === "\n" ? c : GL[Math.floor(rnd() * GL.length)])));
+    const hashEl = document.querySelector("#cm-hash"), sc = { v: 0 };
+    const draw = () => { const n = HASH.length, locked = Math.floor(sc.v * n), row = table[Math.floor(sc.v * 47)];
+      hashEl.textContent = Array.from(HASH, (c, i) => (i < locked ? c : row[i])).join(""); };
+    draw();
+    tl.fromTo("#cm-wrap", { x: 260, opacity: 0, filter: "blur(14px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0);
+    tl.fromTo("#cm-label", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.3 }, 0.2);
+    tl.fromTo(sc, { v: 0 }, { v: 1, duration: 1.5, ease: "power1.inOut", onUpdate: draw }, 0.35);
+    tl.fromTo("#cm-hash", { scale: 1 }, { scale: 1.05, duration: 0.12, yoyo: true, repeat: 1 }, 1.85);
+    // Hash compresses into a memo capsule; the chain slides; the new block lands.
+    tl.fromTo("#cm-capsule", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 2.05);
+    tl.to(["#cm-hash", "#cm-label"], { opacity: 0.25, duration: 0.3 }, 2.1);
+    tl.fromTo("#cm-chain", { x: 500 }, { x: -60, duration: 1.0, ease: "power3.out" }, 1.9);
+    tl.to("#cm-capsule", { x: 330, y: 230, scale: 0.55, opacity: 0, duration: 0.45, ease: "power2.in" }, 2.45);
+    tl.fromTo("#cm-new", { y: -320, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "bounce.out" }, 2.6);
+    tl.fromTo("#cm-s1", { opacity: 0, scale: 2.2, rotation: -12 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.2, ease: "power4.in" }, 3.3);
+    tl.fromTo("#cm-s2", { opacity: 0, scale: 2.2, rotation: 10 }, { opacity: 1, scale: 1, rotation: 4, duration: 0.2, ease: "power4.in" }, 5.75);
+    tl.fromTo("#cm-chain", { y: 0 }, { y: 6, duration: 0.033, yoyo: true, repeat: 5, ease: "none" }, 5.95);
+    // Proof punch-in: the real explorer page for this tx, memo row swept.
+    tl.to(["#cm-hash", "#cm-label", "#cm-chain", "#cm-s1", "#cm-s2"], { opacity: 0, y: 40, duration: 0.3, ease: "power2.in" }, 7.3);
+    tl.fromTo("#cm-x", { opacity: 0, scale: 0.8, y: 80 }, { opacity: 1, scale: 1, y: 0, duration: 0.45, ease: "power3.out" }, 7.4);
+    tl.fromTo("#cm-x-cap", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 7.5);
+    tl.fromTo("#cm-sweep", { x: -240 }, { x: 1900, duration: 0.9, ease: "power2.inOut" }, 7.95);
+    tl.to("#cm-wrap", { x: -260, opacity: 0, filter: "blur(14px)", duration: 0.32, ease: "power3.in" }, 9.25);
     window.__timelines["commit"] = tl;
   </script>
 </template>

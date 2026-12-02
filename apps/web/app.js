@@ -1,6 +1,7 @@
 import { generateSealKeys, seal, open } from "./qoreseal.js";
+import { restGet } from "./rest.js";
 
-const REST = "https://api-testnet.qore.host", CHAIN = "qorechain-diana", PURPOSE = "recoseal-letter-v1";
+const CHAIN = "qorechain-diana", PURPOSE = "recoseal-letter-v1";
 const MAGIC = new Uint8Array([0x53, 0x45, 0x41, 0x4c, 0x32, 0x02]); // SEAL2\x02, same as apps/seal/letter.mjs
 const $ = (id) => document.getElementById(id);
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -55,7 +56,7 @@ $("swap").onclick = () => {
 };
 
 // ---- Verify (live) ----
-fetch("/proof.json").then((r) => r.json()).then((p) => { if (p.commit) $("vtx").value = p.commit.tx; }).catch(() => {});
+fetch("/proof.json").then((r) => (r.ok ? r.json() : Promise.reject())).then((p) => { if (p.commit) $("vtx").value = p.commit.tx; }).catch(() => {});
 const loadSample = (f) => fetch(`/samples/${f}`).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => ($("vletter").value = t)).catch(() => say("vlog", "bad", "sample not published yet"));
 $("loadSample").onclick = () => loadSample("letter.txt");
 $("loadSwapped").onclick = () => loadSample("swapped.txt");
@@ -75,8 +76,8 @@ $("verifyBtn").onclick = async () => {
   }
   say("vlog", "info", salted ? `sha256(salt||letter): ${salted}` : `sha256 of your letter (unsalted v1): ${raw}`);
   let body;
-  try { const r = await fetch(`${REST}/cosmos/tx/v1beta1/txs/${tx}`); if (!r.ok) throw new Error(`HTTP ${r.status}`); body = await r.json(); }
-  catch (e) { return say("vlog", "bad", `Could not read the tx from testnet REST (${e.message}).`); }
+  try { body = await restGet(`/cosmos/tx/v1beta1/txs/${tx}`); }
+  catch (e) { return say("vlog", "bad", `Could not read that tx from testnet REST (${e.message}). Check the hash, or try again in a minute.`); }
   const memo = body.tx?.body?.memo ?? "", m = body.tx?.body?.messages?.[0] ?? {};
   const onchain = /^recoseal-letter-v1:([0-9a-f]{64})$/.exec(memo)?.[1];
   say("vlog", body.tx_response?.code === 0 ? "ok" : "bad", `tx in block ${body.tx_response?.height}, code ${body.tx_response?.code}; from ${m.from_address} to ${m.to_address}`);

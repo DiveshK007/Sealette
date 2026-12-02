@@ -1,36 +1,58 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; }
-    #pf-frame { position: absolute; left: 240px; top: 60px; width: 1440px; height: 960px; border-radius: 16px; overflow: hidden; border: 2px solid #343641; background: #15161b; }
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; overflow: hidden; }
+    #pf-wrap { position: absolute; inset: 0; }
+    #pf-win { position: absolute; left: 120px; top: 110px; width: 1100px; height: 820px; border-radius: 16px; overflow: hidden; border: 2px solid #343641; background: #15161b; box-shadow: 0 40px 100px rgb(0 0 0 / .6); }
+    .pf-bar { position: absolute; left: 0; right: 0; top: 0; height: 50px; background: #1d1f26; display: flex; align-items: center; gap: 10px; padding: 0 18px; font: 28px "JetBrains Mono", monospace; color: #a49d91; z-index: 2; }
+    .pf-bar i { width: 14px; height: 14px; border-radius: 50%; background: #3a3c47; display: inline-block; }
+    #pf-view { position: absolute; left: 0; right: 0; top: 50px; bottom: 0; overflow: hidden; }
     #pf-cam { position: absolute; left: 0; top: 0; width: 1440px; height: 2000px; transform-origin: 0 0; }
     #pf-cam img { width: 1440px; height: 2000px; display: block; }
-    #pf-url { position: absolute; left: 240px; top: 12px; font: 28px "JetBrains Mono", monospace; color: #a49d91; }
-    #pf-term { position: absolute; left: 140px; top: 600px; width: 1640px; height: 330px; background: #0f1015; border: 2px solid #5cc982; border-radius: 18px; padding: 28px 34px;
-      font: 26px/1.55 "JetBrains Mono", monospace; word-break: break-all; box-shadow: 0 30px 80px rgb(0 0 0 / .6); }
+    #pf-side { position: absolute; left: 1260px; top: 110px; width: 580px; }
+    #pf-side h3 { font: 700 28px Inter, sans-serif; letter-spacing: .12em; color: #a49d91; margin: 0 0 18px; }
+    .pf-badge { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; margin-bottom: 12px; border-radius: 12px; background: #1d1f26; border: 2px solid #2c3a30; font: 600 28px Inter, sans-serif; }
+    .pf-badge em { font-style: normal; font: 700 28px Inter, sans-serif; color: #5cc982; border: 2px solid #5cc982; border-radius: 6px; padding: 4px 8px; }
+    #pf-term { position: absolute; left: 140px; top: 640px; width: 1640px; padding: 28px 34px; background: #0f1015; border: 2px solid #5cc982; border-radius: 18px;
+      font: 28px/1.55 "JetBrains Mono", monospace; word-break: break-all; box-shadow: 0 30px 80px rgb(0 0 0 / .7); }
     .pf-l { opacity: 0; } .pf-ok { color: #5cc982; font-weight: 700; } .pf-dim { color: #a49d91; }
   </style>
   <div id="root" data-composition-id="proof" data-width="1920" data-height="1080">
-    <div id="pf-url" class="clip" data-start="0" data-duration="10.4">recoseal.vercel.app/proof — live reads from api-testnet.qore.host</div>
-    <div id="pf-frame" class="clip" data-start="0" data-duration="10.4">
-      <div id="pf-cam"><img src="assets/img/proof-page.png" alt="recoseal.vercel.app/proof with live testnet data"></div>
-    </div>
-    <div id="pf-term" class="clip" data-start="6.4" data-duration="4">
-      <div id="pf-l1" class="pf-l">$ node verify-public.mjs samples/letter.txt   <span class="pf-dim"># public REST only, no keys</span></div>
-      <div id="pf-l2" class="pf-l"><span class="pf-ok">ok  </span> commit tx 0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0 committed (block 11155919)</div>
-      <div id="pf-l3" class="pf-l"><span class="pf-ok">ok  </span> commit goes writer -&gt; office</div>
-      <div id="pf-l4" class="pf-l"><span class="pf-ok">MATCH</span>   samples/letter.txt is the committed letter</div>
+    <div id="pf-wrap" class="clip" data-start="0" data-duration="10.4">
+      <div id="pf-win">
+        <div class="pf-bar"><i></i><i></i><i></i>&nbsp; recoseal.vercel.app/proof</div>
+        <div id="pf-view"><div id="pf-cam"><img src="assets/img/proof-page.png" alt="recoseal.vercel.app/proof with live testnet data"></div></div>
+      </div>
+      <div id="pf-side">
+        <h3>VERIFIED ON BUILD.QORECHAIN.IO</h3>
+        <div id="pf-b1" class="pf-badge">QoreSeal kit <em>✓ VERIFIED</em></div>
+        <div id="pf-b2" class="pf-badge">QoreSign kit <em>✓ VERIFIED</em></div>
+        <div id="pf-b3" class="pf-badge">Hybrid ML-DSA-87 tx <em>✓ VERIFIED</em></div>
+        <div id="pf-b4" class="pf-badge">PQC key registration <em>✓ VERIFIED</em></div>
+        <div id="pf-b5" class="pf-badge">QoreSeal key registry <em>✓ VERIFIED</em></div>
+        <div id="pf-b6" class="pf-badge">AI-Native <em>✓ VERIFIED</em></div>
+      </div>
+      <div id="pf-term">
+        <div id="pf-l1" class="pf-l">$ node verify-public.mjs samples/letter.txt   <span class="pf-dim"># public data only, no keys</span></div>
+        <div id="pf-l2" class="pf-l"><span class="pf-ok">ok  </span> commit tx 0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0 committed (block 11155919)</div>
+        <div id="pf-l3" class="pf-l"><span class="pf-ok">ok  </span> commit goes writer -&gt; office</div>
+        <div id="pf-l4" class="pf-l"><span class="pf-ok">MATCH</span>   samples/letter.txt is the committed letter</div>
+      </div>
     </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#pf-frame", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0);
-    // Establish the page, scroll to the M2 run table, then punch in on the live commit panel.
-    tl.fromTo("#pf-cam", { x: 0, y: 0, scale: 1 }, { x: 0, y: -620, scale: 1, duration: 2.6, ease: "power2.inOut" }, 0.5);
-    tl.to("#pf-cam", { x: -504, y: -378, scale: 1.7, duration: 0.6, ease: "power3.inOut" }, 3.5);
-    tl.to("#pf-cam", { y: -600, duration: 0.5, ease: "power2.inOut" }, 6.0);
-    tl.fromTo("#pf-term", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 6.4);
-    [["#pf-l1", 6.6], ["#pf-l2", 7.2], ["#pf-l3", 7.5], ["#pf-l4", 7.9]].forEach(([id, t]) => tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.15 }, t));
-    tl.to(["#pf-frame", "#pf-term", "#pf-url"], { opacity: 0, duration: 0.3 }, 10.05);
+    tl.fromTo("#pf-wrap", { x: 260, opacity: 0, filter: "blur(14px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0);
+    // Camera: whole page, scroll through the recorded run, then punch in on the live commit panel.
+    tl.fromTo("#pf-cam", { x: 0, y: 0, scale: 0.764 }, { x: 0, y: -360, scale: 0.764, duration: 2.6, ease: "power2.inOut" }, 0.4);
+    tl.to("#pf-cam", { x: -350, y: -246, scale: 1.25, duration: 0.6, ease: "power3.inOut" }, 3.6);
+    ["#pf-b1", "#pf-b2", "#pf-b3", "#pf-b4", "#pf-b5", "#pf-b6"].forEach((id, i) =>
+      tl.fromTo(id, { opacity: 0, x: 80, scale: 0.9 }, { opacity: 1, x: 0, scale: 1, duration: 0.3, ease: "back.out(2)" }, 1.0 + i * 0.28));
+    tl.fromTo("#pf-side h3", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.8);
+    // No keys needed: the public verify script.
+    tl.to("#pf-side", { opacity: 0, x: 80, duration: 0.3, ease: "power2.in" }, 6.2);
+    tl.fromTo("#pf-term", { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 6.5);
+    [["#pf-l1", 6.7], ["#pf-l2", 7.2], ["#pf-l3", 7.5], ["#pf-l4", 7.9]].forEach(([id, t]) => tl.fromTo(id, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.18 }, t));
+    tl.to("#pf-wrap", { x: -260, opacity: 0, filter: "blur(14px)", duration: 0.32, ease: "power3.in" }, 10.05);
     window.__timelines["proof"] = tl;
   </script>
 </template>

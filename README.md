@@ -6,6 +6,8 @@ Formerly RecoSeal. The memo prefix on chain is still `recoseal-letter-v1`. Produ
 
 QoreChain *Build Before Q-Day* · **Encrypted Apps** · **testnet `qorechain-diana` only. Test QOR has no value.**
 
+**Fest page:** https://build.qorechain.io/p/recoseal · **Live:** https://recoseal.vercel.app · **Proof:** https://recoseal.vercel.app/proof
+
 Built on the official [Workshop 3 QoreSeal demo](https://github.com/qorechain/build-before-qday/tree/main/workshop-3/01-qoreseal) (Apache-2.0, credited in [`apps/seal/NOTICE.md`](apps/seal/NOTICE.md)).
 Kits: `@qorechain/qoreseal` 0.1.0, `@qorechain/qoresign` 0.1.0.
 
@@ -68,9 +70,8 @@ Tx hashes: [PROOF.md](PROOF.md). That commit is unsalted v1. Re-check with no ke
 
 ## Site and video
 
-- **Site source:** `apps/web` — `/` (flow, in-browser QoreSeal with throwaway keys labelled not on chain, live chain verify), `/proof` (recorded run, keys and commit re-read from public REST), `/judges` (two-minute path). Locally: `npx --yes serve apps/web`. `npm run build:web` in `apps/seal` rebuilds `apps/web/qoreseal.js`.
-- **Public host:** https://recoseal.vercel.app (the existing Vercel project; the hostname stays). On 2 Dec 2026 it returned HTTP 200 and still showed the previous RecoSeal title. Redeploy `apps/web` onto that project so `/`, `/proof`, and `/judges` match this tree. Command in [DEPLOY_STEPS.md](DEPLOY_STEPS.md).
-- **Video:** https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4 (61 s, release `v1.0`). The file on the release still titles the piece RecoSeal. Source labels in `video/compositions/` now say Sealette. Re-render is a Divesh step; this repo does not claim the released mp4 was re-cut. [Claims table](docs/briefs/VIDEO.md).
+- **Site:** **https://recoseal.vercel.app** ([/proof](https://recoseal.vercel.app/proof), [/judges](https://recoseal.vercel.app/judges)). `/` explains the flow, runs QoreSeal in the browser with throwaway keys (labelled not on chain; the local demo uses a salted commitment), and verifies a letter against the live chain. `/proof` re-reads the recorded unsalted v1 run. `/judges` is the two-minute path. Static files in `apps/web`. Vercel deploys on every push to `main`; root `vercel.json` serves `apps/web`. `npm run build:web` in `apps/seal` rebuilds the browser bundle. Until this branch is on `main`, the live host can still be the previous page.
+- **Video:** v2 motion-graphics cut, described in [docs/briefs/VIDEO.md](docs/briefs/VIDEO.md). The rendered files still title the piece RecoSeal. Composition source now says Sealette (formerly RecoSeal). Re-render before calling the published file renamed. v1 is kept in `docs/media/v1/`.
 - **Cover:** [`docs/media/cover.png`](docs/media/cover.png) (1920×1080, says Sealette, formerly RecoSeal).
 
 ## Repo

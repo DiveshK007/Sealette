@@ -1,5 +1,7 @@
 # Fest page: copy-paste fields
 
+Submitted: https://build.qorechain.io/p/recoseal (created 2 Dec 2026, 22:28 IST; kits and features Verified on Check again).
+
 **Category:** Encrypted Apps · **Country:** India · **Network:** Testnet
 
 **Name:** Sealette

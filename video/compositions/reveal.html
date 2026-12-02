@@ -1,34 +1,75 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; }
-    #rv-letter { position: absolute; left: 170px; top: 220px; width: 640px; height: 640px; background: #f5efe3; color: #2b2b30; border-radius: 12px; padding: 56px 56px;
-      box-shadow: 0 40px 90px rgb(0 0 0 / .5); font: 32px/1.45 "EB Garamond", serif; }
-    #rv-seal { position: absolute; left: 380px; top: 600px; width: 220px; height: 220px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 32%, #d4504d, #9e2a2b 58%, #5f1617); box-shadow: 0 14px 34px rgb(0 0 0 / .45), inset 0 0 0 14px rgb(0 0 0 / .12);
-      display: flex; align-items: center; justify-content: center; text-align: center; color: #ffffff; font: 700 30px/1.15 "JetBrains Mono", monospace; }
-    #rv-word { position: absolute; left: 920px; top: 230px; font: 700 150px/1 "EB Garamond", serif; letter-spacing: -.01em; }
-    .rv-chip { position: absolute; left: 925px; width: 860px; padding: 22px 28px; border: 2px solid #3a3c47; border-radius: 14px; background: #1d1f26; font-size: 30px; line-height: 1.3; }
-    .rv-chip b { color: #e0605d; font-weight: 700; display: block; font-size: 28px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
-    .rv-chip code { font: 28px "JetBrains Mono", monospace; color: #ece6da; }
-    #rv-c1 { top: 450px; } #rv-c2 { top: 610px; } #rv-c3 { top: 770px; }
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; overflow: hidden; }
+    #rv-wrap { position: absolute; inset: 0; }
+    #rv-word { position: absolute; left: 0; right: 0; top: 80px; text-align: center; font: 700 150px/1 "EB Garamond", serif; }
+    #rv-word span { display: inline-block; }
+    /* Envelope: body + letter + flap, all static shapes. */
+    #rv-env { position: absolute; left: 200px; top: 420px; width: 560px; height: 360px; perspective: 900px; }
+    .rv-body { position: absolute; inset: 0; background: #e6dcc6; border-radius: 16px; box-shadow: 0 40px 90px rgb(0 0 0 / .5); }
+    #rv-letter { position: absolute; left: 40px; top: -40px; width: 480px; height: 300px; background: #f8f3e8; border-radius: 10px; padding: 34px; font: 30px/1.35 "EB Garamond", serif; color: #2b2b30; }
+    .rv-front { position: absolute; inset: 0; border-radius: 16px; background: linear-gradient(160deg, #efe6d2, #ddd1b8); clip-path: polygon(0 30%, 50% 70%, 100% 30%, 100% 100%, 0 100%); }
+    #rv-flap { position: absolute; left: 0; top: 0; width: 560px; height: 230px; background: #d8cbb0; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; }
+    #rv-seal { position: absolute; left: 205px; top: 150px; width: 150px; height: 150px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #b83a38, #8a2223 58%, #551314); box-shadow: 0 10px 26px rgb(0 0 0 / .45), inset 0 0 0 10px rgb(0 0 0 / .12);
+      display: flex; align-items: center; justify-content: center; color: #fff; font: 700 28px/1.1 "JetBrains Mono", monospace; text-align: center; }
+    #rv-ring { position: absolute; left: 280px; top: 225px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; border: 5px solid #e0605d; }
+    /* Path from envelope to the office node. */
+    #rv-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+    #rv-path { fill: none; stroke: #e0605d; stroke-width: 5; stroke-dasharray: 760; }
+    #rv-node { position: absolute; left: 1290px; top: 520px; width: 470px; padding: 26px 30px; border-radius: 18px; background: #1d1f26; border: 2px solid #5cc982; }
+    #rv-node b { display: block; color: #5cc982; font: 700 28px Inter, sans-serif; letter-spacing: .1em; margin-bottom: 8px; }
+    #rv-node code { font: 30px "JetBrains Mono", monospace; color: #ece6da; }
+    #rv-packet { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: #e0605d; box-shadow: 0 0 30px #e0605d; }
+    .rv-chip { position: absolute; padding: 16px 26px; border-radius: 14px; background: #2a1e1f; border: 2px solid #e0605d; font: 700 34px Inter, sans-serif; }
+    #rv-c1 { left: 780px; top: 330px; }
+    #rv-c2 { left: 560px; top: 880px; border-color: #5cc982; background: #17261d; }
   </style>
   <div id="root" data-composition-id="reveal" data-width="1920" data-height="1080">
-    <div id="rv-letter" class="clip" data-start="0" data-duration="9.8">To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet only.</div>
-    <div id="rv-seal" class="clip" data-start="0.85" data-duration="8.95">ML-KEM<br>1024</div>
-    <div id="rv-word" class="clip" data-start="0.9" data-duration="8.9">Sealette</div>
-    <div id="rv-c1" class="rv-chip clip" data-start="2.6" data-duration="7.2"><b>Sealed to one office</b><code>qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d</code></div>
-    <div id="rv-c2" class="rv-chip clip" data-start="5.1" data-duration="4.7"><b>Post-quantum</b>ML-KEM-1024 + X25519, via QoreSeal</div>
-    <div id="rv-c3" class="rv-chip clip" data-start="7.0" data-duration="2.8"><b>On the writer's machine</b>The chain never sees the letter</div>
+    <div id="rv-wrap" class="clip" data-start="0" data-duration="9.8">
+      <div id="rv-word"><span>S</span><span>e</span><span>a</span><span>l</span><span>e</span><span>t</span><span>t</span><span>e</span></div>
+      <svg id="rv-svg" viewBox="0 0 1920 1080"><path id="rv-path" d="M 760 600 C 960 420, 1120 760, 1290 610" /></svg>
+      <div id="rv-env">
+        <div class="rv-body"></div>
+        <div id="rv-letter">To the Admissions Office: I recommend A. Student for the internship.</div>
+        <div class="rv-front" data-layout-allow-occlusion></div>
+        <div id="rv-flap" data-layout-allow-occlusion></div>
+        <div id="rv-seal" data-layout-allow-occlusion>ML-KEM<br>1024</div>
+        <div id="rv-ring"></div>
+      </div>
+      <div id="rv-packet"></div>
+      <div id="rv-node"><b>OFFICE · qor1 ADDRESS</b><code>qor1lcqje9…3rhuxu393d</code></div>
+      <div id="rv-c1" class="rv-chip">🔒 ML-KEM-1024 + X25519</div>
+      <div id="rv-c2" class="rv-chip">Encrypted on the writer's machine · the chain never sees it</div>
+    </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#rv-letter", { opacity: 0, y: 30, rotation: -2 }, { opacity: 1, y: 0, rotation: -2, duration: 0.4, ease: "power2.out" }, 0);
-    tl.fromTo("#rv-seal", { opacity: 0, scale: 2.4, rotation: -25 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.28, ease: "power4.in" }, 0.85);
-    tl.fromTo("#rv-letter", { x: 0 }, { x: 6, duration: 0.06, yoyo: true, repeat: 3, ease: "none" }, 1.13);
-    tl.fromTo("#rv-word", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0.95);
-    ["#rv-c1", "#rv-c2", "#rv-c3"].forEach((id, i) =>
-      tl.fromTo(id, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, [2.6, 5.1, 7.0][i]));
-    tl.to(["#rv-letter", "#rv-seal", "#rv-word", "#rv-c1", "#rv-c2", "#rv-c3"], { opacity: 0, duration: 0.3 }, 9.45);
+    tl.fromTo("#rv-wrap", { x: 260, opacity: 0, filter: "blur(14px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0);
+    // Letter drops into the envelope, flap closes, seal slams with a shockwave.
+    tl.fromTo("#rv-letter", { y: -260 }, { y: 0, duration: 0.45, ease: "power2.in" }, 0.05);
+    tl.fromTo("#rv-flap", { rotationX: 180, opacity: 0.4 }, { rotationX: 0, opacity: 1, duration: 0.25, ease: "power2.in" }, 0.32);
+    tl.fromTo("#rv-seal", { opacity: 0, scale: 2.6, rotation: -30 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.2, ease: "power4.in" }, 0.35);
+    tl.fromTo("#rv-env", { x: 0, y: 0 }, { x: 8, y: 4, duration: 0.033, yoyo: true, repeat: 5, ease: "none" }, 0.55);
+    tl.fromTo("#rv-ring", { scale: 0.02, opacity: 0.9 }, { scale: 1, opacity: 0, duration: 0.7, ease: "power2.out" }, 0.55);
+    gsap.utils.toArray("#rv-word span").forEach((s, i) =>
+      tl.fromTo(s, { opacity: 0, y: 70, rotation: 8 }, { opacity: 1, y: 0, rotation: 0, duration: 0.4, ease: "back.out(2)" }, 0.6 + i * 0.05));
+    // The sealed packet travels to the office address.
+    tl.fromTo("#rv-node", { opacity: 0, x: 60 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 1.6);
+    tl.fromTo("#rv-path", { strokeDashoffset: 760 }, { strokeDashoffset: 0, duration: 1.2, ease: "power1.inOut" }, 2.0);
+    // Sample the path once at build; the tween only interpolates these points (no DOM measurement on seek).
+    const path = document.querySelector("#rv-path"), L = path.getTotalLength();
+    const pts = Array.from({ length: 101 }, (_, i) => { const p = path.getPointAtLength((i / 100) * L); return [p.x, p.y]; });
+    const pt = { t: 0 };
+    const place = () => { const f = pt.t * 100, i = Math.min(99, Math.floor(f)), k = f - i; gsap.set("#rv-packet", { x: pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, y: pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k }); };
+    place();
+    tl.fromTo("#rv-packet", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 2.4);
+    tl.fromTo(pt, { t: 0 }, { t: 1, duration: 1.3, ease: "power2.inOut", onUpdate: place }, 2.4);
+    tl.to("#rv-packet", { scale: 2.2, opacity: 0, duration: 0.3 }, 3.7);
+    tl.fromTo("#rv-node", { boxShadow: "0 0 0px 0px rgba(92,201,130,0)" }, { boxShadow: "0 0 60px 10px rgba(92,201,130,0.55)", duration: 0.25, yoyo: true, repeat: 1 }, 3.7);
+    tl.fromTo("#rv-c1", { opacity: 0, scale: 0.4, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: "back.out(2.2)" }, 4.5);
+    tl.fromTo("#rv-c2", { opacity: 0, scale: 0.4, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: "back.out(2.2)" }, 6.9);
+    tl.to("#rv-wrap", { x: -260, opacity: 0, filter: "blur(14px)", duration: 0.32, ease: "power3.in" }, 9.45);
     window.__timelines["reveal"] = tl;
   </script>
 </template>

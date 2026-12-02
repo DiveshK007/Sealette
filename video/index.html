@@ -8,12 +8,15 @@
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #15161b; }
       #root { width: 100%; height: 100%; position: relative; }
+      #amb { position: absolute; inset: 0; }
+      #amb i { position: absolute; border-radius: 50%; background: #e0605d; }
       #ground { position: absolute; inset: 0; background: radial-gradient(1400px 800px at 70% 40%, #241b1d 0%, #15161b 70%); }
     </style>
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="61" data-width="1920" data-height="1080">
       <div id="ground"></div>
+      <div id="amb" class="clip" data-start="0" data-duration="61" data-track-index="0" data-layout-ignore></div>
 
       <!-- Scenes, back to back -->
       <div id="hook" data-composition-id="hook" data-composition-src="compositions/hook.html" data-start="0" data-duration="8.6" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
@@ -37,16 +40,37 @@
       <audio id="music" class="clip" src="assets/music/bed.mp3" data-start="0" data-duration="61" data-media-start="1.6" data-track-index="3" data-volume="0.14" data-fade-in="0.6" data-fade-out="3"></audio>
 
       <!-- Effects: each has a cause on screen -->
-      <audio id="sfx-swap" class="clip" src="assets/sfx/pop.ogg" data-duration="0.6" data-start="3.4" data-track-index="4" data-volume="0.5"></audio>
-      <audio id="sfx-stamp" class="clip" src="assets/sfx/stamp.ogg" data-duration="0.8" data-start="9.55" data-track-index="4" data-volume="0.6"></audio>
-      <audio id="sfx-commit" class="clip" src="assets/sfx/click.ogg" data-duration="0.4" data-start="20.2" data-track-index="4" data-volume="0.5"></audio>
-      <audio id="sfx-match" class="clip" src="assets/sfx/match.ogg" data-duration="0.8" data-start="32.3" data-track-index="4" data-volume="0.6"></audio>
-      <audio id="sfx-eve" class="clip" src="assets/sfx/refuse.ogg" data-duration="0.8" data-start="35.3" data-track-index="4" data-volume="0.45"></audio>
-      <audio id="sfx-refused" class="clip" src="assets/sfx/refuse2.ogg" data-duration="0.8" data-start="39.9" data-track-index="4" data-volume="0.55"></audio>
-      <audio id="sfx-mark" class="clip" src="assets/sfx/stamp.ogg" data-duration="0.8" data-start="53.2" data-track-index="4" data-volume="0.55"></audio>
+      <audio id="sfx-glitch" class="clip" src="assets/sfx/glitch.ogg" data-duration="0.05" data-start="3.2" data-track-index="4" data-volume="0.45"></audio>
+      <audio id="sfx-q" class="clip" src="assets/sfx/pop.ogg" data-duration="0.19" data-start="6.85" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="sfx-stamp" class="clip" src="assets/sfx/stamp.ogg" data-duration="0.31" data-start="9.15" data-track-index="4" data-volume="0.65"></audio>
+      <audio id="sfx-arrive" class="clip" src="assets/sfx/match.ogg" data-duration="0.05" data-start="12.3" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="sfx-key1" class="clip" src="assets/sfx/key1.wav" data-duration="0.25" data-start="18.85" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="sfx-key2" class="clip" src="assets/sfx/key2.wav" data-duration="0.25" data-start="19.25" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="sfx-key3" class="clip" src="assets/sfx/key3.wav" data-duration="0.25" data-start="19.7" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="sfx-block" class="clip" src="assets/sfx/drop.ogg" data-duration="0.19" data-start="21.05" data-track-index="4" data-volume="0.55"></audio>
+      <audio id="sfx-sig1" class="clip" src="assets/sfx/click2.ogg" data-duration="0.09" data-start="21.9" data-track-index="4" data-volume="0.5"></audio>
+      <audio id="sfx-sig2" class="clip" src="assets/sfx/stamp.ogg" data-duration="0.31" data-start="24.6" data-track-index="4" data-volume="0.55"></audio>
+      <audio id="sfx-oclick" class="clip" src="assets/sfx/click.ogg" data-duration="0.05" data-start="28.92" data-track-index="4" data-volume="0.55"></audio>
+      <audio id="sfx-match" class="clip" src="assets/sfx/match.ogg" data-duration="0.05" data-start="31.92" data-track-index="4" data-volume="0.65"></audio>
+      <audio id="sfx-eclick" class="clip" src="assets/sfx/click2.ogg" data-duration="0.09" data-start="34.67" data-track-index="4" data-volume="0.55"></audio>
+      <audio id="sfx-eve" class="clip" src="assets/sfx/refuse.ogg" data-duration="0.5" data-start="34.77" data-track-index="5" data-volume="0.45"></audio>
+      <audio id="sfx-swap" class="clip" src="assets/sfx/glitch2.ogg" data-duration="0.05" data-start="36.42" data-track-index="4" data-volume="0.45"></audio>
+      <audio id="sfx-refused" class="clip" src="assets/sfx/refuse2.ogg" data-duration="0.5" data-start="39.82" data-track-index="4" data-volume="0.6"></audio>
+      <audio id="sfx-badges" class="clip" src="assets/sfx/pop.ogg" data-duration="0.19" data-start="43.2" data-track-index="4" data-volume="0.35"></audio>
+      <audio id="sfx-mark" class="clip" src="assets/sfx/stamp.ogg" data-duration="0.31" data-start="53.2" data-track-index="4" data-volume="0.55"></audio>
     </div>
     <script>
-      window.__timelines["main"] = gsap.timeline({ paused: true });
+      // Ambient depth: seeded dots drifting slowly behind every scene.
+      const tl = gsap.timeline({ paused: true });
+      let seed = 0x5ea1e77e; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+      const amb = document.getElementById("amb");
+      for (let i = 0; i < 36; i++) {
+        const d = document.createElement("i"), r = 3 + rnd() * 7;
+        Object.assign(d.style, { left: `${rnd() * 1920}px`, top: `${rnd() * 1080}px`, width: `${r}px`, height: `${r}px`, opacity: String(0.06 + rnd() * 0.16) });
+        amb.appendChild(d);
+        tl.fromTo(d, { y: 0, x: 0 }, { y: -120 - rnd() * 160, x: (rnd() - 0.5) * 120, duration: 61, ease: "none" }, 0);
+      }
+      window.__timelines["main"] = tl;
     </script>
   </body>
 </html>

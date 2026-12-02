@@ -1,9 +1,9 @@
-const REST = "https://api-testnet.qore.host";
+import { restGet } from "./rest.js";
 const $ = (id) => document.getElementById(id);
 // Tiny DOM helper: all data goes in via textContent.
 const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
 const txLink = (hash) => h("a", { href: `https://explore.qore.network/tx/${hash}?network=testnet`, className: "mono", textContent: `${hash.slice(0, 12)}…` });
-const getJson = async (p) => { try { const r = await fetch(REST + p); return r.ok ? r.json() : null; } catch { return null; } };
+const getJson = (p) => restGet(p).catch(() => { $("apiwarn").hidden = false; return null; });
 const pending = (msg) => h("p", {}, h("span", { className: "tag pending", textContent: "Not live yet" }), ` ${msg}`);
 
 function stepsTable(steps) {
