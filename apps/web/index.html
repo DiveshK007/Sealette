@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RecoSeal — a letter only one office can open</title>
+<meta name="description" content="A recommendation letter sealed to one office's qor1 with ML-KEM-1024. A public hash on QoreChain testnet stops the writer swapping the text later.">
+<meta property="og:title" content="RecoSeal — a letter only one office can open">
+<meta property="og:description" content="QoreSeal (ML-KEM-1024) + an on-chain hash commit. QoreChain testnet only.">
+<meta property="og:image" content="/cover.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%239e2a2b'/></svg>">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <nav>
+    <a class="brand" href="/"><span class="seal-mark" aria-hidden="true"></span>RecoSeal</a>
+    <a href="#try">Try it</a><a href="#verify">Verify</a><a href="/proof">Proof</a><a href="https://github.com/DiveshK007/recoseal">GitHub</a>
+  </nav>
+</header>
+<main>
+  <h1>A recommendation letter only one office can open.</h1>
+  <p class="lede">The writer seals the letter to the office's <code>qor1</code> address with post-quantum ML-KEM-1024. A SHA-256 hash goes on QoreChain, so the writer cannot quietly swap the text later.</p>
+  <div class="chips"><span class="chip">Build Before Q-Day · Encrypted Apps</span><span class="chip">QoreSeal ML-KEM-1024 + X25519</span><span class="chip">ML-DSA-87 hybrid-signed commit</span><span class="chip">testnet qorechain-diana only</span></div>
+  <div class="cta"><a class="btn" href="#try">Try it in your browser</a><a class="btn ghost" href="/proof">See the on-chain proof</a></div>
+
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><h3>Office registers its keys</h3>ML-DSA-87 signing key and ML-KEM-1024 encryption key go on chain; a recipient card signed with both keys binds them to the address.</li>
+    <li><h3>Writer seals the letter</h3>Reads the office's key from the chain, checks the card, encrypts on their own machine. Purpose <code>recoseal-letter-v1</code> is bound in.</li>
+    <li><h3>Writer commits the hash</h3>A 1 uqor transfer writer → office, signed with secp256k1 <em>and</em> ML-DSA-87, memo <code>recoseal-letter-v1:&lt;sha256&gt;</code>.</li>
+    <li><h3>Office opens and checks</h3>Decrypts locally, hashes the letter, reads the commit from public REST: <strong>MATCH</strong>.</li>
+    <li><h3>Everything else is refused</h3>Eve cannot open it. One flipped bit does not open. A swapped letter fails the hash: <strong>REFUSED</strong>.</li>
+  </ol>
+
+  <h2 id="try">Try it <span class="tag local">Runs in your browser · not on chain</span></h2>
+  <p>Real QoreSeal code (the same package as the CLI), with throwaway keys made in this tab. Nothing leaves your browser. The on-chain version is on <a href="/proof">/proof</a>.</p>
+  <div class="panel">
+    <label for="letter">Letter</label>
+    <textarea id="letter">To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet only.</textarea>
+    <div class="row">
+      <button id="seal">1. Seal to the office</button>
+      <button id="openOffice" class="ghost" disabled>2. Open as office</button>
+      <button id="openEve" class="ghost" disabled>Open as Eve</button>
+      <button id="tamper" class="ghost" disabled>Flip one bit</button>
+      <button id="swap" class="ghost" disabled>Swap the letter</button>
+    </div>
+    <p class="mono" id="hashline" hidden>committed sha256: <span id="hash"></span></p>
+    <ul class="log" id="trylog" aria-live="polite"></ul>
+  </div>
+
+  <h2 id="verify">Verify a letter against the chain <span class="tag live">Live testnet read</span></h2>
+  <p>Paste the letter you were given and the commit tx hash. Your browser hashes it and reads the commit from <code>api-testnet.qore.host</code>. No keys needed.</p>
+  <div class="panel">
+    <label for="vtx">Commit tx hash</label>
+    <input id="vtx" placeholder="64 hex characters" autocomplete="off" spellcheck="false">
+    <label for="vletter">Letter text (exact bytes, including the final newline)</label>
+    <textarea id="vletter"></textarea>
+    <div class="row"><button id="verifyBtn">Verify</button><button id="loadSample" class="ghost">Load committed sample</button><button id="loadSwapped" class="ghost">Load swapped sample</button></div>
+    <ul class="log" id="vlog" aria-live="polite"></ul>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+  </div>
+</main>
+<footer>Testnet <code>qorechain-diana</code> only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo. MIT. · <a href="/proof">Proof</a></footer>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

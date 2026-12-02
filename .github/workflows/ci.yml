@@ -7,6 +7,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node scripts/check-kits.mjs
+      - run: node scripts/check-kits.mjs && node --test scripts/build-proof.test.mjs
       - run: npm ci && npm test && node seal.mjs help && node recoseal.mjs help
         working-directory: apps/seal

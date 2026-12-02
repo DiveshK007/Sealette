@@ -7,7 +7,9 @@
   "scripts": {
     "seal": "node seal.mjs",
     "test": "node --test letter.test.mjs",
-    "recoseal": "node recoseal.mjs"
+    "recoseal": "node recoseal.mjs",
+    "build:web": "npx -y esbuild@0.25.0 web-entry.mjs --bundle --format=esm --minify --platform=browser --outfile=../web/qoreseal.js",
+    "verify": "node verify-public.mjs"
   },
   "dependencies": {
     "@cosmjs/amino": "0.39.0",

@@ -52,10 +52,16 @@ Keys stay in `~/.config/qday-w3/` (or `$QDAY_DIR`), readable only by you, never 
 | bob (office) | `qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d` |
 | eve (outsider) | `qor10lzrhx8x5eux8g26kdthpgz8zlua76q389n69w` |
 
-Tx hashes: [PROOF.md](PROOF.md). Video: TODO.
+Tx hashes: [PROOF.md](PROOF.md) (generated from the run logs by `node scripts/build-proof.mjs`). Re-check with no keys: `cd apps/seal && node verify-public.mjs samples/letter.txt`.
+
+## Site and video
+
+- **Site:** TODO-verify URL after deploy. `/` explains the flow, runs QoreSeal in your browser with throwaway keys (labelled, not on chain), and verifies any letter against the live chain. `/proof` renders the recorded run and re-reads keys and the commit from public REST. Static files in `apps/web` (deploy with `vercel apps/web`); `npm run build:web` in `apps/seal` rebuilds the browser bundle.
+- **Video:** TODO after upload. Recorded from a real testnet run: `docs/media/make-video.sh` ([script and claims](docs/briefs/VIDEO.md)).
+- **Cover:** [`docs/media/cover.png`](docs/media/cover.png).
 
 ## Repo
 
-`apps/seal/` workshop copy + `recoseal.mjs` · `evidence/` raw run logs · `scripts/` demo + CI kit check · `docs/` threat model and decisions · [AI_USAGE.md](AI_USAGE.md).
+`apps/seal/` workshop copy + `recoseal.mjs` + `verify-public.mjs` · `apps/web/` site · `evidence/` raw run logs · `scripts/` demo, proof builder, CI kit check · `docs/` threat model, decisions, roadmap, video, submission fields · [AI_USAGE.md](AI_USAGE.md).
 
 MIT © 2026 DiveshK007. Workshop code Apache-2.0 © its authors.

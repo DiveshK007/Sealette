@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html, body { margin: 0; width: 1920px; height: 1080px; }
+  body { background: #15161b; color: #ece6da; font-family: "Iowan Old Style", Palatino, Georgia, serif; position: relative; overflow: hidden; }
+  .grain { position: absolute; inset: 0; background: radial-gradient(1200px 700px at 78% 50%, #2a1e1f 0%, transparent 70%); }
+  .letter { position: absolute; right: 170px; top: 170px; width: 640px; height: 740px; background: #f5efe3; border-radius: 10px; transform: rotate(4deg);
+    box-shadow: 0 40px 90px rgb(0 0 0 / .55); padding: 70px 64px; box-sizing: border-box; color: #2b2b30; }
+  .line { height: 14px; background: #d9cfbc; border-radius: 7px; margin: 0 0 26px; }
+  .wax { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); width: 210px; height: 210px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, #d4504d, #9e2a2b 58%, #5f1617); box-shadow: 0 12px 30px rgb(0 0 0 / .4), inset 0 0 0 14px rgb(0 0 0 / .12);
+    display: grid; place-items: center; color: #f3d6cf; font: 700 30px/1.1 ui-monospace, Menlo, monospace; text-align: center; }
+  .hash { position: absolute; left: 64px; right: 64px; bottom: 50px; font: 18px ui-monospace, Menlo, monospace; color: #7d756a; word-break: break-all; }
+  .copy { position: absolute; left: 130px; top: 190px; width: 860px; }
+  h1 { font-size: 150px; margin: 0 0 30px; letter-spacing: -.02em; }
+  p { font-size: 50px; line-height: 1.25; margin: 0 0 50px; color: #d8d0c2; }
+  .meta { font: 600 30px ui-sans-serif, -apple-system, sans-serif; color: #e0605d; letter-spacing: .04em; }
+  .meta2 { font: 26px ui-sans-serif, -apple-system, sans-serif; color: #a49d91; margin-top: 18px; }
+</style></head><body>
+  <div class="grain"></div>
+  <div class="copy">
+    <h1>RecoSeal</h1>
+    <p>A recommendation letter only one office can open — and the writer can't swap later.</p>
+    <div class="meta">BUILD BEFORE Q-DAY · ENCRYPTED APPS · TESTNET</div>
+    <div class="meta2">QoreSeal ML-KEM-1024 · ML-DSA-87 hybrid-signed hash commit · QoreChain diana</div>
+  </div>
+  <div class="letter">
+    <div class="line" style="width:45%"></div><div class="line"></div><div class="line"></div><div class="line" style="width:88%"></div>
+    <div class="line"></div><div class="line" style="width:70%"></div><div class="line"></div><div class="line" style="width:55%"></div>
+    <div class="wax">ML-KEM<br>1024</div>
+    <div class="hash">recoseal-letter-v1:sha256</div>
+  </div>
+</body></html>
