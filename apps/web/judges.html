@@ -3,51 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sealette — judges</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%239e2a2b'/></svg>">
+<title>Sealette — two-minute judge path</title>
+<meta name="description" content="Check Sealette (formerly RecoSeal) in two minutes with no keys: the commit tx, the office key, a refusal, and a public re-check.">
+<meta property="og:title" content="Sealette — two-minute judge path">
+<meta property="og:description" content="QoreSeal (ML-KEM-1024) + an on-chain hash commit. QoreChain testnet only.">
+<meta property="og:image" content="https://recoseal.vercel.app/cover.png">
+<meta property="og:url" content="https://recoseal.vercel.app/judges">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://recoseal.vercel.app/cover.png">
+<meta name="theme-color" content="#FBFBF9">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'><circle cx='17' cy='17' r='16' fill='%23D9381E'/><path d='M12 17.5l3.4 3.4L22.5 13.6' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preload" href="/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header>
-  <nav>
-    <a class="brand" href="/"><span class="seal-mark" aria-hidden="true"></span>Sealette</a>
-    <a href="/#try">Try it</a><a href="/#verify">Verify</a><a href="/proof">Proof</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+<header class="site-head">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="/">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#D9381E"/><circle cx="17" cy="17" r="10.5" fill="none" stroke="#FBFBF9" stroke-width="1.5"/><path d="M12 17.5l3.4 3.4L22.5 13.6" fill="none" stroke="#FBFBF9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>Sealette</b><small>formerly RecoSeal</small>
+    </a>
+    <a href="/#try">Try it</a><a href="/#verify">Verify</a><a href="/proof">Proof</a><a href="/judges" aria-current="page">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+    <span class="net">TESTNET · qorechain-diana</span>
   </nav>
 </header>
-<main>
-  <h1>Judges</h1>
-  <p class="lede">Two minutes, no keys. Formerly RecoSeal. The memo prefix on chain is still <code>recoseal-letter-v1</code>. This commit is the unsalted v1 run. Salted commits are in the CLI and are not this transaction.</p>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">For judges · no keys needed</p>
+      <h1>Check it in two minutes.</h1>
+      <p class="lede">Five steps, all against public testnet data. The memo prefix on chain is still <code>recoseal-letter-v1</code>. This commit is the unsalted v1 run; salted commits live in the CLI and are not this transaction.</p>
+    </div>
+    <div class="card statgrid">
+      <div><div class="k">KITS</div><div class="v ok">✓ QoreSeal · QoreSign</div></div>
+      <div><div class="k">NETWORK FEATURES</div><div class="v ok">✓ 4 of 4 Verified</div></div>
+      <div><div class="k">NETWORK</div><div class="v">qorechain-diana testnet</div></div>
+      <div><div class="k">COMMIT BLOCK</div><div class="v">11,155,919</div></div>
+    </div>
+  </section>
 
-  <h2>Path</h2>
-  <ol class="steps">
-    <li><h3>Open the commit</h3>Testnet tx <a class="mono" href="https://explore.qore.network/tx/0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0?network=testnet">0BC229633F85AD…</a> (block 11155919). Memo <code>recoseal-letter-v1:1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565</code>. Sender is the writer, receiver is the office. The link needs <code>?network=testnet</code>.</li>
-    <li><h3>Read the office key</h3><code>GET https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d</code> — <code>mlkem1024</code>. The account route on the same host reports the signing key as <code>dilithium5</code> (ML-DSA-87 in the kits).</li>
-    <li><h3>Read a refusal</h3>In the repo, <code>evidence/m2-recoseal/run.txt</code>: Eve prints <code>CANNOT OPEN</code>. The swapped letter prints <code>REFUSED</code> because its SHA-256 is not the memo.</li>
-    <li><h3>Re-run the public check</h3><pre class="mono">cd apps/seal && npm ci
-node verify-public.mjs samples/letter.txt
-node verify-public.mjs samples/swapped.txt</pre>First command: MATCH, exit 0. Second: REFUSED, exit 1. Offline: <code>npm test</code>.</li>
-    <li><h3>Live re-read</h3><a href="/proof">/proof</a> loads the same tx and the three key rows from public REST when you open it. <a href="/#verify">Verify</a> on the home page hashes a letter in the browser and reads the memo. The <a href="/#try">Try it</a> panel is local throwaway keys and is labelled not on chain.</li>
+  <ol class="jsteps">
+    <li><div class="num" aria-hidden="true">01</div><div class="body"><h2>Open the commit</h2><p>Testnet tx <a class="mono" href="https://explore.qore.network/tx/0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0?network=testnet">0BC229633F85AD…</a> in block 11,155,919. Sender is the writer, receiver is the office. The explorer link needs <code>?network=testnet</code>.</p><p class="chip-code">recoseal-letter-v1:1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565</p></div></li>
+    <li><div class="num" aria-hidden="true">02</div><div class="body"><h2>Read the office key</h2><p class="chip-code">GET https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d</p><p>Returns <code>mlkem1024</code>. The account route on the same host reports the signing key as <code>dilithium5</code> (ML-DSA-87 in the kits).</p></div></li>
+    <li><div class="num" aria-hidden="true">03</div><div class="body"><h2>Read a refusal</h2><p>In the repo, <code>evidence/m2-recoseal/run.txt</code>: Eve prints <span class="bad-word">CANNOT OPEN</span>. The swapped letter prints <span class="bad-word">REFUSED</span> because its SHA-256 is not the memo.</p></div></li>
+    <li><div class="num" aria-hidden="true">04</div><div class="body"><h2>Re-run the public check</h2><pre class="term">cd apps/seal && npm ci
+node verify-public.mjs samples/letter.txt     # MATCH, exit 0
+node verify-public.mjs samples/swapped.txt    # REFUSED, exit 1</pre><p>Offline unit tests: <code>npm test</code>.</p></div></li>
+    <li><div class="num" aria-hidden="true">05</div><div class="body"><h2>Live re-read</h2><p><a href="/proof">Proof</a> loads the same tx and the key rows from public REST when you open it. <a href="/#verify">Verify</a> hashes a letter in your browser and reads the memo. <a href="/#try">Try it</a> uses throwaway local keys and is labelled not on chain.</p></div></li>
   </ol>
 
-  <h2>Addresses <span class="tag live">Recorded run</span></h2>
-  <div class="panel scroll"><table>
-    <thead><tr><th>Role</th><th>qor1</th></tr></thead>
-    <tbody>
-      <tr><td>Writer (alice)</td><td class="mono">qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv</td></tr>
-      <tr><td>Office (bob)</td><td class="mono">qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d</td></tr>
-      <tr><td>Outsider (eve)</td><td class="mono">qor10lzrhx8x5eux8g26kdthpgz8zlua76q389n69w</td></tr>
-    </tbody>
-  </table></div>
-
-  <h2>What's real</h2>
-  <div class="panel scroll"><table>
-    <tr><th>Claim</th><th>Status</th></tr>
-    <tr><td>Seal and open with ML-KEM-1024 + X25519</td><td>Real, client-side, <code>@qorechain/qoreseal</code> 0.1.0</td></tr>
-    <tr><td>Hash on chain, swapped letter refused</td><td>Real unsalted v1. Memo on the recorded commit. Salted v2 is not this tx.</td></tr>
-    <tr><td>This website</td><td>Static files in <code>apps/web</code>. A host is live only if this page loaded from it. Deploy steps are in <code>DEPLOY_STEPS.md</code></td></tr>
-    <tr><td>Mainnet</td><td>Not used</td></tr>
-  </table></div>
+  <section class="two">
+    <div>
+      <h2 class="h-sub">Addresses</h2>
+      <div class="rows">
+        <div><span class="muted">Writer (alice)</span><span class="mono">qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv</span></div>
+        <div><span class="muted">Office (bob)</span><span class="mono">qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d</span></div>
+        <div><span class="muted">Outsider (eve)</span><span class="mono">qor10lzrhx8x5eux8g26kdthpgz8zlua76q389n69w</span></div>
+      </div>
+    </div>
+    <div>
+      <h2 class="h-sub">What's real</h2>
+      <div class="rows half">
+        <div><span>Seal and open, ML-KEM-1024 + X25519</span><span class="ok">Real, client-side</span></div>
+        <div><span>Hash on chain, swapped letter refused</span><span class="ok">Real, unsalted v1 commit</span></div>
+        <div><span>Salted v2 commitments</span><span class="neutral">In the CLI, not broadcast yet</span></div>
+        <div><span>Mainnet</span><span class="neutral">Not used</span></div>
+      </div>
+    </div>
+  </section>
+  <div class="spacer"></div>
 </main>
-<footer>Testnet <code>qorechain-diana</code> only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo. MIT. · <a href="/">Home</a> · <a href="/proof">Proof</a></footer>
+<footer class="site-foot"><div class="wrap"><span>Testnet qorechain-diana only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo. MIT.</span><span>Sealette, formerly RecoSeal</span></div></footer>
 </body>
 </html>

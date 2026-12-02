@@ -12,65 +12,128 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://recoseal.vercel.app/cover.png">
-<meta name="theme-color" content="#15161b">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%239e2a2b'/></svg>">
+<meta name="theme-color" content="#FBFBF9">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'><circle cx='17' cy='17' r='16' fill='%23D9381E'/><path d='M12 17.5l3.4 3.4L22.5 13.6' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preload" href="/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header>
-  <nav>
-    <a class="brand" href="/"><span class="seal-mark" aria-hidden="true"></span>Sealette</a>
-    <a href="#try">Try it</a><a href="#verify">Verify</a><a href="/proof">Proof</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+<header class="site-head">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="/">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#D9381E"/><circle cx="17" cy="17" r="10.5" fill="none" stroke="#FBFBF9" stroke-width="1.5"/><path d="M12 17.5l3.4 3.4L22.5 13.6" fill="none" stroke="#FBFBF9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>Sealette</b><small>formerly RecoSeal</small>
+    </a>
+    <a href="#how">How it works</a><a href="#try">Try it</a><a href="#verify">Verify</a><a href="/proof">Proof</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+    <span class="net">TESTNET · qorechain-diana</span>
   </nav>
 </header>
-<main>
-  <h1>A recommendation letter only one office can open.</h1>
-  <p class="lede">The writer seals the letter to the office's <code>qor1</code> address with post-quantum ML-KEM-1024. A blinded SHA-256 goes on QoreChain, so the writer cannot quietly swap the text, and a short letter cannot be guessed from the hash. Formerly RecoSeal.</p>
-  <div class="chips"><span class="chip">Build Before Q-Day · Encrypted Apps</span><span class="chip">QoreSeal ML-KEM-1024 + X25519</span><span class="chip">ML-DSA-87 hybrid-signed commit</span><span class="chip">testnet qorechain-diana only</span></div>
-  <div class="cta"><a class="btn" href="#try">Try it in your browser</a><a class="btn ghost" href="/proof">See the on-chain proof</a><a class="btn ghost" href="/judges">Two-minute judge path</a></div>
-  <p class="mono">Formerly RecoSeal. The on-chain memo prefix is still <code>recoseal-letter-v1</code>.</p>
 
-  <h2>How it works</h2>
-  <ol class="steps">
-    <li><h3>Office registers its keys</h3>ML-DSA-87 signing key and ML-KEM-1024 encryption key go on chain; a recipient card signed with both keys binds them to the address.</li>
-    <li><h3>Writer seals the letter</h3>Reads the office's key from the chain, checks the card, encrypts on their own machine. Purpose <code>recoseal-letter-v1</code> is bound in.</li>
-    <li><h3>Writer commits a blinded hash</h3>A 1 uqor transfer writer → office, signed with secp256k1 <em>and</em> ML-DSA-87. The memo is still <code>recoseal-letter-v1:&lt;sha256&gt;</code>. New seals commit <code>sha256(salt || letter)</code>. The 32-byte salt is inside the envelope, not on chain. The recorded tx is the older unsalted hash of the letter itself.</li>
-    <li><h3>Office opens and checks</h3>Decrypts locally, recovers the salt and the letter, and reads the commit from public REST: <strong>MATCH</strong> or <strong>REFUSED</strong>.</li>
-    <li><h3>Everything else is refused</h3>Eve cannot open it. One flipped bit does not open. A swapped letter fails the hash: <strong>REFUSED</strong>.</li>
-  </ol>
-
-  <h2 id="try">Try it <span class="tag local">Runs in your browser · not on chain</span></h2>
-  <p>Real QoreSeal code (the same package as the CLI), with throwaway keys made in this tab. Nothing leaves your browser. The on-chain version is on <a href="/proof">/proof</a>.</p>
-  <div class="panel">
-    <label for="letter">Letter</label>
-    <textarea id="letter">To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet only.</textarea>
-    <div class="row">
-      <button id="seal">1. Seal to the office</button>
-      <button id="openOffice" class="ghost" disabled>2. Open as office</button>
-      <button id="openEve" class="ghost" disabled>Open as Eve</button>
-      <button id="tamper" class="ghost" disabled>Flip one bit</button>
-      <button id="swap" class="ghost" disabled>Swap the letter</button>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Build Before Q-Day · Encrypted Apps</p>
+      <h1>A letter only one office can open.</h1>
+      <p class="lede">The writer seals a recommendation letter to the office's <code>qor1</code> address with post-quantum ML-KEM-1024. A blinded hash goes on QoreChain, so the text can't be quietly swapped later, and a short letter can't be guessed from the hash.</p>
+      <div class="row"><a class="btn primary" href="#try">Try it in your browser</a><a class="btn" href="/proof">See the on-chain proof</a></div>
+      <p class="mono muted hashline">On-chain memo prefix: recoseal-letter-v1</p>
     </div>
-    <p class="mono" id="hashline" hidden>local commitment sha256(salt || letter), not sent anywhere: <span id="hash"></span></p>
-    <ul class="log" id="trylog" aria-live="polite"></ul>
-  </div>
+    <div class="record-wrap">
+      <div class="card shadow record">
+        <div class="record-head"><span>SEALED LETTER · RECORD</span><span class="live-dot">● LIVE ON TESTNET</span></div>
+        <dl class="kv">
+          <dt>To (office)</dt><dd class="mono">qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d</dd>
+          <dt>Cipher</dt><dd>ML-KEM-1024 + X25519, sealed on the writer's machine</dd>
+          <dt>Purpose</dt><dd class="mono">recoseal-letter-v1</dd>
+          <dt>Commit</dt><dd class="mono">1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565</dd>
+          <dt>Signed</dt><dd>secp256k1 + ML-DSA-87 · block <a href="https://explore.qore.network/tx/0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0?network=testnet">11,155,919</a></dd>
+          <dt>Office check</dt><dd class="ok">MATCH — this is the committed letter</dd>
+        </dl>
+      </div>
+      <svg class="seal-badge" viewBox="0 0 112 112" role="img" aria-label="Wax seal: ML-KEM-1024"><circle cx="56" cy="56" r="52" fill="#D9381E"/><circle cx="56" cy="56" r="40" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="3 5"/><text x="56" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#FFFFFF">ML-KEM</text><text x="56" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#FFFFFF">1024</text></svg>
+    </div>
+  </section>
 
-  <h2 id="verify">Verify a letter against the chain <span class="tag live">Live testnet read</span></h2>
-  <p>Paste the letter and the commit tx hash. Your browser hashes it and reads the memo from <code>api-testnet.qore.host</code>. No keys needed. The recorded tx is unsalted v1, so the letter file alone matches. A salted commit also needs the salt the office got from the envelope. Leave the salt empty for the recorded run.</p>
-  <div class="panel">
-    <label for="vtx">Commit tx hash</label>
-    <input id="vtx" placeholder="64 hex characters" autocomplete="off" spellcheck="false">
-    <label for="vsalt">Salt, hex (only for a salted commit the office already opened)</label>
-    <input id="vsalt" placeholder="empty for the recorded unsalted commit" autocomplete="off" spellcheck="false">
-    <label for="vletter">Letter text (exact bytes, including the final newline)</label>
-    <textarea id="vletter"></textarea>
-    <div class="row"><button id="verifyBtn">Verify</button><button id="loadSample" class="ghost">Load committed sample</button><button id="loadSwapped" class="ghost">Load swapped sample</button></div>
-    <ul class="log" id="vlog" aria-live="polite"></ul>
-    <p class="verdict" id="verdict" aria-live="polite"></p>
-  </div>
+  <section class="facts" aria-label="Facts">
+    <div><b>FIPS 203</b><span>ML-KEM-1024 key on the office's address</span></div>
+    <div><b>2 signatures</b><span>secp256k1 + ML-DSA-87 on the commit</span></div>
+    <div><b>0 bytes</b><span>of the letter ever reach the chain</span></div>
+    <div><b>4 / 4</b><span>network features Verified by the fest</span></div>
+  </section>
+
+  <section id="how" class="section">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><div class="num">01</div><h3>Office registers keys</h3><p>ML-DSA-87 and ML-KEM-1024 go on chain, bound by a recipient card signed with both keys.</p></li>
+      <li><div class="num">02</div><h3>Writer seals</h3><p>Reads the key from the chain, checks the card, encrypts locally. Purpose <code>recoseal-letter-v1</code> is bound in.</p></li>
+      <li><div class="num">03</div><h3>Blinded commit</h3><p>A hybrid-signed 1 uqor transfer to the office carries <code>sha256(salt ‖ letter)</code> in its memo. The salt stays inside the envelope.</p></li>
+      <li><div class="num">04</div><h3>Office checks</h3><p>Opens locally, recovers salt and letter, reads the memo from public REST: <strong>MATCH</strong> or <strong>REFUSED</strong>.</p></li>
+      <li><div class="num">05</div><h3>Everything else: refused</h3><p>Eve can't open it. One flipped bit won't open. A swapped letter fails the hash.</p></li>
+    </ol>
+  </section>
+
+  <section id="try" class="split">
+    <div class="split-copy">
+      <span class="tag local">Runs in your browser · not on chain</span>
+      <h2>Try it</h2>
+      <p>The real QoreSeal library, the same package as the CLI, with throwaway keys made in this tab. Seal a letter, open it as the office, then try to break it.</p>
+      <p>Nothing leaves your browser. The on-chain version is on <a href="/proof">Proof</a>.</p>
+    </div>
+    <div class="card panel">
+      <label for="letter">Letter</label>
+      <textarea id="letter">To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet only.</textarea>
+      <div class="row">
+        <button id="seal" class="primary">1. Seal to the office</button>
+        <button id="openOffice" disabled>2. Open as office</button>
+        <button id="openEve" disabled>Open as Eve</button>
+        <button id="tamper" disabled>Flip one bit</button>
+        <button id="swap" disabled>Swap the letter</button>
+      </div>
+      <p class="mono hashline" id="hashline" hidden>local commitment sha256(salt || letter), not sent anywhere: <span id="hash"></span></p>
+      <ul class="log" id="trylog" aria-live="polite"></ul>
+    </div>
+  </section>
+
+  <section id="verify" class="split">
+    <div class="split-copy">
+      <span class="tag live">Live testnet read</span>
+      <h2>Verify a letter</h2>
+      <p>Paste the letter and the commit tx hash. Your browser hashes it and reads the memo from <code>api-testnet.qore.host</code>. No keys needed.</p>
+      <p>The recorded run is unsalted, so the letter file alone matches. A salted commit also needs the salt the office got from the envelope.</p>
+    </div>
+    <div class="card panel">
+      <label for="vtx">Commit tx hash</label>
+      <input id="vtx" placeholder="64 hex characters" autocomplete="off" spellcheck="false">
+      <label for="vsalt">Salt, hex <span class="muted">— empty for the recorded commit</span></label>
+      <input id="vsalt" placeholder="64 hex characters" autocomplete="off" spellcheck="false">
+      <label for="vletter">Letter text <span class="muted">— exact bytes, final newline included</span></label>
+      <textarea id="vletter"></textarea>
+      <div class="row"><button id="verifyBtn" class="dark">Verify</button><button id="loadSample">Load committed sample</button><button id="loadSwapped">Load swapped sample</button></div>
+      <ul class="log" id="vlog" aria-live="polite"></ul>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+    </div>
+  </section>
 </main>
-<footer>Testnet <code>qorechain-diana</code> only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo. MIT. · <a href="/proof">Proof</a> · <a href="/judges">Judges</a></footer>
-<noscript><p class="lede">The browser demo and live verification need JavaScript. The CLI and recorded proof are in the GitHub repo.</p></noscript>
+
+<section class="band" aria-label="Proof">
+  <div class="wrap inner">
+    <div class="split-copy">
+      <h2>Every claim traces to a real testnet transaction.</h2>
+      <p>Run logs live in the repo, the proof page re-reads the chain when you open it, and a no-keys script re-checks it all.</p>
+      <div class="row"><a class="btn" href="/proof">Open the proof</a><a class="btn ghost" href="/judges">Two-minute judge path</a></div>
+    </div>
+    <div class="ledger" aria-label="Recorded run">
+      <div><span>register office keys</span><span class="y">✓ 2 tx</span></div>
+      <div><span>commit 0BC22963… · block 11,155,919</span><span class="y">✓ MATCH</span></div>
+      <div><span>open as eve</span><span class="n">✕ CANNOT OPEN</span></div>
+      <div><span>swapped letter</span><span class="n">✕ REFUSED</span></div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-foot"><div class="wrap"><span>Testnet qorechain-diana only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo. MIT.</span><span>Sealette, formerly RecoSeal</span></div></footer>
+<noscript><p class="wrap lede">The browser demo and live verification need JavaScript. The CLI and recorded proof are in the GitHub repo.</p></noscript>
 <script type="module" src="/app.js"></script>
 </body>
 </html>

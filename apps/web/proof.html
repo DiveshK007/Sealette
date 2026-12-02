@@ -4,59 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sealette — proof on QoreChain testnet</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%239e2a2b'/></svg>">
-<link rel="stylesheet" href="/style.css">
-<meta name="description" content="On-chain proof for RecoSeal on QoreChain testnet: keys, letter commit and every recorded step, re-read live.">
-<meta property="og:title" content="RecoSeal — proof on QoreChain testnet">
+<meta name="description" content="On-chain proof for Sealette (formerly RecoSeal) on QoreChain testnet: keys, letter commit and every recorded step, re-read live.">
+<meta property="og:title" content="Sealette — proof on QoreChain testnet">
+<meta property="og:description" content="QoreSeal (ML-KEM-1024) + an on-chain hash commit. QoreChain testnet only.">
 <meta property="og:image" content="https://recoseal.vercel.app/cover.png">
 <meta property="og:url" content="https://recoseal.vercel.app/proof">
+<meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#15161b">
+<meta name="twitter:image" content="https://recoseal.vercel.app/cover.png">
+<meta name="theme-color" content="#FBFBF9">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'><circle cx='17' cy='17' r='16' fill='%23D9381E'/><path d='M12 17.5l3.4 3.4L22.5 13.6' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preload" href="/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header>
-  <nav>
-    <a class="brand" href="/"><span class="seal-mark" aria-hidden="true"></span>Sealette</a>
-    <a href="/#try">Try it</a><a href="/#verify">Verify</a><a href="/proof">Proof</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+<header class="site-head">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="/">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#D9381E"/><circle cx="17" cy="17" r="10.5" fill="none" stroke="#FBFBF9" stroke-width="1.5"/><path d="M12 17.5l3.4 3.4L22.5 13.6" fill="none" stroke="#FBFBF9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>Sealette</b><small>formerly RecoSeal</small>
+    </a>
+    <a href="/#try">Try it</a><a href="/#verify">Verify</a><a href="/proof" aria-current="page">Proof</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+    <span class="net">TESTNET · qorechain-diana</span>
   </nav>
 </header>
-<main>
-  <h1>Proof</h1>
-  <p class="lede">Every row comes from a real CLI run on <code>qorechain-diana</code> (logs in <code>evidence/</code>). Key status and the commit are re-read live from public REST as this page loads.</p>
-  <p id="generated" class="mono"></p>
-  <p id="apiwarn" class="tag pending" role="status" hidden>Testnet API unreachable right now: recorded run data below is still valid, live re-reads will show “?”.</p>
-  <noscript><p class="tag pending">This page needs JavaScript for the live testnet reads. The recorded proof is in PROOF.md in the repo.</p></noscript>
+<main class="wrap">
+  <section class="page-head">
+    <p class="eyebrow">On-chain proof · qorechain-diana</p>
+    <h1>Proof</h1>
+    <p class="lede">Every row comes from a real CLI run (logs in <code>evidence/</code>). Key status and the commit are re-read live from public REST each time this page opens.</p>
+    <p id="generated" class="mono muted hashline"></p>
+    <p id="apiwarn" class="tag pending" role="status" hidden>Testnet API unreachable right now: the recorded run below is still valid; live re-reads show “?”.</p>
+    <noscript><p class="tag pending">This page needs JavaScript for the live testnet reads. The recorded proof is in PROOF.md in the repo.</p></noscript>
+  </section>
 
-  <h2>Letter commit <span class="tag live">Live read</span></h2>
-  <div class="panel reserve-commit" id="commit"></div>
+  <section class="card shadow commit-card" aria-labelledby="commit-h">
+    <div class="record-head"><h2 id="commit-h">Letter commit</h2><span class="tag live">Live read</span></div>
+    <div class="reserve-commit" id="commit"></div>
+  </section>
 
-  <h2>Addresses <span class="tag live">Live read</span></h2>
-  <div class="panel scroll reserve-addrs"><table><thead><tr><th>Role</th><th>qor1</th><th>ML-DSA-87</th><th>ML-KEM-1024</th></tr></thead><tbody id="addrs"></tbody></table></div>
+  <section class="sectioned" aria-labelledby="addr-h">
+    <div class="table-head"><h2 id="addr-h">Addresses</h2><span class="note tag live">Live read</span></div>
+    <div class="scroll reserve-addrs"><table><thead><tr><th>Role</th><th>qor1</th><th>ML-DSA-87</th><th>ML-KEM-1024</th></tr></thead><tbody id="addrs"></tbody></table></div>
+  </section>
 
-  <h2>Sealette letter hook (M2, unsalted v1) <span class="tag live">From run log</span></h2>
-  <div class="panel scroll reserve-m2" id="m2"></div>
+  <section class="sectioned" aria-labelledby="m2-h">
+    <div class="table-head"><h2 id="m2-h">Sealette run</h2><span class="note">From run log · unsalted v1 · evidence/m2-recoseal/run.txt</span></div>
+    <div class="scroll reserve-m2" id="m2"></div>
+  </section>
 
-  <h2>Official Workshop 3 path (M1) <span class="tag live">From run log</span></h2>
-  <div class="panel scroll" id="m1"></div>
+  <section class="sectioned" aria-labelledby="m1-h">
+    <div class="table-head"><h2 id="m1-h">Official Workshop 3 path</h2><span class="note">From run log · evidence/m1-workshop/run.txt</span></div>
+    <div class="scroll" id="m1"></div>
+  </section>
 
-  <h2>What's real</h2>
-  <div class="panel scroll"><table>
-    <tr><th>Claim</th><th>Status</th></tr>
-    <tr><td>Client-side ML-KEM-1024 + X25519 sealing and opening</td><td>Real — <code>@qorechain/qoreseal</code> 0.1.0, CLI and this site</td></tr>
-    <tr><td>Keys registered on chain, recipient card checked before sealing</td><td>Real when the table above says yes (live read)</td></tr>
-    <tr><td>Letter hash on chain</td><td>Unsalted v1: the memo is sha256 of the letter file. Salted v2 is in the CLI and is not this transaction.</td></tr>
-    <tr><td>Refusals: Eve, one-bit tamper, wrong purpose, swapped letter</td><td>Real CLI output, see run logs; the browser demo uses the same library with local keys</td></tr>
-    <tr><td>Mainnet</td><td>Not used. Testnet only.</td></tr>
-  </table></div>
-
-  <h2>Re-run it yourself</h2>
-  <div class="panel"><pre class="mono">git clone https://github.com/DiveshK007/Sealette && cd Sealette/apps/seal
-npm ci && npm test
-node verify-public.mjs samples/letter.txt    # public REST only: MATCH
+  <section class="two">
+    <div class="card">
+      <h2 class="h-card">What's real</h2>
+      <ul>
+        <li>Client-side ML-KEM-1024 + X25519 sealing and opening: real, <code>@qorechain/qoreseal</code> 0.1.0, in the CLI and on this site.</li>
+        <li>Keys registered on chain, recipient card checked before sealing: real when the table above says yes.</li>
+        <li>Letter hash on chain: unsalted v1, the memo is sha256 of the letter file. Salted v2 is in the CLI and is not this transaction.</li>
+        <li>Refusals (Eve, one-bit tamper, wrong purpose, swapped letter): real CLI output in the run logs.</li>
+        <li>Mainnet: not used. Testnet only.</li>
+      </ul>
+    </div>
+    <div class="dark-card">
+      <h2>Re-run it yourself</h2>
+<pre class="code">git clone https://github.com/DiveshK007/Sealette
+cd Sealette/apps/seal && npm ci && npm test
+node verify-public.mjs samples/letter.txt    # MATCH
 node verify-public.mjs samples/swapped.txt   # REFUSED</pre>
-  <p>Threat model: QoreSeal hides the letter, not the addresses, timing, size or recipient count. See <code>docs/THREAT.md</code>.</p></div>
+      <p class="muted-light">QoreSeal hides the letter, not the addresses, timing, size or recipient count. See <code>docs/THREAT.md</code>.</p>
+    </div>
+  </section>
 </main>
-<footer>Testnet <code>qorechain-diana</code> only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo. MIT. · <a href="/">Home</a> · <a href="/judges">Judges</a></footer>
+<footer class="site-foot"><div class="wrap"><span>Testnet qorechain-diana only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo. MIT.</span><span>Sealette, formerly RecoSeal</span></div></footer>
 <script type="module" src="/proof.js"></script>
 </body>
 </html>

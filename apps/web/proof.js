@@ -13,7 +13,7 @@ function stepsTable(steps) {
     h("tbody", {}, ...steps.map((s) => h("tr", {},
       h("td", {}, h("code", { textContent: s.cmd }), h("details", {}, h("summary", { textContent: "output" }), h("pre", { textContent: s.out }))),
       h("td", {}, ...(s.txs.length ? s.txs.flatMap((t) => [txLink(t), h("br")]) : ["—"])),
-      h("td", { className: `res-${s.result}`, textContent: s.result })))));
+      h("td", { className: "res-cell" }, h("span", { className: `res-${s.result}`, textContent: s.result }))))));
 }
 
 const p = await fetch("/proof.json").then((r) => r.json()).catch(() => ({ addresses: {}, m1: [], m2: [] }));
@@ -25,7 +25,7 @@ const roles = { alice: "writer (alice)", bob: "office (bob)", eve: "outsider (ev
 const entries = Object.entries(p.addresses ?? {});
 if (!entries.length) $("addrs").append(h("tr", {}, h("td", { colSpan: 4 }, pending("Addresses appear after the first recorded run."))));
 for (const [name, addr] of entries) {
-  const yes = (ok, extra = "") => h("span", { className: ok ? "res-OK" : "res-REFUSED", textContent: ok ? `yes${extra}` : "no" });
+  const yes = (ok, extra = "") => h("span", { className: ok ? "res-SUCCESS" : "res-OK", textContent: ok ? `yes${extra}` : "none" });
   const row = h("tr", {}, h("td", { textContent: roles[name] ?? name }), h("td", { className: "mono", textContent: addr }), h("td", { textContent: "…" }), h("td", { textContent: "…" }));
   $("addrs").append(row);
   const [pq, kem] = await Promise.all([getJson(`/qorechain/pqc/v1/account/${addr}`), getJson(`/qorechain/pqc/v1/kem/${addr}`)]);
