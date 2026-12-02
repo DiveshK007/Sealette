@@ -147,9 +147,9 @@ td code, td.mono, td .mono { font-size: 14px; }
 details summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 4px; }
 details pre { white-space: pre-wrap; font-size: 12px; line-height: 1.5; background: var(--tint); padding: 10px; border-radius: 8px; }
 span[class^="res-"] { display: inline-block; white-space: nowrap; font: 600 12px var(--mono); letter-spacing: .06em; padding: 4px 10px; border-radius: 999px; color: var(--ok); background: var(--ok-bg); }
-.res-REFUSED { color: var(--bad); background: var(--bad-bg); }
-.res-ERROR { color: var(--pending); background: #FBF3E4; }
-.res-OK { color: var(--body); background: var(--tint); }
+span.res-REFUSED { color: var(--bad); background: var(--bad-bg); }
+span.res-ERROR { color: var(--pending); background: #FBF3E4; }
+span.res-OK { color: var(--body); background: var(--tint); }
 #apiwarn { margin-top: 4px; }
 .reserve-commit { min-height: 230px; } .reserve-addrs { min-height: 190px; } .reserve-m2 { min-height: 440px; }
 .commit-card { margin-top: 8px; overflow: hidden; }

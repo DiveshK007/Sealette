@@ -1,34 +1,55 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><style>
+  @font-face { font-family: 'Space Grotesk'; font-weight: 500 700; src: url('../../apps/web/fonts/SpaceGrotesk.woff2') format('woff2'); }
+  @font-face { font-family: 'Inter'; font-weight: 400 600; src: url('../../apps/web/fonts/Inter.woff2') format('woff2'); }
+  @font-face { font-family: 'JetBrains Mono'; font-weight: 400 600; src: url('../../apps/web/fonts/JetBrainsMono.woff2') format('woff2'); }
   html, body { margin: 0; width: 1920px; height: 1080px; }
-  body { background: #15161b; color: #ece6da; font-family: "Iowan Old Style", Palatino, Georgia, serif; position: relative; overflow: hidden; }
-  .grain { position: absolute; inset: 0; background: radial-gradient(1200px 700px at 78% 50%, #2a1e1f 0%, transparent 70%); }
-  .letter { position: absolute; right: 170px; top: 170px; width: 640px; height: 740px; background: #f5efe3; border-radius: 10px; transform: rotate(4deg);
-    box-shadow: 0 40px 90px rgb(0 0 0 / .55); padding: 70px 64px; box-sizing: border-box; color: #2b2b30; }
-  .line { height: 14px; background: #d9cfbc; border-radius: 7px; margin: 0 0 26px; }
-  .wax { position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); width: 210px; height: 210px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 32%, #d4504d, #9e2a2b 58%, #5f1617); box-shadow: 0 12px 30px rgb(0 0 0 / .4), inset 0 0 0 14px rgb(0 0 0 / .12);
-    display: grid; place-items: center; color: #f3d6cf; font: 700 30px/1.1 ui-monospace, Menlo, monospace; text-align: center; }
-  .hash { position: absolute; left: 64px; right: 64px; bottom: 50px; font: 18px ui-monospace, Menlo, monospace; color: #7d756a; word-break: break-all; }
-  .copy { position: absolute; left: 130px; top: 190px; width: 860px; }
-  h1 { font-size: 140px; margin: 0 0 8px; letter-spacing: -.02em; }
-  .formerly { font: 28px ui-sans-serif, -apple-system, sans-serif; color: #a49d91; margin: 0 0 28px; }
-  p { font-size: 50px; line-height: 1.25; margin: 0 0 50px; color: #d8d0c2; }
-  .meta { font: 600 30px ui-sans-serif, -apple-system, sans-serif; color: #e0605d; letter-spacing: .04em; }
-  .meta2 { font: 26px ui-sans-serif, -apple-system, sans-serif; color: #a49d91; margin-top: 18px; }
+  body { background: #FBFBF9; color: #111418; font-family: Inter, sans-serif; position: relative; overflow: hidden; }
+  .rule { position: absolute; left: 120px; right: 120px; height: 1px; background: #111418; }
+  .eyebrow { position: absolute; left: 120px; top: 120px; font: 22px 'JetBrains Mono', monospace; letter-spacing: .14em; color: #5B6270; }
+  .net { position: absolute; right: 120px; top: 108px; font: 20px 'JetBrains Mono', monospace; letter-spacing: .06em; padding: 10px 18px; border: 2px solid #111418; border-radius: 999px; }
+  .brand { position: absolute; left: 120px; top: 230px; display: flex; align-items: center; gap: 26px; }
+  .brand b { font: 700 150px/1 'Space Grotesk', sans-serif; letter-spacing: -.04em; }
+  .formerly { position: absolute; left: 124px; top: 400px; font: 30px Inter, sans-serif; color: #5B6270; }
+  h1 { position: absolute; left: 120px; top: 470px; width: 900px; margin: 0; font: 700 74px/1.02 'Space Grotesk', sans-serif; letter-spacing: -.03em; }
+  .facts { position: absolute; left: 120px; right: 120px; bottom: 110px; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid #111418; }
+  .facts div { padding: 24px 24px 0 0; }
+  .facts b { display: block; font: 700 40px 'Space Grotesk', sans-serif; letter-spacing: -.02em; }
+  .facts span { font-size: 22px; color: #5B6270; }
+  .card { position: absolute; right: 160px; top: 230px; width: 640px; background: #FFFFFF; border: 2px solid #111418; border-radius: 18px; box-shadow: 14px 14px 0 #111418; overflow: hidden; }
+  .head { display: flex; justify-content: space-between; padding: 20px 26px; border-bottom: 2px solid #111418; font: 18px 'JetBrains Mono', monospace; letter-spacing: .08em; }
+  .head .live { color: #0F7B45; font-weight: 600; }
+  .kv { display: grid; grid-template-columns: 170px 1fr; font-size: 20px; }
+  .kv > div { padding: 16px 26px; border-bottom: 1px solid #E3E5E8; }
+  .kv .k { color: #5B6270; }
+  .kv .m { font-family: 'JetBrains Mono', monospace; font-size: 18px; word-break: break-all; }
+  .kv .ok { color: #0F7B45; font-weight: 600; border-bottom: 0; }
+  .kv .last { border-bottom: 0; }
+  .seal { position: absolute; right: 118px; top: 560px; }
 </style></head><body>
-  <div class="grain"></div>
-  <div class="copy">
-    <h1>Sealette</h1>
-    <p class="formerly">formerly RecoSeal</p>
-    <p>A recommendation letter only one office can open — and the writer can't swap later.</p>
-    <div class="meta">BUILD BEFORE Q-DAY · ENCRYPTED APPS · TESTNET</div>
-    <div class="meta2">QoreSeal ML-KEM-1024 · ML-DSA-87 hybrid-signed hash commit · QoreChain diana</div>
+  <div class="eyebrow">BUILD BEFORE Q-DAY · ENCRYPTED APPS</div>
+  <div class="net">TESTNET · qorechain-diana</div>
+  <div class="brand">
+    <svg width="130" height="130" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="#D9381E"/><circle cx="17" cy="17" r="10.5" fill="none" stroke="#FBFBF9" stroke-width="1.2"/><path d="M12 17.5l3.4 3.4L22.5 13.6" fill="none" stroke="#FBFBF9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b>Sealette</b>
   </div>
-  <div class="letter">
-    <div class="line" style="width:45%"></div><div class="line"></div><div class="line"></div><div class="line" style="width:88%"></div>
-    <div class="line"></div><div class="line" style="width:70%"></div><div class="line"></div><div class="line" style="width:55%"></div>
-    <div class="wax">ML-KEM<br>1024</div>
-    <div class="hash">recoseal-letter-v1:sha256</div>
+  <div class="formerly">formerly RecoSeal</div>
+  <h1>A letter only one office can open, and the writer can't swap later.</h1>
+  <div class="card">
+    <div class="head"><span>SEALED LETTER · RECORD</span><span class="live">● LIVE ON TESTNET</span></div>
+    <div class="kv">
+      <div class="k">Cipher</div><div>ML-KEM-1024 + X25519</div>
+      <div class="k">Purpose</div><div class="m">recoseal-letter-v1</div>
+      <div class="k">Commit</div><div class="m">1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565</div>
+      <div class="k">Signed</div><div>secp256k1 + ML-DSA-87</div>
+      <div class="k last">Office check</div><div class="ok">MATCH</div>
+    </div>
+  </div>
+  <svg class="seal" width="150" height="150" viewBox="0 0 112 112"><circle cx="56" cy="56" r="52" fill="#D9381E"/><circle cx="56" cy="56" r="40" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="3 5"/><text x="56" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#FFFFFF">ML-KEM</text><text x="56" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#FFFFFF">1024</text></svg>
+  <div class="facts">
+    <div><b>FIPS 203</b><span>ML-KEM-1024 key on chain</span></div>
+    <div><b>2 signatures</b><span>secp256k1 + ML-DSA-87</span></div>
+    <div><b>0 bytes</b><span>of the letter on chain</span></div>
+    <div><b>4 / 4</b><span>features Verified</span></div>
   </div>
 </body></html>
