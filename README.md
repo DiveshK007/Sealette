@@ -57,7 +57,7 @@ Tx hashes: [PROOF.md](PROOF.md) (generated from the run logs by `node scripts/bu
 ## Site and video
 
 - **Site:** **https://recoseal.vercel.app** ([/proof](https://recoseal.vercel.app/proof)). `/` explains the flow, runs QoreSeal in your browser with throwaway keys (labelled, not on chain), and verifies any letter against the live chain. `/proof` renders the recorded run and re-reads keys and the commit from public REST. Static files in `apps/web` (deploy with `vercel apps/web`); `npm run build:web` in `apps/seal` rebuilds the browser bundle.
-- **Video:** VIDEO_URL_PENDING (61 s). Built with HyperFrames in `video/` from the real run log, explorer and `/proof` captures; voice ElevenLabs, music Sascha Ende / ende.app (CC BY 4.0). [Claims table](docs/briefs/VIDEO.md).
+- **Video:** https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4 (61 s). Built with HyperFrames in `video/` from the real run log, explorer and `/proof` captures; voice ElevenLabs, music Sascha Ende / ende.app (CC BY 4.0). [Claims table](docs/briefs/VIDEO.md).
 - **Cover:** [`docs/media/cover.png`](docs/media/cover.png).
 
 ## Repo
