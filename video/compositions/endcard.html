@@ -1,16 +1,17 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; text-align: center; overflow: hidden; }
+    @font-face { font-family: 'Space Grotesk'; font-weight: 500 700; src: url('assets/fonts/SpaceGrotesk.woff2') format('woff2'); }
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #111418; text-align: center; overflow: hidden; }
     #ec-wrap { position: absolute; inset: 0; }
     #ec-seal { position: absolute; left: 860px; top: 120px; width: 200px; height: 200px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 32%, #d4504d, #9e2a2b 58%, #5f1617); box-shadow: 0 14px 34px rgb(0 0 0 / .45), inset 0 0 0 14px rgb(0 0 0 / .12); }
-    #ec-ring { position: absolute; left: 960px; top: 220px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; border: 5px solid #e0605d; }
-    #ec-word { position: absolute; left: 0; right: 0; top: 360px; font: 700 150px/1 "EB Garamond", serif; }
+      background: radial-gradient(circle at 35% 32%, #EE6A4E, #D9381E 58%, #A8240F); box-shadow: 0 14px 34px rgb(0 0 0 / .45), inset 0 0 0 14px rgb(0 0 0 / .12); }
+    #ec-ring { position: absolute; left: 960px; top: 220px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; border: 5px solid #D9381E; }
+    #ec-word { position: absolute; left: 0; right: 0; top: 360px; font: 700 150px/1 "Space Grotesk", sans-serif; }
     #ec-word span { display: inline-block; }
-    #ec-tag { position: absolute; left: 0; right: 0; top: 545px; font: 46px/1.3 "EB Garamond", serif; color: #d8d0c2; }
+    #ec-tag { position: absolute; left: 0; right: 0; top: 545px; font: 46px/1.3 "Space Grotesk", sans-serif; color: #3B414B; }
     #ec-cta { position: absolute; left: 610px; top: 660px; width: 700px; padding: 24px 0; border-radius: 16px; background: #9e2a2b; color: #fff; font: 700 40px "JetBrains Mono", monospace; }
-    #ec-gh { position: absolute; left: 0; right: 0; top: 790px; font: 32px "JetBrains Mono", monospace; color: #e0605d; }
-    #ec-fine { position: absolute; left: 0; right: 0; top: 880px; font: 28px/1.6 Inter, sans-serif; color: #a49d91; }
+    #ec-gh { position: absolute; left: 0; right: 0; top: 790px; font: 32px "JetBrains Mono", monospace; color: #D9381E; }
+    #ec-fine { position: absolute; left: 0; right: 0; top: 880px; font: 28px/1.6 Inter, sans-serif; color: #5B6270; }
   </style>
   <div id="root" data-composition-id="endcard" data-width="1920" data-height="1080">
     <div id="ec-wrap" class="clip" data-start="0" data-duration="8.4">
@@ -33,7 +34,7 @@
     tl.fromTo("#ec-tag", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 1.6);
     tl.fromTo("#ec-fine", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 2.0);
     tl.fromTo("#ec-cta", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2.4)" }, 2.6);
-    tl.fromTo("#ec-cta", { boxShadow: "0 0 0px 0px rgba(224,96,93,0)" }, { boxShadow: "0 0 50px 12px rgba(224,96,93,0.55)", duration: 0.6, yoyo: true, repeat: 5, ease: "sine.inOut" }, 3.0);
+    tl.fromTo("#ec-cta", { boxShadow: "0 0 0px 0px rgba(217,56,30,0)" }, { boxShadow: "0 0 50px 12px rgba(217,56,30,0.55)", duration: 0.6, yoyo: true, repeat: 5, ease: "sine.inOut" }, 3.0);
     tl.fromTo("#ec-gh", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 3.2);
     window.__timelines["endcard"] = tl;
   </script>

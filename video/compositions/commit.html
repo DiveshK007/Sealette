@@ -1,27 +1,27 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; overflow: hidden; }
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #111418; overflow: hidden; }
     #cm-wrap { position: absolute; inset: 0; }
-    #cm-label { position: absolute; left: 0; right: 0; top: 110px; text-align: center; font: 700 30px Inter, sans-serif; letter-spacing: .2em; color: #a49d91; }
-    #cm-hash { position: absolute; left: 0; right: 0; top: 190px; text-align: center; font: 700 64px/1.35 "JetBrains Mono", monospace; color: #f0b44c; letter-spacing: .02em; }
-    #cm-capsule { position: absolute; left: 560px; top: 470px; width: 800px; padding: 18px 26px; border-radius: 999px; background: #2b2412; border: 2px solid #f0b44c;
-      font: 30px "JetBrains Mono", monospace; color: #f0b44c; text-align: center; }
+    #cm-label { position: absolute; left: 0; right: 0; top: 110px; text-align: center; font: 700 30px Inter, sans-serif; letter-spacing: .2em; color: #5B6270; }
+    #cm-hash { position: absolute; left: 0; right: 0; top: 190px; text-align: center; font: 700 64px/1.35 "JetBrains Mono", monospace; color: #A15C07; letter-spacing: .02em; }
+    #cm-capsule { position: absolute; left: 560px; top: 470px; width: 800px; padding: 18px 26px; border-radius: 999px; background: #FBF3E4; border: 2px solid #A15C07;
+      font: 30px "JetBrains Mono", monospace; color: #A15C07; text-align: center; }
     /* A chain of blocks sliding left; the new block lands on the right. */
     #cm-chain { position: absolute; left: 0; top: 600px; width: 3000px; height: 300px; }
-    .cm-block { position: absolute; top: 0; width: 380px; height: 240px; border-radius: 18px; background: #1d1f26; border: 2px solid #343641; padding: 24px 28px; }
-    .cm-block b { display: block; font: 700 30px "JetBrains Mono", monospace; color: #a49d91; }
-    .cm-block i { display: block; font-style: normal; font: 28px Inter, sans-serif; color: #6f6a62; margin-top: 12px; }
-    .cm-link { position: absolute; top: 112px; width: 60px; height: 8px; background: #343641; }
-    #cm-new { border-color: #f0b44c; background: #241f12; width: 560px; }
-    #cm-new b { color: #f0b44c; }
-    #cm-new i { color: #ece6da; font: 28px "JetBrains Mono", monospace; }
+    .cm-block { position: absolute; top: 0; width: 380px; height: 240px; border-radius: 18px; background: #FFFFFF; border: 2px solid #C9CDD3; padding: 24px 28px; }
+    .cm-block b { display: block; font: 700 30px "JetBrains Mono", monospace; color: #5B6270; }
+    .cm-block i { display: block; font-style: normal; font: 28px Inter, sans-serif; color: #5B6270; margin-top: 12px; }
+    .cm-link { position: absolute; top: 112px; width: 60px; height: 8px; background: #C9CDD3; }
+    #cm-new { border-color: #A15C07; background: #FBF3E4; width: 560px; }
+    #cm-new b { color: #A15C07; }
+    #cm-new i { color: #111418; font: 28px "JetBrains Mono", monospace; }
     .cm-stamp { position: absolute; padding: 12px 22px; border-radius: 10px; font: 700 30px Inter, sans-serif; border: 3px solid; }
-    #cm-s1 { left: 1170px; top: 540px; color: #7fb0ff; border-color: #7fb0ff; background: #142033; }
-    #cm-s2 { left: 1320px; top: 870px; color: #5cc982; border-color: #5cc982; background: #17261d; }
-    #cm-x { position: absolute; left: 120px; top: 190px; width: 1680px; height: 500px; overflow: hidden; border-radius: 18px; border: 2px solid #5cc982; box-shadow: 0 40px 100px rgb(0 0 0 / .7); }
+    #cm-s1 { left: 1170px; top: 540px; color: #1F5FBF; border-color: #1F5FBF; background: #EEF3FB; }
+    #cm-s2 { left: 1320px; top: 870px; color: #0F7B45; border-color: #0F7B45; background: #EEF7F1; }
+    #cm-x { position: absolute; left: 120px; top: 190px; width: 1680px; height: 500px; overflow: hidden; border-radius: 18px; border: 2px solid #0F7B45; box-shadow: 14px 14px 0 #111418; }
     #cm-x img { position: absolute; width: 3456px; left: -1536px; top: -470px; }
-    #cm-x-cap { position: absolute; left: 120px; top: 130px; font: 700 28px Inter, sans-serif; color: #5cc982; letter-spacing: .08em; }
-    #cm-sweep { position: absolute; left: 0; top: 0; width: 220px; height: 100%; background: linear-gradient(90deg, transparent, rgba(240,180,76,.35), transparent); }
+    #cm-x-cap { position: absolute; left: 120px; top: 130px; font: 700 28px Inter, sans-serif; color: #0F7B45; letter-spacing: .08em; }
+    #cm-sweep { position: absolute; left: 0; top: 0; width: 220px; height: 100%; background: linear-gradient(90deg, transparent, rgba(217,56,30,.18), transparent); }
   </style>
   <div id="root" data-composition-id="commit" data-width="1920" data-height="1080">
     <div id="cm-wrap" class="clip" data-start="0" data-duration="9.6">

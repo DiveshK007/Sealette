@@ -1,28 +1,29 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; overflow: hidden; }
+    @font-face { font-family: 'Space Grotesk'; font-weight: 500 700; src: url('assets/fonts/SpaceGrotesk.woff2') format('woff2'); }
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #111418; overflow: hidden; }
     #rf-wrap { position: absolute; inset: 0; }
     #rf-env { position: absolute; left: 200px; top: 200px; width: 560px; height: 360px; }
-    .rf-body { position: absolute; inset: 0; background: #e6dcc6; border-radius: 16px; box-shadow: 0 40px 90px rgb(0 0 0 / .5); }
+    .rf-body { position: absolute; inset: 0; background: #e6dcc6; border-radius: 16px; box-shadow: 14px 14px 0 #111418; }
     .rf-front { position: absolute; inset: 0; border-radius: 16px; background: linear-gradient(160deg, #efe6d2, #ddd1b8); clip-path: polygon(0 30%, 50% 70%, 100% 30%, 100% 100%, 0 100%); }
     .rf-flap { position: absolute; left: 0; top: 0; width: 560px; height: 230px; background: #d8cbb0; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-    #rf-seal { position: absolute; left: 230px; top: 140px; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #d4504d, #9e2a2b 58%, #5f1617); }
-    #rf-lock { position: absolute; left: 820px; top: 270px; padding: 18px 30px; border-radius: 14px; background: #3a1614; border: 3px solid #ff7b72; color: #ff7b72; font: 700 44px Inter, sans-serif; }
+    #rf-seal { position: absolute; left: 230px; top: 140px; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #EE6A4E, #D9381E 58%, #A8240F); }
+    #rf-lock { position: absolute; left: 820px; top: 270px; padding: 18px 30px; border-radius: 14px; background: #FDF0EE; border: 3px solid #B42318; color: #B42318; font: 700 44px Inter, sans-serif; }
     #rf-cursor { position: absolute; left: 0; top: 0; width: 64px; height: 64px; }
-    #rf-tag { position: absolute; left: 54px; top: 52px; padding: 6px 16px; border-radius: 8px; background: #a3271f; color: #fff; font: 700 28px Inter, sans-serif; white-space: nowrap; }
-    #rf-click { opacity: 0; position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 4px solid #ff7b72; }
-    #rf-letter { position: absolute; left: 860px; top: 150px; width: 840px; height: 300px; background: #f5efe3; color: #2b2b30; border-radius: 12px; padding: 40px 48px;
-      box-shadow: 0 40px 90px rgb(0 0 0 / .5); font: 40px/1.4 "EB Garamond", serif; }
+    #rf-tag { position: absolute; left: 54px; top: 52px; padding: 6px 16px; border-radius: 8px; background: #B42318; color: #fff; font: 700 28px Inter, sans-serif; white-space: nowrap; }
+    #rf-click { opacity: 0; position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 4px solid #B42318; }
+    #rf-letter { position: absolute; left: 860px; top: 150px; width: 840px; height: 300px; background: #FFFFFF; color: #111418; border-radius: 12px; padding: 40px 48px;
+      box-shadow: 14px 14px 0 #111418; font: 40px/1.4 "Space Grotesk", sans-serif; }
     #rf-la, #rf-lb { position: absolute; }
     .rf-l { position: absolute; left: 48px; right: 48px; top: 40px; }
     .rf-not { color: #c62828; font-weight: 700; }
-    #rf-chip { position: absolute; left: 860px; top: 480px; padding: 12px 24px; border-radius: 999px; background: #2b2412; border: 2px solid #f0b44c; color: #f0b44c; font: 700 30px Inter, sans-serif; }
-    .rf-lab { position: absolute; left: 200px; font: 700 28px Inter, sans-serif; letter-spacing: .1em; color: #a49d91; }
-    .rf-strip { position: absolute; left: 200px; font: 700 36px "JetBrains Mono", monospace; color: #ece6da; }
+    #rf-chip { position: absolute; left: 860px; top: 480px; padding: 12px 24px; border-radius: 999px; background: #FBF3E4; border: 2px solid #A15C07; color: #A15C07; font: 700 30px Inter, sans-serif; }
+    .rf-lab { position: absolute; left: 200px; font: 700 28px Inter, sans-serif; letter-spacing: .1em; color: #5B6270; }
+    .rf-strip { position: absolute; left: 200px; font: 700 36px "JetBrains Mono", monospace; color: #111418; }
     #rf-l1 { top: 640px; } #rf-a { top: 680px; }
     #rf-l2 { top: 770px; } #rf-b { top: 810px; }
-    #rf-stamp { position: absolute; left: 0; right: 0; top: 890px; text-align: center; font: 700 150px/1 "EB Garamond", serif; color: #ff7b72; letter-spacing: .05em; }
-    #rf-ring { position: absolute; left: 960px; top: 960px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; border: 5px solid #ff7b72; }
+    #rf-stamp { position: absolute; left: 0; right: 0; top: 890px; text-align: center; font: 700 150px/1 "Space Grotesk", sans-serif; color: #B42318; letter-spacing: .05em; }
+    #rf-ring { position: absolute; left: 960px; top: 960px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; border: 5px solid #B42318; }
   </style>
   <div id="root" data-composition-id="refuse" data-width="1920" data-height="1080">
     <div id="rf-wrap" class="clip" data-start="0" data-duration="8.4">
@@ -53,7 +54,7 @@
     const spans = (id, s) => { const el = document.querySelector(id); el.textContent = ""; return Array.from(s, (c) => { const sp = document.createElement("span"); sp.textContent = c; el.appendChild(sp); return sp; }); };
     const sa = spans("#rf-a", A), sb = spans("#rf-b", B);
     const wave = { v: 0 };
-    const paint = () => { const k = Math.floor(wave.v * 64); for (let i = 0; i < 64; i++) { const c = i < k ? (A[i] === B[i] ? "#5cc982" : "#ff7b72") : "#ece6da"; sa[i].style.color = c; sb[i].style.color = c; } };
+    const paint = () => { const k = Math.floor(wave.v * 64); for (let i = 0; i < 64; i++) { const c = i < k ? (A[i] === B[i] ? "#0F7B45" : "#B42318") : "#111418"; sa[i].style.color = c; sb[i].style.color = c; } };
     paint();
     tl.fromTo("#rf-wrap", { x: 260, opacity: 0, filter: "blur(14px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0);
     // Eve tries to open the letter.

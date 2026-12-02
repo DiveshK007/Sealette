@@ -6,10 +6,10 @@ Submitted: https://build.qorechain.io/p/sealette (created 2 Dec 2026, 22:28 IST;
 
 | What | Value |
 | --- | --- |
-| Code submitted | the commit tagged `submission-2026-12-02-final` on GitHub (`submission-2026-12-02` marks the state before the frontend redesign) |
-| Live site | https://recoseal.vercel.app = Vercel deployment `dpl_67ak7EbaprN4fRKAoSoRXLXj6fLo` (CLI deploy from the repo root, 2 Dec ~23:30 IST: "Ledger & Seal" redesign from the Claude Design canvas) |
+| Code submitted | the commit tagged `submission-2026-12-02-locked` on GitHub (earlier states: `submission-2026-12-02` before the redesign, `submission-2026-12-02-final` before the cover/video re-theme) |
+| Live site | https://recoseal.vercel.app = Vercel deployment `dpl_9xdP68DNRZvh94WkdVByN9KBRjvY` (CLI deploy from the repo root, 2 Dec ~23:35 IST: redesign + pill-colour fix + new cover) |
 | Git auto-deploys | **off** (`vercel.json` → `git.deploymentEnabled: false`) so later pushes can't change the judged site. To redeploy on purpose: `vercel deploy --prod` from the repo root (uses root `vercel.json` + `.vercelignore`), or set it back to true. |
-| Video | https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4, SHA-256 `73dbe613aced8fee1a6edd7d4d521bb0f0f836343871f399c2fa2dc5e366f158` |
+| Video | https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4, SHA-256 `608efc6696fa566bac4a8f804d95f36a408545c396ca0eb20863c6d11a05ddce` (light "Ledger & Seal" cut, 2 Dec ~23:45 IST) |
 | Letter commit tx | `0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0` (block 11155919) |
 
 

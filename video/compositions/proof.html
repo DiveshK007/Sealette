@@ -1,20 +1,20 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; overflow: hidden; }
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #111418; overflow: hidden; }
     #pf-wrap { position: absolute; inset: 0; }
-    #pf-win { position: absolute; left: 120px; top: 110px; width: 1100px; height: 820px; border-radius: 16px; overflow: hidden; border: 2px solid #343641; background: #15161b; box-shadow: 0 40px 100px rgb(0 0 0 / .6); }
-    .pf-bar { position: absolute; left: 0; right: 0; top: 0; height: 50px; background: #1d1f26; display: flex; align-items: center; gap: 10px; padding: 0 18px; font: 28px "JetBrains Mono", monospace; color: #a49d91; z-index: 2; }
-    .pf-bar i { width: 14px; height: 14px; border-radius: 50%; background: #3a3c47; display: inline-block; }
+    #pf-win { position: absolute; left: 120px; top: 110px; width: 1100px; height: 820px; border-radius: 16px; overflow: hidden; border: 2px solid #111418; background: #FBFBF9; box-shadow: 14px 14px 0 #111418; }
+    .pf-bar { position: absolute; left: 0; right: 0; top: 0; height: 50px; background: #F2F4F7; border-bottom: 1px solid #C9CDD3; display: flex; align-items: center; gap: 10px; padding: 0 18px; font: 28px "JetBrains Mono", monospace; color: #5B6270; z-index: 2; }
+    .pf-bar i { width: 14px; height: 14px; border-radius: 50%; background: #C9CDD3; display: inline-block; }
     #pf-view { position: absolute; left: 0; right: 0; top: 50px; bottom: 0; overflow: hidden; }
     #pf-cam { position: absolute; left: 0; top: 0; width: 1440px; height: 2000px; transform-origin: 0 0; }
     #pf-cam img { width: 1440px; height: 2000px; display: block; }
     #pf-side { position: absolute; left: 1260px; top: 110px; width: 580px; }
-    #pf-side h3 { font: 700 28px Inter, sans-serif; letter-spacing: .12em; color: #a49d91; margin: 0 0 18px; }
-    .pf-badge { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; margin-bottom: 12px; border-radius: 12px; background: #1d1f26; border: 2px solid #2c3a30; font: 600 28px Inter, sans-serif; }
-    .pf-badge em { font-style: normal; font: 700 28px Inter, sans-serif; color: #5cc982; border: 2px solid #5cc982; border-radius: 6px; padding: 4px 8px; }
-    #pf-term { position: absolute; left: 140px; top: 640px; width: 1640px; padding: 28px 34px; background: #0f1015; border: 2px solid #5cc982; border-radius: 18px;
-      font: 28px/1.55 "JetBrains Mono", monospace; word-break: break-all; box-shadow: 0 30px 80px rgb(0 0 0 / .7); }
-    .pf-l { opacity: 0; } .pf-ok { color: #5cc982; font-weight: 700; } .pf-dim { color: #a49d91; }
+    #pf-side h3 { font: 700 28px Inter, sans-serif; letter-spacing: .12em; color: #5B6270; margin: 0 0 18px; }
+    .pf-badge { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; margin-bottom: 12px; border-radius: 12px; background: #FFFFFF; border: 2px solid #C9E4D3; font: 600 28px Inter, sans-serif; }
+    .pf-badge em { font-style: normal; font: 700 28px Inter, sans-serif; color: #0F7B45; border: 2px solid #0F7B45; border-radius: 6px; padding: 4px 8px; }
+    #pf-term { position: absolute; left: 140px; top: 640px; width: 1640px; padding: 28px 34px; background: #111418; border: 2px solid #0F7B45; border-radius: 18px;
+      color: #E6E8EB; font: 28px/1.55 "JetBrains Mono", monospace; word-break: break-all; box-shadow: 12px 12px 0 #D9381E; }
+    .pf-l { opacity: 0; } .pf-ok { color: #6FD39B; font-weight: 700; } .pf-dim { color: #9AA1AB; }
   </style>
   <div id="root" data-composition-id="proof" data-width="1920" data-height="1080">
     <div id="pf-wrap" class="clip" data-start="0" data-duration="10.4">
@@ -44,7 +44,7 @@
     tl.fromTo("#pf-wrap", { x: 260, opacity: 0, filter: "blur(14px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0);
     // Camera: whole page, scroll through the recorded run, then punch in on the live commit panel.
     tl.fromTo("#pf-cam", { x: 0, y: 0, scale: 0.764 }, { x: 0, y: -360, scale: 0.764, duration: 2.6, ease: "power2.inOut" }, 0.4);
-    tl.to("#pf-cam", { x: -350, y: -246, scale: 1.25, duration: 0.6, ease: "power3.inOut" }, 3.6);
+    tl.to("#pf-cam", { x: -98, y: -146, scale: 0.9, duration: 0.6, ease: "power3.inOut" }, 3.6);
     ["#pf-b1", "#pf-b2", "#pf-b3", "#pf-b4", "#pf-b5", "#pf-b6"].forEach((id, i) =>
       tl.fromTo(id, { opacity: 0, x: 80, scale: 0.9 }, { opacity: 1, x: 0, scale: 1, duration: 0.3, ease: "back.out(2)" }, 1.0 + i * 0.28));
     tl.fromTo("#pf-side h3", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.8);
