@@ -16,6 +16,8 @@ Log
 - 20:45–21:15 IST — agent added verify-public script, proof builder (logs → PROOF.md + site data, with a parser test), static site (browser QoreSeal demo, live chain verify, /proof), cover render, vhs video pipeline, submission sheet. Divesh asked for maximum build-out; Divesh does faucet, page, upload.
 - 21:47–22:25 IST — live testnet run (all steps passed; commit tx 0BC22963… block 11155919); PROOF.md generated from logs; site deployed to Vercel; found that explorer links open Mainnet by default and fixed them with `?network=testnet`; 61 s demo video built with HyperFrames (Claude Code + hyperframes skills), voiceover ElevenLabs (Brooklyn Narrator, eleven_v3, each line checked with whisper), music and sfx from the /brag skill's bundled assets.
 - Every on-chain value in the video is copied from `evidence/`; terminal shots are labelled as replays of the recorded run.
+- 22:20–22:55 IST — agent drove the fest registration (details, QoreX proof from alice) and project page in the user's browser with the user's go-ahead (the user did the X post and GitHub passkey); hardened the site (CSP, REST fallback, 404, meta), fixed a Vercel root-directory 404, rebuilt the video as a motion-graphics cut (v2), Lighthouse: home 100/100/100/100.
+- Human-only steps kept with Divesh: faucet sign-in, X post, GitHub passkey, Terms/age confirmation, final review.
 
 Every on-chain claim in this repo is backed by a tx hash in `PROOF.md`, from a real run.
 

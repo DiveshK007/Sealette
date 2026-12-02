@@ -54,3 +54,5 @@ details pre { white-space: pre-wrap; font: 12px/1.5 var(--mono); background: var
 footer { border-top: 1px solid var(--line); margin-top: 64px; padding: 20px; color: var(--muted); font-size: 14px; }
 @media (prefers-reduced-motion: no-preference) { .panel, .steps li { transition: border-color .2s; } .panel:hover { border-color: var(--muted); } }
 pre.mono { white-space: pre-wrap; }
+/* /proof: reserve the final height of live-filled panels so the page doesn't jump (CLS). */
+.reserve-commit { min-height: 230px; } .reserve-addrs { min-height: 190px; } .reserve-m2 { min-height: 440px; }

@@ -1,5 +1,9 @@
 # Sealette
 
+[![ci](https://github.com/DiveshK007/Sealette/actions/workflows/ci.yml/badge.svg)](https://github.com/DiveshK007/Sealette/actions/workflows/ci.yml) ![testnet](https://img.shields.io/badge/network-qorechain--diana%20testnet-9e2a2b) ![license](https://img.shields.io/badge/license-MIT-blue)
+
+![Sealette cover](docs/media/cover.png)
+
 **A recommendation letter sealed to one office's `qor1`. Only that office can open it. A blinded hash on chain stops the writer swapping the text, or anyone guessing a short letter from the public hash.**
 
 Formerly RecoSeal. The memo prefix on chain is still `recoseal-letter-v1`. Product lock: [SPEC.md](SPEC.md). What is new past the workshop: [DIFF_FROM_WORKSHOP.md](DIFF_FROM_WORKSHOP.md).
