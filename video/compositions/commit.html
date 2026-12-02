@@ -1,0 +1,43 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; }
+    .cm-term { position: absolute; left: 100px; top: 120px; width: 1720px; height: 560px; background: #0f1015; border: 2px solid #343641; border-radius: 18px; overflow: hidden; }
+    .cm-bar { height: 52px; background: #1d1f26; display: flex; align-items: center; gap: 12px; padding: 0 22px; font: 28px Inter, sans-serif; color: #a49d91; }
+    .cm-bar i { width: 16px; height: 16px; border-radius: 50%; background: #3a3c47; display: inline-block; }
+    .cm-body { padding: 26px 34px; font: 28px/1.5 "JetBrains Mono", monospace; word-break: break-all; }
+    .cm-l { opacity: 0; } .cm-cmd { color: #ece6da; } .cm-dim { color: #a49d91; } .cm-ok { color: #5cc982; } .cm-hl { color: #f0b44c; }
+    .cm-note { position: absolute; right: 100px; top: 64px; font: 28px Inter, sans-serif; color: #a49d91; }
+    .cm-crop { position: absolute; left: 97px; width: 1725px; overflow: hidden; border-radius: 16px; border: 2px solid #343641; }
+    .cm-crop img { position: absolute; width: 2016px; left: -145.6px; }
+    #cm-x1 { top: 720px; height: 300px; } #cm-x1 img { top: -273px; }
+    #cm-x2 { top: 740px; height: 210px; } #cm-x2 img { top: -1330px; }
+    #cm-ring { position: absolute; left: 885px; top: 960px; width: 925px; height: 54px; border: 3px solid #e0605d; border-radius: 10px; }
+  </style>
+  <div id="root" data-composition-id="commit" data-width="1920" data-height="1080">
+    <div id="cm-note" class="cm-note clip" data-start="0" data-duration="9.6">Replay of the recorded testnet run · evidence/m2-recoseal/run.txt</div>
+    <div id="cm-term" class="cm-term clip" data-start="0" data-duration="9.6">
+      <div class="cm-bar"><i></i><i></i><i></i>&nbsp; apps/seal — qorechain-diana (testnet)</div>
+      <div class="cm-body">
+        <div id="cm-l1" class="cm-l cm-cmd">$ node recoseal.mjs seal alice bob samples/letter.txt</div>
+        <div id="cm-l2" class="cm-l cm-dim">sealed to bob (qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d) with purpose recoseal-letter-v1</div>
+        <div id="cm-l3" class="cm-l"><span class="cm-dim">sha256  </span><span class="cm-hl">1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565</span></div>
+        <div id="cm-l4" class="cm-l"><span class="cm-dim">commit  </span><span class="cm-ok">on chain</span><span class="cm-dim">  https://dashboard.qorechain.io/explorer/tx/0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0</span></div>
+      </div>
+    </div>
+    <div id="cm-x1" class="cm-crop clip" data-start="3.2" data-duration="3.4"><img src="assets/img/explorer-commit.png" alt="QoreChain testnet explorer: commit tx, status success, block 11,155,919, memo"></div>
+    <div id="cm-ring" class="clip" data-start="3.9" data-duration="2.7"></div>
+    <div id="cm-x2" class="cm-crop clip" data-start="6.6" data-duration="3"><img src="assets/img/explorer-commit.png" alt="Explorer: signature security, ML-DSA-87, verified on-chain"></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#cm-term", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 0);
+    tl.fromTo("#cm-l1", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.9, ease: "steps(30)" }, 0.3);
+    [["#cm-l2", 1.45], ["#cm-l3", 1.7], ["#cm-l4", 1.95]].forEach(([id, t]) => tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.15 }, t));
+    tl.fromTo("#cm-x1", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 3.2);
+    tl.fromTo("#cm-ring", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 3.9);
+    tl.to(["#cm-x1", "#cm-ring"], { opacity: 0, duration: 0.25 }, 6.35);
+    tl.fromTo("#cm-x2", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 6.6);
+    tl.to(["#cm-term", "#cm-x2", "#cm-note"], { opacity: 0, duration: 0.3 }, 9.25);
+    window.__timelines["commit"] = tl;
+  </script>
+</template>

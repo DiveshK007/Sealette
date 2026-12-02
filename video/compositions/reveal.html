@@ -1,0 +1,34 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; }
+    #rv-letter { position: absolute; left: 170px; top: 220px; width: 640px; height: 640px; background: #f5efe3; color: #2b2b30; border-radius: 12px; padding: 56px 56px;
+      box-shadow: 0 40px 90px rgb(0 0 0 / .5); font: 32px/1.45 "EB Garamond", serif; }
+    #rv-seal { position: absolute; left: 380px; top: 600px; width: 220px; height: 220px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #d4504d, #9e2a2b 58%, #5f1617); box-shadow: 0 14px 34px rgb(0 0 0 / .45), inset 0 0 0 14px rgb(0 0 0 / .12);
+      display: flex; align-items: center; justify-content: center; text-align: center; color: #ffffff; font: 700 30px/1.15 "JetBrains Mono", monospace; }
+    #rv-word { position: absolute; left: 920px; top: 230px; font: 700 150px/1 "EB Garamond", serif; letter-spacing: -.01em; }
+    .rv-chip { position: absolute; left: 925px; width: 860px; padding: 22px 28px; border: 2px solid #3a3c47; border-radius: 14px; background: #1d1f26; font-size: 30px; line-height: 1.3; }
+    .rv-chip b { color: #e0605d; font-weight: 700; display: block; font-size: 28px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+    .rv-chip code { font: 28px "JetBrains Mono", monospace; color: #ece6da; }
+    #rv-c1 { top: 450px; } #rv-c2 { top: 610px; } #rv-c3 { top: 770px; }
+  </style>
+  <div id="root" data-composition-id="reveal" data-width="1920" data-height="1080">
+    <div id="rv-letter" class="clip" data-start="0" data-duration="9.8">To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet only.</div>
+    <div id="rv-seal" class="clip" data-start="0.85" data-duration="8.95">ML-KEM<br>1024</div>
+    <div id="rv-word" class="clip" data-start="0.9" data-duration="8.9">RecoSeal</div>
+    <div id="rv-c1" class="rv-chip clip" data-start="2.6" data-duration="7.2"><b>Sealed to one office</b><code>qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d</code></div>
+    <div id="rv-c2" class="rv-chip clip" data-start="5.1" data-duration="4.7"><b>Post-quantum</b>ML-KEM-1024 + X25519, via QoreSeal</div>
+    <div id="rv-c3" class="rv-chip clip" data-start="7.0" data-duration="2.8"><b>On the writer's machine</b>The chain never sees the letter</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#rv-letter", { opacity: 0, y: 30, rotation: -2 }, { opacity: 1, y: 0, rotation: -2, duration: 0.4, ease: "power2.out" }, 0);
+    tl.fromTo("#rv-seal", { opacity: 0, scale: 2.4, rotation: -25 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.28, ease: "power4.in" }, 0.85);
+    tl.fromTo("#rv-letter", { x: 0 }, { x: 6, duration: 0.06, yoyo: true, repeat: 3, ease: "none" }, 1.13);
+    tl.fromTo("#rv-word", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0.95);
+    ["#rv-c1", "#rv-c2", "#rv-c3"].forEach((id, i) =>
+      tl.fromTo(id, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, [2.6, 5.1, 7.0][i]));
+    tl.to(["#rv-letter", "#rv-seal", "#rv-word", "#rv-c1", "#rv-c2", "#rv-c3"], { opacity: 0, duration: 0.3 }, 9.45);
+    window.__timelines["reveal"] = tl;
+  </script>
+</template>

@@ -12,3 +12,6 @@ out/
 .DS_Store
 docs/media/demo-raw.mp4
 docs/media/recoseal-demo-1080p.mp4
+video/.hyperframes/
+video/renders/
+video/node_modules/

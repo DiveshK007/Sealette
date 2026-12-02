@@ -1,0 +1,36 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; }
+    #mt-term { position: absolute; left: 100px; top: 150px; width: 1720px; height: 560px; background: #0f1015; border: 2px solid #343641; border-radius: 18px; overflow: hidden; }
+    .mt-bar { height: 52px; background: #1d1f26; display: flex; align-items: center; gap: 12px; padding: 0 22px; font: 28px Inter, sans-serif; color: #a49d91; }
+    .mt-bar i { width: 16px; height: 16px; border-radius: 50%; background: #3a3c47; display: inline-block; }
+    .mt-body { padding: 26px 34px; font: 28px/1.5 "JetBrains Mono", monospace; word-break: break-all; }
+    .mt-l { opacity: 0; } .mt-dim { color: #a49d91; } .mt-ok { color: #5cc982; font-weight: 700; } .mt-hl { color: #5cc982; }
+    #mt-note { position: absolute; right: 100px; top: 96px; font: 28px Inter, sans-serif; color: #a49d91; }
+    #mt-stamp { position: absolute; left: 0; right: 0; top: 770px; text-align: center; font: 700 120px/1 "EB Garamond", serif; color: #5cc982; letter-spacing: .04em; }
+  </style>
+  <div id="root" data-composition-id="match" data-width="1920" data-height="1080">
+    <div id="mt-note" class="clip" data-start="0" data-duration="5.8">Replay of the recorded testnet run · evidence/m2-recoseal/run.txt</div>
+    <div id="mt-term" class="clip" data-start="0" data-duration="5.8">
+      <div class="mt-bar"><i></i><i></i><i></i>&nbsp; office (bob) — qorechain-diana (testnet)</div>
+      <div class="mt-body">
+        <div id="mt-l1" class="mt-l">$ node recoseal.mjs open bob</div>
+        <div id="mt-l2" class="mt-l mt-dim">opened by bob:</div>
+        <div id="mt-l3" class="mt-l">  "To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet only."</div>
+        <div id="mt-l4" class="mt-l"><span class="mt-dim">sha256 of letter   </span><span class="mt-hl">1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565</span></div>
+        <div id="mt-l5" class="mt-l"><span class="mt-dim">sha256 on chain    </span><span class="mt-hl">1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565</span><span class="mt-dim">  (block 11155919)</span></div>
+        <div id="mt-l6" class="mt-l mt-ok">MATCH: this is the letter the writer committed</div>
+      </div>
+    </div>
+    <div id="mt-stamp" class="clip" data-start="4.2" data-duration="1.6">MATCH</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#mt-term", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0);
+    tl.fromTo("#mt-l1", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "steps(20)" }, 0.2);
+    [["#mt-l2", 1.0], ["#mt-l3", 1.15], ["#mt-l4", 2.2], ["#mt-l5", 3.0], ["#mt-l6", 4.2]].forEach(([id, t]) => tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.15 }, t));
+    tl.fromTo("#mt-stamp", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.22, ease: "power4.in" }, 4.2);
+    tl.to(["#mt-term", "#mt-stamp", "#mt-note"], { opacity: 0, duration: 0.25 }, 5.5);
+    window.__timelines["match"] = tl;
+  </script>
+</template>

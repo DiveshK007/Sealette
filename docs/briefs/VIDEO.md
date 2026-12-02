@@ -1,7 +1,9 @@
 # Video brief (60–90 s)
 
 Rule zero: every claim below is shown in real footage from testnet. No concept shown as live.
-Recorded with `docs/media/make-video.sh` (vhs runs `docs/media/demo.tape` against `qorechain-diana`, then the cover is added as title/end card). Captions are typed in the terminal as comments.
+**Final cut (61 s):** HyperFrames project in `video/` (7 scenes: hook, reveal, commit, match, refuse, proof, end card), rendered to `docs/media/recoseal-demo-1080p.mp4`. Terminal scenes replay lines copied verbatim from `evidence/m2-recoseal/run.txt` and say so on screen; the explorer and `/proof` shots are real captures of the testnet explorer (`?network=testnet`) and https://recoseal.vercel.app/proof. Voice: ElevenLabs Brooklyn Narrator (eleven_v3). Music: Sascha Ende, ende.app, CC BY 4.0. Re-render: `cd video && npx hyperframes render`.
+
+Alternative raw cut (unused): `docs/media/make-video.sh` records the CLI live with vhs.
 
 | Time | Shot | Caption / claim | Backed by |
 | --- | --- | --- | --- |

@@ -1,0 +1,32 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; }
+    .hk-letter { position: absolute; width: 760px; height: 500px; background: #f5efe3; color: #2b2b30; border-radius: 12px; padding: 56px 60px;
+      box-shadow: 0 40px 90px rgb(0 0 0 / .5); font: 34px/1.45 "EB Garamond", serif; }
+    .hk-letter .tag { font: 700 28px Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #8a7f70; margin-bottom: 24px; }
+    #hk-a { left: 240px; top: 230px; }
+    #hk-b { left: 860px; top: 300px; }
+    #hk-b .not { color: #b3261e; font-weight: 700; }
+    #hk-q { position: absolute; left: 0; right: 0; top: 820px; text-align: center; font: 600 64px "EB Garamond", serif; color: #ece6da; }
+  </style>
+  <div id="root" data-composition-id="hook" data-width="1920" data-height="1080">
+    <div id="hk-a" class="hk-letter clip" data-start="0" data-duration="8.6">
+      <div class="tag">Version A</div>
+      To the Admissions Office: I recommend A. Student for the internship.
+    </div>
+    <div id="hk-b" class="hk-letter clip" data-start="3.2" data-duration="5.4">
+      <div class="tag">Version B</div>
+      To the Admissions Office: I do <span class="not">NOT</span> recommend A. Student.
+    </div>
+    <div id="hk-q" class="clip" data-start="5.6" data-duration="3">Which one did the writer really send?</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#hk-a", { opacity: 1, y: 12, rotation: -2 }, { opacity: 1, y: 0, rotation: -2, duration: 0.8, ease: "power2.out" }, 0);
+    tl.fromTo("#hk-b", { opacity: 0, x: 220, rotation: 6 }, { opacity: 1, x: 0, rotation: 3, duration: 0.5, ease: "power3.out" }, 3.2);
+    tl.to("#hk-a", { opacity: 0.45, duration: 0.5 }, 3.4);
+    tl.fromTo("#hk-q", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 5.6);
+    tl.to(["#hk-a", "#hk-b", "#hk-q"], { opacity: 0, duration: 0.35 }, 8.2);
+    window.__timelines["hook"] = tl;
+  </script>
+</template>

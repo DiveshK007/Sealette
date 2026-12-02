@@ -14,6 +14,7 @@ Tool: **Claude Code** (Claude Opus 5.5), in the terminal, on 2 Dec 2026.
 Log
 - 20:40 IST — repo empty, gate missed; agent copied workshop, wrote hook + offline tests (3 pass).
 - 20:45–21:15 IST — agent added verify-public script, proof builder (logs → PROOF.md + site data, with a parser test), static site (browser QoreSeal demo, live chain verify, /proof), cover render, vhs video pipeline, submission sheet. Divesh asked for maximum build-out; Divesh does faucet, page, upload.
-- TODO — live run results, review notes.
+- 21:47–22:25 IST — live testnet run (all steps passed; commit tx 0BC22963… block 11155919); PROOF.md generated from logs; site deployed to Vercel; found that explorer links open Mainnet by default and fixed them with `?network=testnet`; 61 s demo video built with HyperFrames (Claude Code + hyperframes skills), voiceover ElevenLabs (Brooklyn Narrator, eleven_v3, each line checked with whisper), music and sfx from the /brag skill's bundled assets.
+- Every on-chain value in the video is copied from `evidence/`; terminal shots are labelled as replays of the recorded run.
 
 Every on-chain claim in this repo is backed by a tx hash in `PROOF.md`, from a real run.

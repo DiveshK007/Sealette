@@ -1,0 +1,36 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; }
+    #pf-frame { position: absolute; left: 240px; top: 60px; width: 1440px; height: 960px; border-radius: 16px; overflow: hidden; border: 2px solid #343641; background: #15161b; }
+    #pf-cam { position: absolute; left: 0; top: 0; width: 1440px; height: 2000px; transform-origin: 0 0; }
+    #pf-cam img { width: 1440px; height: 2000px; display: block; }
+    #pf-url { position: absolute; left: 240px; top: 12px; font: 28px "JetBrains Mono", monospace; color: #a49d91; }
+    #pf-term { position: absolute; left: 140px; top: 600px; width: 1640px; height: 330px; background: #0f1015; border: 2px solid #5cc982; border-radius: 18px; padding: 28px 34px;
+      font: 26px/1.55 "JetBrains Mono", monospace; word-break: break-all; box-shadow: 0 30px 80px rgb(0 0 0 / .6); }
+    .pf-l { opacity: 0; } .pf-ok { color: #5cc982; font-weight: 700; } .pf-dim { color: #a49d91; }
+  </style>
+  <div id="root" data-composition-id="proof" data-width="1920" data-height="1080">
+    <div id="pf-url" class="clip" data-start="0" data-duration="10.4">recoseal.vercel.app/proof — live reads from api-testnet.qore.host</div>
+    <div id="pf-frame" class="clip" data-start="0" data-duration="10.4">
+      <div id="pf-cam"><img src="assets/img/proof-page.png" alt="recoseal.vercel.app/proof with live testnet data"></div>
+    </div>
+    <div id="pf-term" class="clip" data-start="6.4" data-duration="4">
+      <div id="pf-l1" class="pf-l">$ node verify-public.mjs samples/letter.txt   <span class="pf-dim"># public REST only, no keys</span></div>
+      <div id="pf-l2" class="pf-l"><span class="pf-ok">ok  </span> commit tx 0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0 committed (block 11155919)</div>
+      <div id="pf-l3" class="pf-l"><span class="pf-ok">ok  </span> commit goes writer -&gt; office</div>
+      <div id="pf-l4" class="pf-l"><span class="pf-ok">MATCH</span>   samples/letter.txt is the committed letter</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo("#pf-frame", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0);
+    // Establish the page, scroll to the M2 run table, then punch in on the live commit panel.
+    tl.fromTo("#pf-cam", { x: 0, y: 0, scale: 1 }, { x: 0, y: -620, scale: 1, duration: 2.6, ease: "power2.inOut" }, 0.5);
+    tl.to("#pf-cam", { x: -504, y: -378, scale: 1.7, duration: 0.6, ease: "power3.inOut" }, 3.5);
+    tl.to("#pf-cam", { y: -600, duration: 0.5, ease: "power2.inOut" }, 6.0);
+    tl.fromTo("#pf-term", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 6.4);
+    [["#pf-l1", 6.6], ["#pf-l2", 7.2], ["#pf-l3", 7.5], ["#pf-l4", 7.9]].forEach(([id, t]) => tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.15 }, t));
+    tl.to(["#pf-frame", "#pf-term", "#pf-url"], { opacity: 0, duration: 0.3 }, 10.05);
+    window.__timelines["proof"] = tl;
+  </script>
+</template>
