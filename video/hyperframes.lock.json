@@ -1,0 +1,8 @@
+{
+  "compositions/components/agent-cursor.html": "3a2717e792269d0fe39b40d57e631cd7c3280c1f06be1e47a3adbbc6993d8727",
+  "compositions/components/browser-device-stage.html": "59b20814d38bf58ec1c6c7727ed954e89e9f38a7392eddf6d266ce586bad6764",
+  "compositions/components/camera-shake.html": "3f64f5da225acb5b408847fef9c388f889b1bf1e8d85ec95f0f4316839a60db4",
+  "compositions/components/headline-slam.html": "b16ac28b01bf7f352d6a3f267838253de85794cd9bedd8065b48d7675e9295cd",
+  "compositions/components/scramble-reveal.html": "c59d9ecbcc69d3fe02e72ad8ed6fd53d6bf67150d26d6cbdaff97d0000fa7cb6",
+  "compositions/components/whip-pan-cut.html": "2e21c04b6b72c4c4087b9e926da4f83b95940e798b9e5ad26e4845c41e6df7b7"
+}

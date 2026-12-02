@@ -1,32 +1,52 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; }
-    .hk-letter { position: absolute; width: 760px; height: 500px; background: #f5efe3; color: #2b2b30; border-radius: 12px; padding: 56px 60px;
-      box-shadow: 0 40px 90px rgb(0 0 0 / .5); font: 34px/1.45 "EB Garamond", serif; }
-    .hk-letter .tag { font: 700 28px Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #8a7f70; margin-bottom: 24px; }
-    #hk-a { left: 240px; top: 230px; }
-    #hk-b { left: 860px; top: 300px; }
-    #hk-b .not { color: #b3261e; font-weight: 700; }
-    #hk-q { position: absolute; left: 0; right: 0; top: 820px; text-align: center; font: 600 64px "EB Garamond", serif; color: #ece6da; }
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; overflow: hidden; }
+    #hk-cam { position: absolute; inset: 0; }
+    .hk-card { position: absolute; left: 560px; top: 190px; width: 800px; height: 520px; background: #f5efe3; color: #2b2b30; border-radius: 14px; padding: 60px 64px;
+      box-shadow: 0 50px 110px rgb(0 0 0 / .55); font: 44px/1.4 "EB Garamond", serif; }
+    .hk-tag { font: 700 33px Inter, sans-serif; letter-spacing: .14em; color: #8a7f70; margin-bottom: 26px; }
+    .hk-layer { position: absolute; left: 64px; right: 64px; top: 140px; }
+    .hk-not { color: #c62828; font-weight: 700; }
+    #hk-sent { position: absolute; left: 1210px; top: 150px; padding: 12px 22px; border-radius: 999px; background: #1f6b3a; color: #fff; font: 700 28px Inter, sans-serif; }
+    #hk-v2 { position: absolute; left: 1210px; top: 150px; padding: 12px 22px; border-radius: 999px; background: #a3271f; color: #fff; font: 700 28px Inter, sans-serif; }
+    #hk-q { position: absolute; left: 0; right: 0; top: 800px; text-align: center; font: 700 92px/1 "EB Garamond", serif; }
+    #hk-q span { display: inline-block; margin: 0 14px; }
+    #hk-q .hk-red { color: #e0605d; }
   </style>
   <div id="root" data-composition-id="hook" data-width="1920" data-height="1080">
-    <div id="hk-a" class="hk-letter clip" data-start="0" data-duration="8.6">
-      <div class="tag">Version A</div>
-      To the Admissions Office: I recommend A. Student for the internship.
+    <div id="hk-cam" class="clip" data-start="0" data-duration="8.6">
+      <div id="hk-card" class="hk-card">
+        <div class="hk-tag">RECOMMENDATION LETTER</div>
+        <div id="hk-a" class="hk-layer">To the Admissions Office: I recommend A. Student for the internship.</div>
+        <div id="hk-b" class="hk-layer">To the Admissions Office: I do <span class="hk-not">NOT</span> recommend A. Student.</div>
+      </div>
+      <div id="hk-sent">✓ Sent by email</div>
+      <div id="hk-v2">⚠ A different version</div>
+      <div id="hk-q"><span id="hk-w1">Which</span><span id="hk-w2">one</span><span id="hk-w3">is</span><span id="hk-w4" class="hk-red">real?</span></div>
     </div>
-    <div id="hk-b" class="hk-letter clip" data-start="3.2" data-duration="5.4">
-      <div class="tag">Version B</div>
-      To the Admissions Office: I do <span class="not">NOT</span> recommend A. Student.
-    </div>
-    <div id="hk-q" class="clip" data-start="5.6" data-duration="3">Which one did the writer really send?</div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#hk-a", { opacity: 1, y: 12, rotation: -2 }, { opacity: 1, y: 0, rotation: -2, duration: 0.8, ease: "power2.out" }, 0);
-    tl.fromTo("#hk-b", { opacity: 0, x: 220, rotation: 6 }, { opacity: 1, x: 0, rotation: 3, duration: 0.5, ease: "power3.out" }, 3.2);
-    tl.to("#hk-a", { opacity: 0.45, duration: 0.5 }, 3.4);
-    tl.fromTo("#hk-q", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 5.6);
-    tl.to(["#hk-a", "#hk-b", "#hk-q"], { opacity: 0, duration: 0.35 }, 8.2);
+    // Slow camera push for the whole scene.
+    tl.fromTo("#hk-cam", { scale: 1 }, { scale: 1.06, duration: 8.6, ease: "none" }, 0);
+    tl.fromTo("#hk-card", { x: 0, y: 10, scale: 1, rotation: -1.5, opacity: 1, textShadow: "0px 0px 0px rgba(0,0,0,0)" }, { x: 0, y: 0, scale: 1, rotation: -1.5, opacity: 1, textShadow: "0px 0px 0px rgba(0,0,0,0)", duration: 1, ease: "power2.out" }, 0);
+    tl.fromTo("#hk-b", { opacity: 0 }, { opacity: 0, duration: 0.01 }, 0);
+    tl.fromTo("#hk-sent", { opacity: 0, scale: 0.5, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: "back.out(2.5)" }, 1.4);
+    // Glitch: RGB split + jitter, then the text is a different letter.
+    tl.to("#hk-sent", { opacity: 0, duration: 0.15 }, 3.1);
+    tl.to("#hk-card", { x: 16, textShadow: "7px 0 #ff2d55, -7px 0 #00c8ff", duration: 0.05, yoyo: true, repeat: 7, ease: "none" }, 3.2);
+    tl.to("#hk-a", { opacity: 0, duration: 0.05 }, 3.4);
+    tl.to("#hk-b", { opacity: 1, duration: 0.05 }, 3.42);
+    tl.to("#hk-card", { rotation: 2, duration: 0.4, ease: "back.out(3)" }, 3.6);
+    tl.fromTo("#hk-v2", { opacity: 0, scale: 0.5, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.35, ease: "back.out(2.5)" }, 3.7);
+    // Kinetic question, one word at a time.
+    tl.to("#hk-card", { y: -110, scale: 0.86, duration: 0.5, ease: "power3.inOut" }, 5.5);
+    tl.to("#hk-v2", { y: -100, opacity: 0, duration: 0.4 }, 5.5);
+    ["#hk-w1", "#hk-w2", "#hk-w3", "#hk-w4"].forEach((id, i) =>
+      tl.fromTo(id, { opacity: 0, scale: 1.8, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.28, ease: "expo.out" }, 5.85 + i * 0.32));
+    tl.fromTo("#hk-w4", { rotation: 0 }, { rotation: -4, duration: 0.2, ease: "back.out(4)" }, 7.1);
+    // Exit: fast blur-whip to the left.
+    tl.to("#hk-cam", { x: -260, opacity: 0, filter: "blur(14px)", duration: 0.32, ease: "power3.in" }, 8.26);
     window.__timelines["hook"] = tl;
   </script>
 </template>

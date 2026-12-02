@@ -1,36 +1,71 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; }
-    #mt-term { position: absolute; left: 100px; top: 150px; width: 1720px; height: 560px; background: #0f1015; border: 2px solid #343641; border-radius: 18px; overflow: hidden; }
-    .mt-bar { height: 52px; background: #1d1f26; display: flex; align-items: center; gap: 12px; padding: 0 22px; font: 28px Inter, sans-serif; color: #a49d91; }
-    .mt-bar i { width: 16px; height: 16px; border-radius: 50%; background: #3a3c47; display: inline-block; }
-    .mt-body { padding: 26px 34px; font: 28px/1.5 "JetBrains Mono", monospace; word-break: break-all; }
-    .mt-l { opacity: 0; } .mt-dim { color: #a49d91; } .mt-ok { color: #5cc982; font-weight: 700; } .mt-hl { color: #5cc982; }
-    #mt-note { position: absolute; right: 100px; top: 96px; font: 28px Inter, sans-serif; color: #a49d91; }
-    #mt-stamp { position: absolute; left: 0; right: 0; top: 770px; text-align: center; font: 700 120px/1 "EB Garamond", serif; color: #5cc982; letter-spacing: .04em; }
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; overflow: hidden; }
+    #mt-wrap { position: absolute; inset: 0; }
+    #mt-env { position: absolute; left: 200px; top: 170px; width: 560px; height: 360px; perspective: 900px; }
+    .mt-body { position: absolute; inset: 0; background: #e6dcc6; border-radius: 16px; box-shadow: 0 40px 90px rgb(0 0 0 / .5); }
+    #mt-letter { position: absolute; left: 40px; top: 30px; width: 480px; height: 300px; background: #f8f3e8; border-radius: 10px; padding: 34px; font: 30px/1.35 "EB Garamond", serif; color: #2b2b30; }
+    .mt-front { position: absolute; inset: 0; border-radius: 16px; background: linear-gradient(160deg, #efe6d2, #ddd1b8); clip-path: polygon(0 30%, 50% 70%, 100% 30%, 100% 100%, 0 100%); }
+    #mt-flap { position: absolute; left: 0; top: 0; width: 560px; height: 230px; background: #d8cbb0; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; }
+    #mt-seal { position: absolute; left: 230px; top: 140px; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, #d4504d, #9e2a2b 58%, #5f1617); }
+    #mt-cursor { position: absolute; left: 0; top: 0; width: 64px; height: 64px; }
+    #mt-tag { position: absolute; left: 54px; top: 52px; padding: 6px 16px; border-radius: 8px; background: #1f6b3a; color: #fff; font: 700 28px Inter, sans-serif; white-space: nowrap; }
+    #mt-click { opacity: 0; position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 4px solid #5cc982; }
+    .mt-lab { position: absolute; left: 200px; font: 700 28px Inter, sans-serif; letter-spacing: .1em; color: #a49d91; }
+    .mt-strip { position: absolute; left: 200px; font: 700 36px "JetBrains Mono", monospace; color: #a49d91; letter-spacing: .01em; }
+    #mt-la { top: 640px; } #mt-a { top: 680px; }
+    #mt-lb { top: 770px; } #mt-b { top: 810px; }
+    #mt-stamp { position: absolute; left: 900px; top: 230px; font: 700 190px/1 "EB Garamond", serif; color: #5cc982; letter-spacing: .03em; }
+    #mt-ring { position: absolute; left: 1190px; top: 330px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; border: 5px solid #5cc982; }
   </style>
   <div id="root" data-composition-id="match" data-width="1920" data-height="1080">
-    <div id="mt-note" class="clip" data-start="0" data-duration="5.8">Replay of the recorded testnet run · evidence/m2-recoseal/run.txt</div>
-    <div id="mt-term" class="clip" data-start="0" data-duration="5.8">
-      <div class="mt-bar"><i></i><i></i><i></i>&nbsp; office (bob) — qorechain-diana (testnet)</div>
-      <div class="mt-body">
-        <div id="mt-l1" class="mt-l">$ node recoseal.mjs open bob</div>
-        <div id="mt-l2" class="mt-l mt-dim">opened by bob:</div>
-        <div id="mt-l3" class="mt-l">  "To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet only."</div>
-        <div id="mt-l4" class="mt-l"><span class="mt-dim">sha256 of letter   </span><span class="mt-hl">1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565</span></div>
-        <div id="mt-l5" class="mt-l"><span class="mt-dim">sha256 on chain    </span><span class="mt-hl">1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565</span><span class="mt-dim">  (block 11155919)</span></div>
-        <div id="mt-l6" class="mt-l mt-ok">MATCH: this is the letter the writer committed</div>
+    <div id="mt-wrap" class="clip" data-start="0" data-duration="5.8">
+      <div id="mt-env">
+        <div class="mt-body"></div>
+        <div id="mt-letter">To the Admissions Office: I recommend A. Student for the internship.</div>
+        <div class="mt-front" data-layout-allow-occlusion></div>
+        <div id="mt-flap" data-layout-allow-occlusion></div>
+        <div id="mt-seal" data-layout-allow-occlusion></div>
+      </div>
+      <div id="mt-la" class="mt-lab">SHA-256 OF THE LETTER THE OFFICE OPENED</div>
+      <div id="mt-a" class="mt-strip"></div>
+      <div id="mt-lb" class="mt-lab">SHA-256 ON CHAIN · BLOCK 11,155,919</div>
+      <div id="mt-b" class="mt-strip"></div>
+      <div id="mt-stamp">MATCH ✓</div>
+      <div id="mt-ring"></div>
+      <div id="mt-click"></div>
+      <div id="mt-cursor">
+        <svg width="64" height="64" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="#fff" stroke="#15161b" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        <div id="mt-tag">Office</div>
       </div>
     </div>
-    <div id="mt-stamp" class="clip" data-start="4.2" data-duration="1.6">MATCH</div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#mt-term", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" }, 0);
-    tl.fromTo("#mt-l1", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "steps(20)" }, 0.2);
-    [["#mt-l2", 1.0], ["#mt-l3", 1.15], ["#mt-l4", 2.2], ["#mt-l5", 3.0], ["#mt-l6", 4.2]].forEach(([id, t]) => tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.15 }, t));
-    tl.fromTo("#mt-stamp", { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.22, ease: "power4.in" }, 4.2);
-    tl.to(["#mt-term", "#mt-stamp", "#mt-note"], { opacity: 0, duration: 0.25 }, 5.5);
+    const A = "1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565", B = A; // both from evidence/m2-recoseal/run.txt
+    const spans = (id, s) => { const el = document.querySelector(id); el.textContent = ""; return Array.from(s, (c) => { const sp = document.createElement("span"); sp.textContent = c; el.appendChild(sp); return sp; }); };
+    const sa = spans("#mt-a", A), sb = spans("#mt-b", B);
+    const wave = { v: 0 };
+    const paint = () => { const k = Math.floor(wave.v * 64); for (let i = 0; i < 64; i++) { const ok = i < k; sa[i].style.color = ok ? "#5cc982" : "#ece6da"; sb[i].style.color = ok ? "#5cc982" : "#ece6da"; } };
+    paint();
+    tl.fromTo("#mt-wrap", { x: 260, opacity: 0, filter: "blur(14px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0);
+    // The office's cursor comes in and clicks the seal.
+    tl.fromTo("#mt-cursor", { x: 1500, y: 900, opacity: 0 }, { x: 480, y: 330, opacity: 1, duration: 0.55, ease: "power3.out" }, 0.3);
+    tl.fromTo("#mt-click", { x: 480, y: 330, scale: 0.5, opacity: 1 }, { x: 480, y: 330, scale: 5, opacity: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, 0.9);
+    tl.fromTo("#mt-cursor", { scale: 1 }, { scale: 0.85, duration: 0.08, yoyo: true, repeat: 1 }, 0.9);
+    tl.to("#mt-seal", { scale: 0, opacity: 0, duration: 0.2, ease: "back.in(2)" }, 0.95);
+    tl.fromTo("#mt-flap", { rotationX: 0 }, { rotationX: 180, duration: 0.3, ease: "power2.out" }, 1.0);
+    tl.set("#mt-letter", { zIndex: 5 }, 1.12);
+    tl.fromTo("#mt-letter", { y: 0 }, { y: -150, duration: 0.45, ease: "back.out(1.6)" }, 1.15);
+    tl.to("#mt-cursor", { x: 1700, y: 1000, opacity: 0, duration: 0.5, ease: "power2.in" }, 1.5);
+    // Hash of what was opened, then the hash on chain; they light up together.
+    tl.fromTo(["#mt-la", "#mt-a"], { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 1.4);
+    tl.fromTo(["#mt-lb", "#mt-b"], { opacity: 0, x: 200 }, { opacity: 1, x: 0, duration: 0.45, ease: "power3.out" }, 2.3);
+    tl.fromTo(wave, { v: 0 }, { v: 1, duration: 0.75, ease: "power1.inOut", onUpdate: paint }, 3.0);
+    tl.fromTo("#mt-stamp", { opacity: 0, scale: 1.8 }, { opacity: 1, scale: 1, duration: 0.22, ease: "expo.out" }, 3.9);
+    tl.fromTo("#mt-wrap", { y: 0 }, { y: 8, duration: 0.033, yoyo: true, repeat: 5, ease: "none" }, 4.1);
+    tl.fromTo("#mt-ring", { scale: 0.02, opacity: 0.9 }, { scale: 1, opacity: 0, duration: 0.8, ease: "power2.out" }, 4.0);
+    tl.to("#mt-wrap", { x: -260, opacity: 0, filter: "blur(14px)", duration: 0.32, ease: "power3.in" }, 5.45);
     window.__timelines["match"] = tl;
   </script>
 </template>

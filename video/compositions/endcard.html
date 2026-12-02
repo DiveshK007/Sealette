@@ -1,27 +1,40 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; text-align: center; }
-    #ec-seal { position: absolute; left: 860px; top: 150px; width: 200px; height: 200px; border-radius: 50%;
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #ece6da; text-align: center; overflow: hidden; }
+    #ec-wrap { position: absolute; inset: 0; }
+    #ec-seal { position: absolute; left: 860px; top: 120px; width: 200px; height: 200px; border-radius: 50%;
       background: radial-gradient(circle at 35% 32%, #d4504d, #9e2a2b 58%, #5f1617); box-shadow: 0 14px 34px rgb(0 0 0 / .45), inset 0 0 0 14px rgb(0 0 0 / .12); }
-    #ec-word { position: absolute; left: 0; right: 0; top: 380px; font: 700 140px/1 "EB Garamond", serif; }
-    #ec-tag { position: absolute; left: 0; right: 0; top: 560px; font: 44px/1.3 "EB Garamond", serif; color: #d8d0c2; }
-    #ec-links { position: absolute; left: 0; right: 0; top: 680px; font: 38px "JetBrains Mono", monospace; color: #e0605d; }
-    #ec-fine { position: absolute; left: 0; right: 0; top: 860px; font: 28px/1.6 Inter, sans-serif; color: #a49d91; }
+    #ec-ring { position: absolute; left: 960px; top: 220px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; border: 5px solid #e0605d; }
+    #ec-word { position: absolute; left: 0; right: 0; top: 360px; font: 700 150px/1 "EB Garamond", serif; }
+    #ec-word span { display: inline-block; }
+    #ec-tag { position: absolute; left: 0; right: 0; top: 545px; font: 46px/1.3 "EB Garamond", serif; color: #d8d0c2; }
+    #ec-cta { position: absolute; left: 610px; top: 660px; width: 700px; padding: 24px 0; border-radius: 16px; background: #9e2a2b; color: #fff; font: 700 40px "JetBrains Mono", monospace; }
+    #ec-gh { position: absolute; left: 0; right: 0; top: 790px; font: 32px "JetBrains Mono", monospace; color: #e0605d; }
+    #ec-fine { position: absolute; left: 0; right: 0; top: 880px; font: 28px/1.6 Inter, sans-serif; color: #a49d91; }
   </style>
   <div id="root" data-composition-id="endcard" data-width="1920" data-height="1080">
-    <div id="ec-seal" class="clip" data-start="0.55" data-duration="7.85"></div>
-    <div id="ec-word" class="clip" data-start="0.8" data-duration="7.6">RecoSeal</div>
-    <div id="ec-tag" class="clip" data-start="1.6" data-duration="6.8">A letter only one office can open, and no one can quietly swap.</div>
-    <div id="ec-links" class="clip" data-start="3" data-duration="5.4">recoseal.vercel.app · github.com/DiveshK007/Sealette</div>
-    <div id="ec-fine" class="clip" data-start="2.0" data-duration="6.4">Build Before Q-Day · Encrypted Apps · Testnet qorechain-diana only · Test QOR has no value<br>Music: Sascha Ende, ende.app (CC BY 4.0) · Voice: ElevenLabs</div>
+    <div id="ec-wrap" class="clip" data-start="0" data-duration="8.4">
+      <div id="ec-ring"></div>
+      <div id="ec-seal"></div>
+      <div id="ec-word"><span>R</span><span>e</span><span>c</span><span>o</span><span>S</span><span>e</span><span>a</span><span>l</span></div>
+      <div id="ec-tag">A letter only one office can open, and no one can quietly swap.</div>
+      <div id="ec-cta">▶ Try it: recoseal.vercel.app</div>
+      <div id="ec-gh">github.com/DiveshK007/Sealette</div>
+      <div id="ec-fine">Build Before Q-Day · Encrypted Apps · Testnet qorechain-diana only · Test QOR has no value<br>Music: Sascha Ende, ende.app (CC BY 4.0) · Voice: ElevenLabs</div>
+    </div>
   </div>
   <script>
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo("#ec-seal", { opacity: 0, scale: 2.2, rotation: -30 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.28, ease: "power4.in" }, 0.55);
-    tl.fromTo("#ec-word", { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "power3.out" }, 0.8);
-    tl.fromTo("#ec-tag", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 1.6);
-    tl.fromTo("#ec-links", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 3);
+    tl.fromTo("#ec-wrap", { x: 260, opacity: 0, filter: "blur(14px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0);
+    tl.fromTo("#ec-seal", { opacity: 0, scale: 2.4, rotation: -200 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.4, ease: "power4.in" }, 0.2);
+    tl.fromTo("#ec-ring", { scale: 0.02, opacity: 0.9 }, { scale: 1, opacity: 0, duration: 0.8, ease: "power2.out" }, 0.6);
+    gsap.utils.toArray("#ec-word span").forEach((s, i) =>
+      tl.fromTo(s, { opacity: 0, y: 80, rotation: 10 }, { opacity: 1, y: 0, rotation: 0, duration: 0.45, ease: "back.out(2)" }, 0.75 + i * 0.05));
+    tl.fromTo("#ec-tag", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 1.6);
     tl.fromTo("#ec-fine", { opacity: 0 }, { opacity: 1, duration: 0.5 }, 2.0);
+    tl.fromTo("#ec-cta", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.4, ease: "back.out(2.4)" }, 2.6);
+    tl.fromTo("#ec-cta", { boxShadow: "0 0 0px 0px rgba(224,96,93,0)" }, { boxShadow: "0 0 50px 12px rgba(224,96,93,0.55)", duration: 0.6, yoyo: true, repeat: 5, ease: "sine.inOut" }, 3.0);
+    tl.fromTo("#ec-gh", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 3.2);
     window.__timelines["endcard"] = tl;
   </script>
 </template>
