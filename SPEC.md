@@ -73,7 +73,7 @@ Explorer links need `?network=testnet`. Without it, explore.qore.network opens m
 | Client-side seal and open | Real (QoreSeal 0.1.0). CLI on testnet; browser demo on `/` uses throwaway keys and is labelled not on chain. |
 | Hash commit and swapped-letter refusal | Real for unsalted v1. Commit tx above. Refusal log: `evidence/m2-recoseal/run.txt`. |
 | Salted v2 | Implemented and unit-tested. Not broadcast. Do not call it a testnet result. |
-| Public website host | `https://recoseal.vercel.app` returned HTTP 200 on 2 Dec 2026 and still shows the previous RecoSeal page. Redeploy this tree onto that project. |
+| Public website host | `https://recoseal.vercel.app` serves this tree (Sealette) since the 2 Dec 2026 ~23:05 IST deploy `dpl_3eiQpo9t8a9uDeoSKajGZMp2K9eo`. |
 | Video file | GitHub release `v1.0` asset exists. It still titles the piece RecoSeal. Composition source text now says Sealette. The mp4 was not re-rendered in this change. |
 | Mainnet | Not used. |
 

@@ -6,10 +6,10 @@ Submitted: https://build.qorechain.io/p/recoseal (created 2 Dec 2026, 22:28 IST;
 
 | What | Value |
 | --- | --- |
-| Code submitted | commit `df71330` (tag `submission-2026-12-02`) |
-| Live site | https://recoseal.vercel.app = Vercel deployment `dpl_5R2ovkDYkoHjFHBqRHCvKpCxMJgh` (https://recoseal-im70o215y-diveshk007s-projects.vercel.app) |
-| Git auto-deploys | **off** (`vercel.json` → `git.deploymentEnabled: false`) so later pushes can't change the judged site. To redeploy on purpose: `vercel deploy --prod` from `apps/web`'s parent with the root config, or set it back to true. |
-| Video | https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4, SHA-256 `3ef8a8375bf1724c39fa8a804857f88f5f3651d37e76bdc6243fb8b29993b966` |
+| Code submitted | the commit tagged `submission-2026-12-02` on GitHub |
+| Live site | https://recoseal.vercel.app = Vercel deployment `dpl_3eiQpo9t8a9uDeoSKajGZMp2K9eo` (CLI deploy from the repo root, 23:05 IST) |
+| Git auto-deploys | **off** (`vercel.json` → `git.deploymentEnabled: false`) so later pushes can't change the judged site. To redeploy on purpose: `vercel deploy --prod` from the repo root (uses root `vercel.json` + `.vercelignore`), or set it back to true. |
+| Video | https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4, SHA-256 `73dbe613aced8fee1a6edd7d4d521bb0f0f836343871f399c2fa2dc5e366f158` |
 | Letter commit tx | `0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0` (block 11155919) |
 
 
@@ -17,7 +17,7 @@ Submitted: https://build.qorechain.io/p/recoseal (created 2 Dec 2026, 22:28 IST;
 
 **Name:** Sealette
 
-Formerly RecoSeal. Do not rename the memo prefix `recoseal-letter-v1`. The cover in this tree says Sealette. The released 61s mp4 still says RecoSeal until it is re-rendered.
+Formerly RecoSeal. Do not rename the memo prefix `recoseal-letter-v1`. The cover in this tree says Sealette. The released 61s mp4 was re-rendered with the Sealette name (picture and voice) on 2 Dec 2026 ~23:03 IST.
 
 **Tagline:** A recommendation letter only one office can open, and the writer can't swap later.
 
@@ -25,9 +25,9 @@ Formerly RecoSeal. Do not rename the memo prefix `recoseal-letter-v1`. The cover
 Sealette (formerly RecoSeal) seals a recommendation or internship letter to one office's `qor1` address with QoreSeal (ML-KEM-1024 + X25519, client-side). Before sealing, the writer reads the office's ML-KEM-1024 key from the QoreChain KEM registry and checks its recipient card, signed with secp256k1 and ML-DSA-87. The writer commits a hash on chain: a 1 uqor hybrid-signed transfer to the office with memo `recoseal-letter-v1:<sha256>`. New seals commit `sha256(salt || letter)` with the salt inside the envelope, so a short letter cannot be guessed from the memo. The recorded testnet tx is the earlier unsalted hash of the letter file; the verifier still accepts it. The office opens the envelope locally and compares. Eve can't open it, a one-bit tamper doesn't open, a wrong-purpose open is refused, and a swapped letter fails the hash check. Testnet `qorechain-diana` only; test QOR has no value. The salted form has not been broadcast yet.
 
 **How it's made**
-Built on the official Workshop 3 QoreSeal demo (`workshop-3/01-qoreseal`, credited, Apache-2.0) with `@qorechain/qoreseal` 0.1.0 and `@qorechain/qoresign` 0.1.0. `recoseal.mjs` adds the letter flow: purpose `recoseal-letter-v1`, a hybrid-signed tx memo, salted v2 commitments with v1 still accepted, and verification against public REST. The diff is `DIFF_FROM_WORKSHOP.md`. Offline tests cover the hash, the memo format, and purpose/key/chain binding. CI runs those tests plus a kit-presence check. The static site in `apps/web` runs the same QoreSeal library in the browser with throwaway keys, verifies any letter against the live chain, and renders `/proof` and `/judges`. A public host is not live until `DEPLOY_STEPS.md` section 2. Built with Claude Code and a later Cursor pass (see AI_USAGE.md).
+Built on the official Workshop 3 QoreSeal demo (`workshop-3/01-qoreseal`, credited, Apache-2.0) with `@qorechain/qoreseal` 0.1.0 and `@qorechain/qoresign` 0.1.0. `recoseal.mjs` adds the letter flow: purpose `recoseal-letter-v1`, a hybrid-signed tx memo, salted v2 commitments with v1 still accepted, and verification against public REST. The diff is `DIFF_FROM_WORKSHOP.md`. Offline tests cover the hash, the memo format, and purpose/key/chain binding. CI runs those tests plus a kit-presence check. The static site in `apps/web` runs the same QoreSeal library in the browser with throwaway keys, verifies any letter against the live chain, and renders `/proof` and `/judges`. The public host https://recoseal.vercel.app serves this tree. Built with Claude Code and a later Cursor pass (see AI_USAGE.md).
 
-**Links:** repo https://github.com/DiveshK007/Sealette · demo URL https://recoseal.vercel.app after you redeploy `apps/web` onto that existing project (it currently still shows the previous RecoSeal page). Video https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4 (the file still says RecoSeal; TODO-verify the form accepts a GitHub release). Do not claim the video or the live site already say Sealette.
+**Links:** repo https://github.com/DiveshK007/Sealette · demo URL https://recoseal.vercel.app (serves this tree: Sealette). Video https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4 (says Sealette; the fest form accepted this link on 2 Dec 2026).
 
 **Addresses to list (all three):**
 - `qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv` (alice, writer)

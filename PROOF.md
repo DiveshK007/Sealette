@@ -58,4 +58,4 @@ Re-check from public REST (no keys): `cd apps/seal && node verify-public.mjs sam
 | Salted v2 commitment | In the CLI and the unit tests. Not on chain. A fresh run needs a funded key (`DEPLOY_STEPS.md`) |
 | Refusals (Eve, tamper, wrong purpose, swapped letter, old card after rotation) | Real CLI output in `evidence/` (the wrong-purpose step is `seal.mjs open bob letters/…qoreseal`: purpose `qday-note` ≠ `recoseal-letter-v1`) |
 | Mainnet | Not used. Testnet only. |
-| Public website | https://recoseal.vercel.app returned HTTP 200 on 2 Dec 2026 and still serves the previous RecoSeal page. This tree's Sealette pages are not on that host until redeployed. |
+| Public website | https://recoseal.vercel.app serves this tree (Sealette, with /judges and salted v2 copy) since the 2 Dec 2026 ~23:05 IST production deploy `dpl_3eiQpo9t8a9uDeoSKajGZMp2K9eo`. |

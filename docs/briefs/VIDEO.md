@@ -7,7 +7,7 @@ Alternative raw cut (unused): `docs/media/make-video.sh` records the CLI live wi
 
 | Time | Shot | Caption / claim | Backed by |
 | --- | --- | --- | --- |
-| 0–3 s | Cover | Sealette (formerly RecoSeal) · Encrypted Apps · testnet | cover.png in this tree says Sealette; the released mp4 still says RecoSeal |
+| 0–3 s | Cover | Sealette (formerly RecoSeal) · Encrypted Apps · testnet | cover.png and the released mp4 both say Sealette (re-rendered 2 Dec 23:03 IST) |
 | 3–10 s | `cat samples/letter.txt` | A letter only one office can open | sample file |
 | 10–20 s | `node seal.mjs lookup bob` | Office has ML-KEM-1024 key on chain, card valid | KEM registry REST |
 | 20–35 s | `recoseal.mjs seal alice bob …` | Sealed client-side; SHA-256 committed on chain | commit tx (explorer link printed) |

@@ -1,0 +1,7 @@
+# Only apps/web is served (see vercel.json outputDirectory); keep the rest out of uploads.
+/apps/seal
+/video
+/docs
+/evidence
+/scripts
+/.github

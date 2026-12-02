@@ -7,8 +7,8 @@ Checked from public REST on 2 Dec 2026, with no keys:
 - Commit `0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0` is code 0 in block 11155919. Memo `recoseal-letter-v1:1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565`. Sender alice, receiver bob. That hash is `sha256` of `apps/seal/samples/letter.txt`.
 - Alice and bob have ML-KEM-1024 (`mlkem1024`) and a Dilithium5 / ML-DSA-87 account key. Eve has neither.
 - Alice's current KEM key was registered in block 11155912 (`603AC5299F8C5B638013E9E343A832DF7347E8CCCB00AD9AAAE0ABD356531763`, `MsgRegisterKEMKey`, code 0). That is the workshop rotation, not a failed tx.
-- Video asset `https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4` exists. The picture still says RecoSeal. Composition text in `video/` now says Sealette. Re-render before you call the video renamed (section 5).
-- `https://recoseal.vercel.app` returned HTTP 200 on 2 Dec 2026 and still serves the previous page (title RecoSeal, no salt copy). Keep that hostname. Redeploy this tree onto it (section 2). Do not switch the fest URL to a new name.
+- Video asset `https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4` was re-rendered on 2 Dec 2026 ~23:03 IST: picture and voice say Sealette ("formerly RecoSeal" on the end card). Same URL.
+- `https://recoseal.vercel.app` was redeployed from this tree on 2 Dec 2026 ~23:05 IST (deployment `dpl_3eiQpo9t8a9uDeoSKajGZMp2K9eo`): title Sealette, /judges live, salt copy live. Git-triggered deploys are now off (`vercel.json`), so redeploy on purpose with `vercel deploy --prod` from the repo root.
 
 ## 0. Env (no secrets in git)
 

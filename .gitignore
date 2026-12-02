@@ -17,3 +17,5 @@ video/.hyperframes/
 video/renders/
 video/node_modules/
 docs/media/v1/*1080p.mp4
+.env*
+docs/media/v2/*1080p.mp4
