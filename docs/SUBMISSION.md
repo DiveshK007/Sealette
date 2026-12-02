@@ -24,7 +24,7 @@ Built on the official Workshop 3 QoreSeal demo (`workshop-3/01-qoreseal`, credit
 **Cover:** `docs/media/cover.png` (1920×1080 PNG).
 
 ## Your steps, in order
-1. Faucet alice (above) → tell Claude → `scripts/demo.sh` → `node scripts/build-proof.mjs` → commit + push (agent does these).
+1. Faucet alice (above), then run `scripts/after-faucet.sh` (live run, PROOF.md, site data, public re-check, video).
 2. `docs/media/make-video.sh` → watch `docs/media/recoseal-demo-1080p.mp4` once → upload (not the old channel) → paste URL.
 3. Project page: fields above, three addresses, cover, repo, demo URL, video, ticks.
 4. Install the Build GitHub App from My space. Press **Check again** after the last tx.
