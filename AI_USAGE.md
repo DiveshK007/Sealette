@@ -20,3 +20,6 @@ Log
 - Human-only steps kept with Divesh: faucet sign-in, X post, GitHub passkey, Terms/age confirmation, final review.
 
 Every on-chain claim in this repo is backed by a tx hash in `PROOF.md`, from a real run.
+
+- 2 Dec 2026, later pass — Cursor cloud agent (Grok) compared the tree with the Encrypted Apps brief. It re-read the commit tx and the three KEM records from `api-testnet.qore.host`, confirmed the letter file hash, and found `recoseal.vercel.app` returning HTTP 404 at that moment (a later check the same day returned HTTP 200 with the old page). It added `SPEC.md`, `/judges`, `.env.example`, and `DEPLOY_STEPS.md`, and stopped labelling the rotation tx as a failed step. It did not run a new faucet claim or a new deploy.
+- 2 Dec 2026, comparison pass — the same agent renamed public copy to Sealette (RecoSeal only as "formerly"), kept the memo prefix, and added a salted v2 commitment that still verifies the unsalted recording. It did not broadcast a salted tx. Repo description and topics were left as commands in `DEPLOY_STEPS.md`.

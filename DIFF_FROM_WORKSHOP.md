@@ -1,0 +1,42 @@
+# What is new past Workshop 3
+
+Base: [qorechain/build-before-qday](https://github.com/qorechain/build-before-qday) `workshop-3/01-qoreseal` at `e8e7b93a6094ee4b5f01ad8af660d51c3e5b1d67`. Apache-2.0. Credit: `apps/seal/NOTICE.md`, `apps/seal/LICENSE-APACHE-2.0`. The kit pins are unchanged: `@qorechain/qoreseal` 0.1.0, `@qorechain/qoresign` 0.1.0.
+
+The public name of this project is Sealette. It was formerly called RecoSeal. The workshop is still QoreSeal.
+
+## Copied, then touched
+
+| File | Change |
+| --- | --- |
+| `apps/seal/seal.mjs` | Two lines at the bottom: export the account helpers, and run the CLI only when the file is executed. Marked in the file. |
+| `apps/seal/package.json` | Name, description, and scripts (`test`, `recoseal`, `verify`, `build:web`). Dependencies are the workshop pins. |
+| `apps/seal/README.md` | The workshop readme, kept. |
+
+`package-lock.json` is the install of those pins.
+
+## Written for Sealette
+
+| File | What it adds |
+| --- | --- |
+| `apps/seal/letter.mjs` | Frozen memo prefix `recoseal-letter-v1`. Unsalted v1 hash. Salted v2 `sha256(salt \|\| letter)` and the `SEAL2\x02` frame. `matchLetter` accepts both. |
+| `apps/seal/recoseal.mjs` | Seal a letter to one office, commit the hash as a 1 uqor hybrid-signed transfer memo, open and compare, swap-and-refuse. New seals are v2. |
+| `apps/seal/letter.test.mjs` | Hash vector, memo shape, purpose and key binding, salted commitment, frame round-trip, framed open. |
+| `apps/seal/verify-public.mjs` | No-key re-check of the recorded tx and keys on public REST. v1 letter matches. `--salt` checks a v2 commitment. |
+| `apps/seal/verify-public.test.mjs` | The public REST path against the recorded unsalted commit, plus a swapped-letter refusal. |
+| `apps/seal/web-entry.mjs` | Browser bundle entry for the same QoreSeal package. |
+| `apps/web/` | `/`, `/proof`, `/judges`. Local salted demo labelled not on chain. Live verify of the v1 tx. |
+| `scripts/build-proof.mjs` | Run logs → `PROOF.md` table and `apps/web/proof.json`. Hashes are taken from the logs. |
+| `scripts/check-kits.mjs` | CI stand-in that the two kit names are in `package.json`. Not the fest checker. |
+| `scripts/demo.sh` | The workshop command list, then the letter hook. |
+| `evidence/` | The real diana run. M2 is unsalted v1. |
+| `PROOF.md`, `JUDGE.md`, `SPEC.md`, `docs/THREAT.md` | What was run, how to re-check, what the hash does and does not hide. |
+
+## Behavior the workshop does not have
+
+1. A named letter (writer, office) instead of a free-form note.
+2. A public hash commit in a transfer memo, writer → office, prefix `recoseal-letter-v1`.
+3. Refusal when a second letter is opened against that commit.
+4. A salted commitment so the public hash is not the letter, with the salt only in the ciphertext. The recorded chain tx does not use this yet.
+5. A verifier that still accepts the unsalted recording.
+
+The workshop path (`node seal.mjs` register, send, open, Eve, tamper, rotate) is still the copied demo. Sealette does not replace it.

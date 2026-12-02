@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-02T16:20:31.811Z",
+  "generated": "2026-12-02T16:53:09.044Z",
   "chainId": "qorechain-diana",
   "addresses": {
     "alice": "qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv",
@@ -106,7 +106,7 @@
       "txs": [
         "603AC5299F8C5B638013E9E343A832DF7347E8CCCB00AD9AAAE0ABD356531763"
       ],
-      "result": "REFUSED",
+      "result": "SUCCESS",
       "out": "rotating alice: encryption key #0 -> #1\n  new ML-KEM-1024 key registered (replaces the old one)  https://dashboard.qorechain.io/explorer/tx/603AC5299F8C5B638013E9E343A832DF7347E8CCCB00AD9AAAE0ABD356531763\n  the old card is now refused: the card names a different ML-KEM-1024 key than the registered one\n  new card published to cards/alice.json\n  old envelopes still need the old key: it is derived again from the same mnemonic, index 0"
     },
     {

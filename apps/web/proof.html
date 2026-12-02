@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RecoSeal — proof on QoreChain testnet</title>
+<title>Sealette — proof on QoreChain testnet</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%239e2a2b'/></svg>">
 <link rel="stylesheet" href="/style.css">
 <meta name="description" content="On-chain proof for RecoSeal on QoreChain testnet: keys, letter commit and every recorded step, re-read live.">
@@ -16,8 +16,8 @@
 <body>
 <header>
   <nav>
-    <a class="brand" href="/"><span class="seal-mark" aria-hidden="true"></span>RecoSeal</a>
-    <a href="/#try">Try it</a><a href="/#verify">Verify</a><a href="/proof">Proof</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+    <a class="brand" href="/"><span class="seal-mark" aria-hidden="true"></span>Sealette</a>
+    <a href="/#try">Try it</a><a href="/#verify">Verify</a><a href="/proof">Proof</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
   </nav>
 </header>
 <main>
@@ -33,7 +33,7 @@
   <h2>Addresses <span class="tag live">Live read</span></h2>
   <div class="panel scroll reserve-addrs"><table><thead><tr><th>Role</th><th>qor1</th><th>ML-DSA-87</th><th>ML-KEM-1024</th></tr></thead><tbody id="addrs"></tbody></table></div>
 
-  <h2>RecoSeal run (M2) <span class="tag live">From run log</span></h2>
+  <h2>Sealette letter hook (M2, unsalted v1) <span class="tag live">From run log</span></h2>
   <div class="panel scroll reserve-m2" id="m2"></div>
 
   <h2>Official Workshop 3 path (M1) <span class="tag live">From run log</span></h2>
@@ -44,7 +44,7 @@
     <tr><th>Claim</th><th>Status</th></tr>
     <tr><td>Client-side ML-KEM-1024 + X25519 sealing and opening</td><td>Real — <code>@qorechain/qoreseal</code> 0.1.0, CLI and this site</td></tr>
     <tr><td>Keys registered on chain, recipient card checked before sealing</td><td>Real when the table above says yes (live read)</td></tr>
-    <tr><td>Letter hash on chain</td><td>Tx memo of a hybrid-signed writer → office transfer (no contract)</td></tr>
+    <tr><td>Letter hash on chain</td><td>Unsalted v1: the memo is sha256 of the letter file. Salted v2 is in the CLI and is not this transaction.</td></tr>
     <tr><td>Refusals: Eve, one-bit tamper, wrong purpose, swapped letter</td><td>Real CLI output, see run logs; the browser demo uses the same library with local keys</td></tr>
     <tr><td>Mainnet</td><td>Not used. Testnet only.</td></tr>
   </table></div>
@@ -56,7 +56,7 @@ node verify-public.mjs samples/letter.txt    # public REST only: MATCH
 node verify-public.mjs samples/swapped.txt   # REFUSED</pre>
   <p>Threat model: QoreSeal hides the letter, not the addresses, timing, size or recipient count. See <code>docs/THREAT.md</code>.</p></div>
 </main>
-<footer>Testnet <code>qorechain-diana</code> only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo. MIT. · <a href="/">Home</a></footer>
+<footer>Testnet <code>qorechain-diana</code> only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo. MIT. · <a href="/">Home</a> · <a href="/judges">Judges</a></footer>
 <script type="module" src="/proof.js"></script>
 </body>
 </html>
