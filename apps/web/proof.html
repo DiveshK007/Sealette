@@ -6,6 +6,12 @@
 <title>RecoSeal — proof on QoreChain testnet</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%239e2a2b'/></svg>">
 <link rel="stylesheet" href="/style.css">
+<meta name="description" content="On-chain proof for RecoSeal on QoreChain testnet: keys, letter commit and every recorded step, re-read live.">
+<meta property="og:title" content="RecoSeal — proof on QoreChain testnet">
+<meta property="og:image" content="https://recoseal.vercel.app/cover.png">
+<meta property="og:url" content="https://recoseal.vercel.app/proof">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#15161b">
 </head>
 <body>
 <header>
@@ -18,6 +24,8 @@
   <h1>Proof</h1>
   <p class="lede">Every row comes from a real CLI run on <code>qorechain-diana</code> (logs in <code>evidence/</code>). Key status and the commit are re-read live from public REST as this page loads.</p>
   <p id="generated" class="mono"></p>
+  <p id="apiwarn" class="tag pending" role="status" hidden>Testnet API unreachable right now: recorded run data below is still valid, live re-reads will show “?”.</p>
+  <noscript><p class="tag pending">This page needs JavaScript for the live testnet reads. The recorded proof is in PROOF.md in the repo.</p></noscript>
 
   <h2>Letter commit <span class="tag live">Live read</span></h2>
   <div class="panel" id="commit"></div>
