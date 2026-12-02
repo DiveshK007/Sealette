@@ -41,7 +41,7 @@ if (isMain) {
   fs.mkdirSync(new URL("apps/web/samples/", root), { recursive: true });
   for (const f of ["letter.txt", "swapped.txt"]) fs.copyFileSync(new URL(`apps/seal/samples/${f}`, root), new URL(`apps/web/samples/${f}`, root));
 
-  const link = (h) => `[\`${h.slice(0, 10)}…\`](https://explore.qore.network/tx/${h}) ([dashboard](https://dashboard.qorechain.io/explorer/tx/${h}))`;
+  const link = (h) => `[\`${h.slice(0, 10)}…\`](https://explore.qore.network/tx/${h}?network=testnet) ([dashboard](https://dashboard.qorechain.io/explorer/tx/${h}))`;
   const rows = (steps) => steps.map((s) => `| \`${s.cmd}\` | ${s.txs.map(link).join("<br>") || "—"} | ${s.result} |`).join("\n");
   const table = `| Step | Tx (Testnet) | Result |\n| --- | --- | --- |\n`;
   const md = read("PROOF.md").replace(/<!-- proof:start -->[\s\S]*<!-- proof:end -->/, `<!-- proof:start -->
