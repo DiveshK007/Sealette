@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+*.key
+*.pem
+mnemonic*
+qday-w3/
+broadcast/
+cache/
+out/
+.vercel
+.DS_Store

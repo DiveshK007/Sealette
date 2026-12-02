@@ -1,0 +1,21 @@
+{
+  "name": "recoseal-seal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "RecoSeal: letters sealed to an office qor1 with QoreSeal (ML-KEM-1024), testnet only. Based on QoreChain Workshop 3.",
+  "scripts": {
+    "seal": "node seal.mjs",
+    "test": "node --test letter.test.mjs",
+    "recoseal": "node recoseal.mjs"
+  },
+  "dependencies": {
+    "@cosmjs/amino": "0.39.0",
+    "@cosmjs/crypto": "0.39.0",
+    "@cosmjs/proto-signing": "0.39.0",
+    "@qorechain/qoreseal": "0.1.0",
+    "@qorechain/qoresign": "0.1.0",
+    "@scure/bip39": "2.4.0",
+    "cosmjs-types": "0.11.0"
+  }
+}
