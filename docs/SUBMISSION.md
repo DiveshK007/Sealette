@@ -2,6 +2,17 @@
 
 Submitted: https://build.qorechain.io/p/recoseal (created 2 Dec 2026, 22:28 IST; kits and features Verified on Check again).
 
+## Locked state (2 Dec 2026, ~23:00 IST)
+
+| What | Value |
+| --- | --- |
+| Code submitted | commit `df71330` (tag `submission-2026-12-02`) |
+| Live site | https://recoseal.vercel.app = Vercel deployment `dpl_5R2ovkDYkoHjFHBqRHCvKpCxMJgh` (https://recoseal-im70o215y-diveshk007s-projects.vercel.app) |
+| Git auto-deploys | **off** (`vercel.json` → `git.deploymentEnabled: false`) so later pushes can't change the judged site. To redeploy on purpose: `vercel deploy --prod` from `apps/web`'s parent with the root config, or set it back to true. |
+| Video | https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4, SHA-256 `3ef8a8375bf1724c39fa8a804857f88f5f3651d37e76bdc6243fb8b29993b966` |
+| Letter commit tx | `0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0` (block 11155919) |
+
+
 **Category:** Encrypted Apps · **Country:** India · **Network:** Testnet
 
 **Name:** Sealette
