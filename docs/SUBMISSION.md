@@ -12,7 +12,7 @@ RecoSeal seals a recommendation or internship letter to one office's `qor1` addr
 **How it's made**
 Built on the official Workshop 3 QoreSeal demo (`workshop-3/01-qoreseal`, credited, Apache-2.0) with `@qorechain/qoreseal` 0.1.0 and `@qorechain/qoresign` 0.1.0. `recoseal.mjs` (~100 lines) adds the letter flow: purpose `recoseal-letter-v1`, SHA-256 commit in a hybrid-signed tx memo, and verification against public REST. Offline tests cover the hash, the memo format, and purpose/key/chain binding. CI runs those tests plus a kit-presence check. The site (Vercel) runs the same QoreSeal library in the browser with throwaway keys, verifies any letter against the live chain, and renders /proof from the recorded run logs. Built with Claude Code (see AI_USAGE.md).
 
-**Links:** repo https://github.com/DiveshK007/recoseal · demo URL: TODO after deploy · video: TODO after upload
+**Links:** repo https://github.com/DiveshK007/Sealette · demo URL: TODO after deploy · video: TODO after upload
 
 **Addresses to list (all three):**
 - `qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv` (alice, writer)

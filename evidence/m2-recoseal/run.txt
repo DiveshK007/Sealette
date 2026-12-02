@@ -1,0 +1,32 @@
+$ node recoseal.mjs seal alice bob samples/letter.txt
+sealed to bob (qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d) with purpose recoseal-letter-v1
+sha256  1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565
+commit  on chain  https://dashboard.qorechain.io/explorer/tx/0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0
+record  letters/1796228320649.json
+
+$ node recoseal.mjs open bob
+opened by bob:
+  "To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet only.
+"
+sha256 of letter   1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565
+sha256 on chain    1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565  (block 11155919)
+MATCH: this is the letter the writer committed
+
+$ node recoseal.mjs open eve
+CANNOT OPEN: eve holds none of the keys this letter was sealed to
+
+$ node seal.mjs open bob letters/1796228320649.qoreseal
+CANNOT OPEN: bob holds none of the keys this envelope was sealed to
+
+$ node recoseal.mjs swap alice bob samples/swapped.txt
+swapped letter sealed to bob, reusing commit 0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0
+record  letters/1796228323046.json   (now run: node recoseal.mjs open bob)
+
+$ node recoseal.mjs open bob
+opened by bob:
+  "To the Admissions Office: I do NOT recommend A. Student. Demo swapped letter, testnet only.
+"
+sha256 of letter   390e210e8c8c1a494f71f164420ef8807fcd68c26037120474b76bf429d99fe3
+sha256 on chain    1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565  (block 11155919)
+REFUSED: letter does not match the writer's on-chain commit
+

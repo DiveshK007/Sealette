@@ -22,7 +22,7 @@ The chain never sees the letter or the envelope. It holds public keys and one ha
 Needs Node.js 20+ and test QOR from the [faucet](https://dashboard.qorechain.io/faucet) (paste the `qor1`, not `0x`).
 
 ```sh
-git clone <this repo> && cd <repo>/apps/seal
+git clone https://github.com/DiveshK007/Sealette && cd Sealette/apps/seal
 npm ci
 npm test                       # offline: hash, memo, purpose binding
 node seal.mjs help

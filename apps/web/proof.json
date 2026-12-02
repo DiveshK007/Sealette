@@ -1,8 +1,172 @@
 {
-  "generated": "2026-12-02T15:19:55.570Z",
+  "generated": "2026-12-02T16:18:51.895Z",
   "chainId": "qorechain-diana",
-  "addresses": {},
-  "commit": null,
-  "m1": [],
-  "m2": []
+  "addresses": {
+    "alice": "qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv",
+    "bob": "qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d",
+    "eve": "qor10lzrhx8x5eux8g26kdthpgz8zlua76q389n69w"
+  },
+  "commit": {
+    "tx": "0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0",
+    "sha256": "1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565",
+    "writer": "qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv",
+    "office": "qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d"
+  },
+  "m1": [
+    {
+      "cmd": "node seal.mjs whoami",
+      "txs": [],
+      "result": "OK",
+      "out": "alice  qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv  100.00 QOR  ML-DSA-87: no  ML-KEM-1024: no\nbob    qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d  0.00 QOR  ML-DSA-87: no  ML-KEM-1024: no\neve    qor10lzrhx8x5eux8g26kdthpgz8zlua76q389n69w  0.00 QOR  ML-DSA-87: no  ML-KEM-1024: no"
+    },
+    {
+      "cmd": "node seal.mjs register alice",
+      "txs": [
+        "2CB343663B6AB33A74ECA1D3A332BE5B317822ACF79FE6FDC8BEBE5F1C5A845F",
+        "C8921987CEF2E4CD7051EEB247BB498D328C0715AF1D79E8D40742D7008DBCC8"
+      ],
+      "result": "SUCCESS",
+      "out": "1/2 registering the ML-DSA-87 signing key (with proof of possession)...\n    done  https://dashboard.qorechain.io/explorer/tx/2CB343663B6AB33A74ECA1D3A332BE5B317822ACF79FE6FDC8BEBE5F1C5A845F\n2/2 registering the ML-KEM-1024 encryption key #0 (1568 bytes), signed with both keys...\n    done  https://dashboard.qorechain.io/explorer/tx/C8921987CEF2E4CD7051EEB247BB498D328C0715AF1D79E8D40742D7008DBCC8\nrecipient card signed and published to cards/alice.json"
+    },
+    {
+      "cmd": "node seal.mjs fund alice bob 3",
+      "txs": [
+        "4237C50B8C9ADA1D69E58A48BFCB08316DE58AF011E340E3C3BA17A3886F054C"
+      ],
+      "result": "SUCCESS",
+      "out": "sent 3 QOR to qor1lcqje9…xu393d  https://dashboard.qorechain.io/explorer/tx/4237C50B8C9ADA1D69E58A48BFCB08316DE58AF011E340E3C3BA17A3886F054C"
+    },
+    {
+      "cmd": "node seal.mjs fund alice eve 3",
+      "txs": [
+        "9003897E78185A98C04E3A6927D7B5B9483456F0F498BABBB4471941EEDE945E"
+      ],
+      "result": "SUCCESS",
+      "out": "sent 3 QOR to qor10lzrhx…89n69w  https://dashboard.qorechain.io/explorer/tx/9003897E78185A98C04E3A6927D7B5B9483456F0F498BABBB4471941EEDE945E"
+    },
+    {
+      "cmd": "node seal.mjs register bob",
+      "txs": [
+        "01D4844157A87E0C2A4B2E964DB5775D5B05C85A932EA92D829C82E4B5BD1B59",
+        "67AD7EDF76EAE6785B3B03B41B22527DA5245A3101C2D570987E1DDE7F134F22"
+      ],
+      "result": "SUCCESS",
+      "out": "1/2 registering the ML-DSA-87 signing key (with proof of possession)...\n    done  https://dashboard.qorechain.io/explorer/tx/01D4844157A87E0C2A4B2E964DB5775D5B05C85A932EA92D829C82E4B5BD1B59\n2/2 registering the ML-KEM-1024 encryption key #0 (1568 bytes), signed with both keys...\n    done  https://dashboard.qorechain.io/explorer/tx/67AD7EDF76EAE6785B3B03B41B22527DA5245A3101C2D570987E1DDE7F134F22\nrecipient card signed and published to cards/bob.json"
+    },
+    {
+      "cmd": "node seal.mjs lookup alice",
+      "txs": [],
+      "result": "OK",
+      "out": "GET https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv\n  algorithm     ML-KEM-1024 (FIPS 203)\n  public key    1568 bytes  e1ecc12d351cfed505f8d39e70c7cff2…\n  registered at block 11155895\n  card          valid: signed by the account, X25519 key bound to the key on chain"
+    },
+    {
+      "cmd": "node seal.mjs send alice A short recommendation letter for the demo.",
+      "txs": [],
+      "result": "OK",
+      "out": "read the ML-KEM-1024 key of alice from the chain, checked the card, sealed\n43 characters in, 1763 bytes out  ->  inbox/1796228303904.qoreseal\nqoreseal:UVNFTAEBAgEBAN-4o194k8ltiLLHlpHSAK4AAX8QzxY6uohMhIBYTW_pZuFOAWVLijXxeCxyVO_RLkl3R-W5yQtYhcoZe5I4rSS_u-CMCGvBMYN…"
+    },
+    {
+      "cmd": "node seal.mjs open alice",
+      "txs": [],
+      "result": "OPENED",
+      "out": "OPENED by alice with encryption key #0:\n  \"A short recommendation letter for the demo.\""
+    },
+    {
+      "cmd": "node seal.mjs open eve",
+      "txs": [],
+      "result": "REFUSED",
+      "out": "CANNOT OPEN: eve holds none of the keys this envelope was sealed to"
+    },
+    {
+      "cmd": "node seal.mjs tamper alice",
+      "txs": [],
+      "result": "REFUSED",
+      "out": "REFUSED: one bit changed, the envelope no longer opens (DECRYPTION_FAILED)"
+    },
+    {
+      "cmd": "node seal.mjs send alice,bob Board memo: Q4 budget",
+      "txs": [],
+      "result": "OK",
+      "out": "read the ML-KEM-1024 key of alice and bob from the chain, checked the card, sealed\n21 characters in, 3405 bytes out  ->  inbox/1796228305987.qoreseal\nqoreseal:UVNFTAEBAgEBALw7RWbtT2DE0CoCztjLODAAArL6qwtvORXCpQe5OBIU19f9GQ4F9hbkC8C-NTpWWaEoE9BHX-FOcFu6mdU3TOpSo2ZEci6PDrV…"
+    },
+    {
+      "cmd": "node seal.mjs open bob",
+      "txs": [],
+      "result": "OPENED",
+      "out": "OPENED by bob with encryption key #0:\n  \"Board memo: Q4 budget\""
+    },
+    {
+      "cmd": "node seal.mjs open alice",
+      "txs": [],
+      "result": "OPENED",
+      "out": "OPENED by alice with encryption key #0:\n  \"Board memo: Q4 budget\""
+    },
+    {
+      "cmd": "node seal.mjs rotate alice",
+      "txs": [
+        "603AC5299F8C5B638013E9E343A832DF7347E8CCCB00AD9AAAE0ABD356531763"
+      ],
+      "result": "REFUSED",
+      "out": "rotating alice: encryption key #0 -> #1\n  new ML-KEM-1024 key registered (replaces the old one)  https://dashboard.qorechain.io/explorer/tx/603AC5299F8C5B638013E9E343A832DF7347E8CCCB00AD9AAAE0ABD356531763\n  the old card is now refused: the card names a different ML-KEM-1024 key than the registered one\n  new card published to cards/alice.json\n  old envelopes still need the old key: it is derived again from the same mnemonic, index 0"
+    },
+    {
+      "cmd": "node seal.mjs open alice inbox/1796228303904.qoreseal",
+      "txs": [],
+      "result": "OPENED",
+      "out": "OPENED by alice with encryption key #0 (an older key):\n  \"A short recommendation letter for the demo.\""
+    },
+    {
+      "cmd": "node seal.mjs inspect",
+      "txs": [],
+      "result": "OK",
+      "out": "{\n  \"version\": 1,\n  \"mode\": \"hybrid\",\n  \"anonymous\": false,\n  \"salt\": \"<16 bytes>\",\n  \"entries\": [\n    {\n      \"hint\": \"<16 bytes>\",\n      \"mlkemCiphertext\": \"<1568 bytes>\",\n      \"x25519Ciphertext\": \"<32 bytes>\",\n      \"wrappedKey\": \"<48 bytes>\"\n    },\n    {\n      \"hint\": \"<16 bytes>\",\n      \"mlkemCiphertext\": \"<1568 bytes>\",\n      \"x25519Ciphertext\": \"<32 bytes>\",\n      \"wrappedKey\": \"<48 bytes>\"\n    }\n  ],\n  \"nonce\": \"<12 bytes>\",\n  \"ciphertext\": \"<37 bytes>\",\n  \"header\": \"<3368 bytes>\"\n}"
+    },
+    {
+      "cmd": "node seal.mjs whoami",
+      "txs": [],
+      "result": "OK",
+      "out": "alice  qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv  93.88 QOR  ML-DSA-87: yes  ML-KEM-1024: yes (key #1)\nbob    qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d  2.95 QOR  ML-DSA-87: yes  ML-KEM-1024: yes (key #0)\neve    qor10lzrhx8x5eux8g26kdthpgz8zlua76q389n69w  3.00 QOR  ML-DSA-87: no  ML-KEM-1024: no"
+    }
+  ],
+  "m2": [
+    {
+      "cmd": "node recoseal.mjs seal alice bob samples/letter.txt",
+      "txs": [
+        "0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0"
+      ],
+      "result": "SUCCESS",
+      "sha256": "1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565",
+      "out": "sealed to bob (qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d) with purpose recoseal-letter-v1\nsha256  1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565\ncommit  on chain  https://dashboard.qorechain.io/explorer/tx/0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0\nrecord  letters/1796228320649.json"
+    },
+    {
+      "cmd": "node recoseal.mjs open bob",
+      "txs": [],
+      "result": "MATCH",
+      "out": "opened by bob:\n  \"To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet only.\n\"\nsha256 of letter   1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565\nsha256 on chain    1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565  (block 11155919)\nMATCH: this is the letter the writer committed"
+    },
+    {
+      "cmd": "node recoseal.mjs open eve",
+      "txs": [],
+      "result": "REFUSED",
+      "out": "CANNOT OPEN: eve holds none of the keys this letter was sealed to"
+    },
+    {
+      "cmd": "node seal.mjs open bob letters/1796228320649.qoreseal",
+      "txs": [],
+      "result": "REFUSED",
+      "out": "CANNOT OPEN: bob holds none of the keys this envelope was sealed to"
+    },
+    {
+      "cmd": "node recoseal.mjs swap alice bob samples/swapped.txt",
+      "txs": [],
+      "result": "OK",
+      "out": "swapped letter sealed to bob, reusing commit 0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0\nrecord  letters/1796228323046.json   (now run: node recoseal.mjs open bob)"
+    },
+    {
+      "cmd": "node recoseal.mjs open bob",
+      "txs": [],
+      "result": "REFUSED",
+      "out": "opened by bob:\n  \"To the Admissions Office: I do NOT recommend A. Student. Demo swapped letter, testnet only.\n\"\nsha256 of letter   390e210e8c8c1a494f71f164420ef8807fcd68c26037120474b76bf429d99fe3\nsha256 on chain    1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565  (block 11155919)\nREFUSED: letter does not match the writer's on-chain commit"
+    }
+  ]
 }

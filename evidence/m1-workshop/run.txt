@@ -1,0 +1,101 @@
+$ node seal.mjs whoami
+alice  qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv  100.00 QOR  ML-DSA-87: no  ML-KEM-1024: no
+bob    qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d  0.00 QOR  ML-DSA-87: no  ML-KEM-1024: no
+eve    qor10lzrhx8x5eux8g26kdthpgz8zlua76q389n69w  0.00 QOR  ML-DSA-87: no  ML-KEM-1024: no
+
+$ node seal.mjs register alice
+1/2 registering the ML-DSA-87 signing key (with proof of possession)...
+    done  https://dashboard.qorechain.io/explorer/tx/2CB343663B6AB33A74ECA1D3A332BE5B317822ACF79FE6FDC8BEBE5F1C5A845F
+2/2 registering the ML-KEM-1024 encryption key #0 (1568 bytes), signed with both keys...
+    done  https://dashboard.qorechain.io/explorer/tx/C8921987CEF2E4CD7051EEB247BB498D328C0715AF1D79E8D40742D7008DBCC8
+recipient card signed and published to cards/alice.json
+
+$ node seal.mjs fund alice bob 3
+sent 3 QOR to qor1lcqje9…xu393d  https://dashboard.qorechain.io/explorer/tx/4237C50B8C9ADA1D69E58A48BFCB08316DE58AF011E340E3C3BA17A3886F054C
+
+$ node seal.mjs fund alice eve 3
+sent 3 QOR to qor10lzrhx…89n69w  https://dashboard.qorechain.io/explorer/tx/9003897E78185A98C04E3A6927D7B5B9483456F0F498BABBB4471941EEDE945E
+
+$ node seal.mjs register bob
+1/2 registering the ML-DSA-87 signing key (with proof of possession)...
+    done  https://dashboard.qorechain.io/explorer/tx/01D4844157A87E0C2A4B2E964DB5775D5B05C85A932EA92D829C82E4B5BD1B59
+2/2 registering the ML-KEM-1024 encryption key #0 (1568 bytes), signed with both keys...
+    done  https://dashboard.qorechain.io/explorer/tx/67AD7EDF76EAE6785B3B03B41B22527DA5245A3101C2D570987E1DDE7F134F22
+recipient card signed and published to cards/bob.json
+
+$ node seal.mjs lookup alice
+GET https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv
+  algorithm     ML-KEM-1024 (FIPS 203)
+  public key    1568 bytes  e1ecc12d351cfed505f8d39e70c7cff2…
+  registered at block 11155895
+  card          valid: signed by the account, X25519 key bound to the key on chain
+
+$ node seal.mjs send alice A short recommendation letter for the demo.
+read the ML-KEM-1024 key of alice from the chain, checked the card, sealed
+43 characters in, 1763 bytes out  ->  inbox/1796228303904.qoreseal
+qoreseal:UVNFTAEBAgEBAN-4o194k8ltiLLHlpHSAK4AAX8QzxY6uohMhIBYTW_pZuFOAWVLijXxeCxyVO_RLkl3R-W5yQtYhcoZe5I4rSS_u-CMCGvBMYN…
+
+$ node seal.mjs open alice
+OPENED by alice with encryption key #0:
+  "A short recommendation letter for the demo."
+
+$ node seal.mjs open eve
+CANNOT OPEN: eve holds none of the keys this envelope was sealed to
+
+$ node seal.mjs tamper alice
+REFUSED: one bit changed, the envelope no longer opens (DECRYPTION_FAILED)
+
+$ node seal.mjs send alice,bob Board memo: Q4 budget
+read the ML-KEM-1024 key of alice and bob from the chain, checked the card, sealed
+21 characters in, 3405 bytes out  ->  inbox/1796228305987.qoreseal
+qoreseal:UVNFTAEBAgEBALw7RWbtT2DE0CoCztjLODAAArL6qwtvORXCpQe5OBIU19f9GQ4F9hbkC8C-NTpWWaEoE9BHX-FOcFu6mdU3TOpSo2ZEci6PDrV…
+
+$ node seal.mjs open bob
+OPENED by bob with encryption key #0:
+  "Board memo: Q4 budget"
+
+$ node seal.mjs open alice
+OPENED by alice with encryption key #0:
+  "Board memo: Q4 budget"
+
+$ node seal.mjs rotate alice
+rotating alice: encryption key #0 -> #1
+  new ML-KEM-1024 key registered (replaces the old one)  https://dashboard.qorechain.io/explorer/tx/603AC5299F8C5B638013E9E343A832DF7347E8CCCB00AD9AAAE0ABD356531763
+  the old card is now refused: the card names a different ML-KEM-1024 key than the registered one
+  new card published to cards/alice.json
+  old envelopes still need the old key: it is derived again from the same mnemonic, index 0
+
+$ node seal.mjs open alice inbox/1796228303904.qoreseal
+OPENED by alice with encryption key #0 (an older key):
+  "A short recommendation letter for the demo."
+
+$ node seal.mjs inspect
+{
+  "version": 1,
+  "mode": "hybrid",
+  "anonymous": false,
+  "salt": "<16 bytes>",
+  "entries": [
+    {
+      "hint": "<16 bytes>",
+      "mlkemCiphertext": "<1568 bytes>",
+      "x25519Ciphertext": "<32 bytes>",
+      "wrappedKey": "<48 bytes>"
+    },
+    {
+      "hint": "<16 bytes>",
+      "mlkemCiphertext": "<1568 bytes>",
+      "x25519Ciphertext": "<32 bytes>",
+      "wrappedKey": "<48 bytes>"
+    }
+  ],
+  "nonce": "<12 bytes>",
+  "ciphertext": "<37 bytes>",
+  "header": "<3368 bytes>"
+}
+
+$ node seal.mjs whoami
+alice  qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv  93.88 QOR  ML-DSA-87: yes  ML-KEM-1024: yes (key #1)
+bob    qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d  2.95 QOR  ML-DSA-87: yes  ML-KEM-1024: yes (key #0)
+eve    qor10lzrhx8x5eux8g26kdthpgz8zlua76q389n69w  3.00 QOR  ML-DSA-87: no  ML-KEM-1024: no
+
