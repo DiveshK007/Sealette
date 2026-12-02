@@ -43,5 +43,5 @@ else {
     h("p", {}, "Tx ", txLink(p.commit.tx), ` · block ${tx?.tx_response?.height ?? "?"}`),
     h("p", {}, "Memo on chain: ", h("code", { textContent: memo })),
     h("p", {}, "From ", h("code", { textContent: m.from_address ?? "?" }), " to ", h("code", { textContent: m.to_address ?? "?" })),
-    h("p", { className: `verdict ${ok ? "ok" : "bad"}`, textContent: ok ? "Commit matches the recorded run: writer → office, hash in memo." : "Commit does not match the recorded run." }));
+    h("p", { className: `verdict ${ok ? "ok" : "bad"}`, textContent: ok ? "Commit matches the recorded unsalted v1 run: writer → office, sha256(letter) in the memo. A salted v2 commit is not this transaction." : "Commit does not match the recorded run." }));
 }

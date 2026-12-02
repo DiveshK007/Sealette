@@ -2,17 +2,19 @@
 
 **Category:** Encrypted Apps · **Country:** India · **Network:** Testnet
 
-**Name:** RecoSeal
+**Name:** Sealette
+
+Formerly RecoSeal. Do not rename the memo prefix `recoseal-letter-v1`. The cover in this tree says Sealette. The released 61s mp4 still says RecoSeal until it is re-rendered.
 
 **Tagline:** A recommendation letter only one office can open, and the writer can't swap later.
 
 **Description**
-RecoSeal seals a recommendation or internship letter to one office's `qor1` address with QoreSeal (ML-KEM-1024 + X25519, client-side). Before sealing, the writer reads the office's ML-KEM-1024 key from the QoreChain KEM registry and checks its recipient card, signed with secp256k1 and ML-DSA-87. The writer then commits the letter's SHA-256 on chain: a 1 uqor hybrid-signed transfer to the office with memo `recoseal-letter-v1:<sha256>`. The office opens the envelope locally and compares the hash with the on-chain commit. Eve can't open it, a one-bit tamper doesn't open, a wrong-purpose open is refused, and a swapped letter fails the hash check. Testnet `qorechain-diana` only; test QOR has no value.
+Sealette (formerly RecoSeal) seals a recommendation or internship letter to one office's `qor1` address with QoreSeal (ML-KEM-1024 + X25519, client-side). Before sealing, the writer reads the office's ML-KEM-1024 key from the QoreChain KEM registry and checks its recipient card, signed with secp256k1 and ML-DSA-87. The writer commits a hash on chain: a 1 uqor hybrid-signed transfer to the office with memo `recoseal-letter-v1:<sha256>`. New seals commit `sha256(salt || letter)` with the salt inside the envelope, so a short letter cannot be guessed from the memo. The recorded testnet tx is the earlier unsalted hash of the letter file; the verifier still accepts it. The office opens the envelope locally and compares. Eve can't open it, a one-bit tamper doesn't open, a wrong-purpose open is refused, and a swapped letter fails the hash check. Testnet `qorechain-diana` only; test QOR has no value. The salted form has not been broadcast yet.
 
 **How it's made**
-Built on the official Workshop 3 QoreSeal demo (`workshop-3/01-qoreseal`, credited, Apache-2.0) with `@qorechain/qoreseal` 0.1.0 and `@qorechain/qoresign` 0.1.0. `recoseal.mjs` (~100 lines) adds the letter flow: purpose `recoseal-letter-v1`, SHA-256 commit in a hybrid-signed tx memo, and verification against public REST. Offline tests cover the hash, the memo format, and purpose/key/chain binding. CI runs those tests plus a kit-presence check. The site (Vercel) runs the same QoreSeal library in the browser with throwaway keys, verifies any letter against the live chain, and renders /proof from the recorded run logs. Built with Claude Code (see AI_USAGE.md).
+Built on the official Workshop 3 QoreSeal demo (`workshop-3/01-qoreseal`, credited, Apache-2.0) with `@qorechain/qoreseal` 0.1.0 and `@qorechain/qoresign` 0.1.0. `recoseal.mjs` adds the letter flow: purpose `recoseal-letter-v1`, a hybrid-signed tx memo, salted v2 commitments with v1 still accepted, and verification against public REST. The diff is `DIFF_FROM_WORKSHOP.md`. Offline tests cover the hash, the memo format, and purpose/key/chain binding. CI runs those tests plus a kit-presence check. The static site in `apps/web` runs the same QoreSeal library in the browser with throwaway keys, verifies any letter against the live chain, and renders `/proof` and `/judges`. A public host is not live until `DEPLOY_STEPS.md` section 2. Built with Claude Code and a later Cursor pass (see AI_USAGE.md).
 
-**Links:** repo https://github.com/DiveshK007/Sealette · demo URL https://recoseal.vercel.app · video https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4
+**Links:** repo https://github.com/DiveshK007/Sealette · demo URL https://recoseal.vercel.app after you redeploy `apps/web` onto that existing project (it currently still shows the previous RecoSeal page). Video https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4 (the file still says RecoSeal; TODO-verify the form accepts a GitHub release). Do not claim the video or the live site already say Sealette.
 
 **Addresses to list (all three):**
 - `qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv` (alice, writer)
@@ -24,8 +26,11 @@ Built on the official Workshop 3 QoreSeal demo (`workshop-3/01-qoreseal`, credit
 **Cover:** `docs/media/cover.png` (1920×1080 PNG).
 
 ## Your steps, in order
-1. Faucet alice (above), then run `scripts/after-faucet.sh` (live run, PROOF.md, site data, public re-check, video).
-2. `docs/media/make-video.sh` → watch `docs/media/recoseal-demo-1080p.mp4` once → upload (not the old channel) → paste URL.
+
+The chain run, `PROOF.md`, and the `v1.0` video asset are already done. Do not re-run `scripts/after-faucet.sh` unless you intend a new commit tx.
+
+1. `cd apps/seal && npm ci && npm test && node verify-public.mjs samples/letter.txt` (MATCH) and `node verify-public.mjs samples/swapped.txt` (REFUSED, exit 1).
+2. Deploy `apps/web` (`DEPLOY_STEPS.md` section 2). Paste the URL only after `/`, `/proof`, and `/judges` load.
 3. Project page: fields above, three addresses, cover, repo, demo URL, video, ticks.
 4. Install the Build GitHub App from My space. Press **Check again** after the last tx.
-5. 10:30 PM: Dijo stranger review. 11:00 PM: stop.
+5. Stranger pass: private window, fresh clone through `npm test`, pages at 360 px, video refusal shot, explorer links on Testnet.

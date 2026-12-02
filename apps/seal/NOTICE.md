@@ -3,5 +3,5 @@
 at commit `e8e7b93a6094ee4b5f01ad8af660d51c3e5b1d67`, licensed Apache-2.0 (`LICENSE-APACHE-2.0`).
 
 Changes: `seal.mjs` exports its helpers and runs its CLI only when executed directly (marked
-"RecoSeal change"); `package.json` name, description and scripts. `recoseal.mjs`, `letter.mjs`,
-`letter.test.mjs` and `letters/` are RecoSeal (MIT, repo root `LICENSE`).
+in the file); `package.json` name, description and scripts. `recoseal.mjs`, `letter.mjs`,
+`letter.test.mjs`, `verify-public.mjs` and `letters/` are Sealette, formerly RecoSeal (MIT, repo root `LICENSE`).

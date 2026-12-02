@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateSealKeys, seal, open } from "@qorechain/qoreseal";
-import { PURPOSE, sha256hex, memoFor, hashFromMemo } from "./letter.mjs";
+import { PURPOSE, sha256hex, memoFor, hashFromMemo, commitV2, frameLetter, parsePayload, commitmentFor, matchLetter } from "./letter.mjs";
 
 const chainId = "qorechain-diana";
 const letter = new TextEncoder().encode("Dear admissions office, I recommend A. Student.");
@@ -17,6 +17,48 @@ test("memo round-trips and rejects junk", () => {
   assert.equal(hashFromMemo(memoFor(h)), h);
   assert.equal(hashFromMemo(`qday-note:${h}`), null);
   assert.equal(hashFromMemo(`${PURPOSE}:${h}x`), null);
+});
+
+test("salted commitment hides a short letter and the old hash still matches", () => {
+  const letter = Buffer.from("yes");
+  const salt = Buffer.alloc(32, 0x11);
+  const blinded = commitV2(salt, letter);
+  assert.equal(blinded, sha256hex(Buffer.concat([salt, letter])));
+  assert.notEqual(blinded, sha256hex(letter));
+  for (const guess of ["yes", "no", "a", "I recommend A. Student"]) {
+    assert.notEqual(sha256hex(guess), blinded);
+    assert.equal(matchLetter(Buffer.from(guess), blinded).ok, false);
+  }
+  assert.deepEqual(matchLetter(letter, blinded, salt), { ok: true, version: 2 });
+  assert.deepEqual(matchLetter(letter, sha256hex(letter)), { ok: true, version: 1 });
+  assert.equal(matchLetter(letter, blinded, Buffer.alloc(32, 0x22)).ok, false);
+  assert.equal(memoFor(blinded).startsWith("recoseal-letter-v1:"), true);
+});
+
+test("v2 frame round-trips and a raw letter stays v1", () => {
+  const letter = Buffer.from("To the office.\n");
+  const salt = Buffer.alloc(32, 9);
+  const parsed = parsePayload(frameLetter(letter, salt));
+  assert.equal(parsed.version, 2);
+  assert.equal(Buffer.compare(parsed.letter, letter), 0);
+  assert.equal(Buffer.compare(parsed.salt, salt), 0);
+  assert.equal(commitmentFor(parsed), commitV2(salt, letter));
+  const raw = parsePayload(letter);
+  assert.equal(raw.version, 1);
+  assert.equal(commitmentFor(raw), sha256hex(letter));
+});
+
+test("framed payload opens only for the office and only with the right purpose", () => {
+  const office = generateSealKeys(), eve = generateSealKeys();
+  const letter = new TextEncoder().encode("short recommendation");
+  const salt = Buffer.alloc(32, 4);
+  const envelope = seal({ chainId, purpose: PURPOSE, recipients: [office], plaintext: frameLetter(letter, salt) });
+  const parsed = parsePayload(open({ chainId, purpose: PURPOSE, envelope, keys: office }));
+  assert.equal(parsed.version, 2);
+  assert.deepEqual(parsed.letter, Buffer.from(letter));
+  assert.equal(matchLetter(letter, commitmentFor(parsed), parsed.salt).ok, true);
+  assert.throws(() => open({ chainId, purpose: "qday-note", envelope, keys: office }));
+  assert.throws(() => open({ chainId, purpose: PURPOSE, envelope, keys: eve }));
 });
 
 test("letter opens with the right purpose and key only", () => {
