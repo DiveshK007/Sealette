@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { fetchKemKey } from "@qorechain/qoreseal/network";
 import { fetchPqKeyStatus } from "@qorechain/qoresign/network";
 import { getJson, REST, c } from "./seal.mjs";
-import { hashFromMemo, matchLetter } from "./letter.mjs";
+import { matchLetter, commitFacts } from "./letter.mjs";
 
 const proofPath = new URL("../web/proof.json", import.meta.url);
 
@@ -43,11 +43,11 @@ export async function verifyPublic({ letterPath, salt = null, proof, fetchJson =
   const hashes = {};
   for (const [label, cm] of [["commit", proof.commit], ["salted v2 commit", proof.commitV2]]) {
     if (!cm) continue;
-    const tx = await fetchJson(`/cosmos/tx/v1beta1/txs/${cm.tx}`);
-    const m = tx?.tx?.body?.messages?.[0];
-    const hash = hashFromMemo(tx?.tx?.body?.memo);
-    check(tx?.tx_response?.code === 0, `${label} tx ${cm.tx} committed (block ${tx?.tx_response?.height})`);
-    check(m?.from_address === cm.writer && m?.to_address === cm.office, `${label} goes writer -> office`);
+    const f = commitFacts(await fetchJson(`/cosmos/tx/v1beta1/txs/${cm.tx}`));
+    const hash = f.hash;
+    check(f.ok, `${label} tx ${cm.tx} committed (block ${f.height})`);
+    check(f.msgSend && f.hybrid, `${label} is one MsgSend with the ML-DSA-87 hybrid signature layer`);
+    check(f.from === cm.writer && f.to === cm.office, `${label} goes writer -> office`);
     check(hash === cm.sha256, `${label} memo hash ${hash} matches proof.json`);
     hashes[label] = hash;
   }

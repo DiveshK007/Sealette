@@ -25,7 +25,7 @@ Kits: `@qorechain/qoreseal` 0.1.0, `@qorechain/qoresign` 0.1.0.
 4. The office opens the envelope, recovers the salt and the letter, and compares the commitment with the on-chain memo → **MATCH**.
 5. Refusals: an outsider (Eve) cannot open it; a one-bit tamper does not open; a letter opened with the wrong purpose does not open; a **swapped letter** fails the hash check → **REFUSED**. Without the salt, hashing a short letter does not find a v2 commit.
 6. More readers (3 Dec): the same envelope can also go to the candidate and to an institution **recovery key**, so a lost office key doesn't lose the letter. Each opens it and gets the same MATCH.
-7. In the browser (3 Dec, [`/use`](https://recoseal.vercel.app/use)): seal to an office's real on-chain key, and open with a decrypt-only key file. The page never signs; `recoseal.mjs commit` sends the memo.
+7. In the browser (3 Dec, [`/use`](https://recoseal.vercel.app/use)): seal to an office's real on-chain key, and open with a decrypt-only key file. The page never holds a signing key: the commit goes through the QoreX wallet (experimental) or `recoseal.mjs commit … --yes`.
 
 The chain never sees the letter or the envelope. It holds public keys and one hash. Details: [ARCHITECTURE.md](ARCHITECTURE.md) · [docs/THREAT.md](docs/THREAT.md) · proof: [PROOF.md](PROOF.md) · judges: [JUDGE.md](JUDGE.md).
 
@@ -69,7 +69,7 @@ More readers, the website flow, and opening in the browser:
 ```sh
 node recoseal.mjs seal alice bob samples/letter.txt --also candidate --recovery recovery   # one envelope, three readers
 node recoseal.mjs open candidate                       # MATCH (any listed reader)
-node recoseal.mjs commit alice ~/Downloads/<id>.json   # sign + send the memo for a letter sealed on /use
+node recoseal.mjs commit alice ~/Downloads/<id>.json --yes   # shows the memo, then signs + sends it for a letter sealed on /use
 node recoseal.mjs export-key bob                       # decrypt-only key file for /use → "Open with your key"
 ```
 

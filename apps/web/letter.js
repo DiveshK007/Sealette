@@ -16,3 +16,15 @@ export const commitmentOf = (p) => sha(p.version === 2 ? concat(p.salt, p.letter
 export const memoHash = (memo) => /^recoseal-letter-v1:([0-9a-f]{64})$/.exec(memo ?? "")?.[1] ?? null;
 // Log line; all text goes in via textContent. top: newest first (button logs), else in order (step logs).
 export const say = (list, cls, msg, top = true) => { const li = document.createElement("li"); li.className = cls; li.textContent = msg; top ? $(list).prepend(li) : $(list).append(li); };
+// What a commit tx must be: one MsgSend, hybrid-signed (ML-DSA-87 layer in body extension_options), our memo.
+// Same as commitFacts in apps/seal/letter.mjs. Callers compare from/to with who they expect.
+export const commitFacts = (tx) => {
+  const body = tx?.tx?.body ?? {}, msgs = body.messages ?? [];
+  return {
+    ok: tx?.tx_response?.code === 0,
+    msgSend: msgs.length === 1 && msgs[0]["@type"] === "/cosmos.bank.v1beta1.MsgSend",
+    hybrid: (body.extension_options ?? []).some((e) => e?.["@type"] === "/qorechain.pqc.v1.PQCHybridSignature"),
+    from: msgs[0]?.from_address ?? null, to: msgs[0]?.to_address ?? null,
+    hash: memoHash(body.memo), height: tx?.tx_response?.height ?? null,
+  };
+};

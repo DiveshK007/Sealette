@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { load, sendTx, readCard, getJson, REST, CHAIN_ID, EXPLORER, c } from "./seal.mjs";
-import { PURPOSE, sha256hex, memoFor, hashFromMemo, frameLetter, parsePayload, commitmentFor, newSalt, parseSealArgs, openKeyJson } from "./letter.mjs";
+import { PURPOSE, sha256hex, memoFor, frameLetter, parsePayload, commitmentFor, newSalt, parseSealArgs, openKeyJson, commitFacts, QOR1 } from "./letter.mjs";
 
 const LETTERS = path.join(path.dirname(new URL(import.meta.url).pathname), "letters");
 
@@ -57,15 +57,15 @@ async function sealLetter(writer, office, letterFile, commitTx, extra = []) {
   return { hash, record, recFile };
 }
 
-// Read the commit from public REST: memo hash, and that it went writer -> office.
+// Read the commit from public REST: one hybrid-signed MsgSend writer -> office with the hash in the memo.
 async function readCommit(record) {
-  const tx = await getJson(`/cosmos/tx/v1beta1/txs/${record.commitTx}`);
-  if (!tx || tx.tx_response.code !== 0) throw new Error(`commit tx ${record.commitTx} not found or failed`);
-  const m = tx.tx.body.messages[0];
-  if (m.from_address !== record.writer || m.to_address !== record.office) throw new Error("commit tx is not writer -> office");
-  const hash = hashFromMemo(tx.tx.body.memo);
-  if (!hash) throw new Error(`commit memo is not ${PURPOSE}:<sha256>`);
-  return { hash, height: tx.tx_response.height };
+  const f = commitFacts(await getJson(`/cosmos/tx/v1beta1/txs/${record.commitTx}`));
+  if (!f.ok) throw new Error(`commit tx ${record.commitTx} not found or failed`);
+  if (!f.msgSend) throw new Error("commit tx is not a single MsgSend");
+  if (!f.hybrid) throw new Error("commit tx has no ML-DSA-87 hybrid signature layer");
+  if (f.from !== record.writer || f.to !== record.office) throw new Error(`commit tx is ${f.from} -> ${f.to}, not the record's writer -> office`);
+  if (!f.hash) throw new Error(`commit memo is not ${PURPOSE}:<sha256>`);
+  return f;
 }
 
 const latest = () => {
@@ -99,13 +99,21 @@ const cmds = {
   },
 
   // For a letter sealed on the website: the browser gave a record with the hash; this signs and sends the commit.
-  // Signing keys stay in the CLI; the website never sees them.
-  async commit(writer, recFile) {
-    if (!recFile) throw new Error("usage: node recoseal.mjs commit <writer> <record.json>");
+  // Signing keys stay in the CLI; the website never sees them. You are vouching for a letter you can't read here,
+  // so it shows what will be signed and sends only with --yes.
+  async commit(writer, recFile, yes) {
+    if (!recFile) throw new Error("usage: node recoseal.mjs commit <writer> <record.json> [--yes]");
     const { record } = readRecord(recFile);
     if (record.commitTx) throw new Error(`already committed: ${record.commitTx}`);
-    if (record.purpose !== PURPOSE || !/^[0-9a-f]{64}$/.test(record.hash ?? "") || !record.office?.startsWith("qor1")) throw new Error("not a Sealette record from the website");
+    if (record.purpose !== PURPOSE || !/^[0-9a-f]{64}$/.test(record.hash ?? "") || !QOR1.test(record.office ?? "")) throw new Error("not a Sealette record from the website");
+    if (record.recipients && record.recipients[0]?.address !== record.office) throw new Error("record's first recipient is not its office");
     const w = load(writer);
+    console.log(`from     ${writer} ${w.address}`);
+    console.log(`to       office ${record.office} (1 uqor)`);
+    for (const r of record.recipients ?? []) console.log(`reader   ${r.role} ${r.address}`);
+    console.log(`memo     ${memoFor(record.hash)}`);
+    console.log(c.d("This hash is the letter you sealed on the website. Commit only a letter you wrote: the office will see it as yours."));
+    if (yes !== "--yes") { console.log(`not sent. Re-run with --yes to sign and send:  node recoseal.mjs commit ${writer} ${recFile} --yes`); return; }
     record.commitTx = await sendTx(w, [commitMsg(w.address, record.office)], "hybrid", memoFor(record.hash));
     record.writer = w.address;
     fs.writeFileSync(recFile, JSON.stringify(record, null, 2));
@@ -117,7 +125,8 @@ const cmds = {
   async open(name, recFile) {
     const { f, record } = readRecord(recFile);
     const acc = load(name);
-    const envelope = envelopeFromText(fs.readFileSync(path.join(path.dirname(f), record.envelope), "utf8").trim());
+    // basename: a record from elsewhere names its envelope; it may not point outside the record's folder.
+    const envelope = envelopeFromText(fs.readFileSync(path.join(path.dirname(f), path.basename(String(record.envelope))), "utf8").trim());
     let pt;
     for (let i = acc.index; i >= 0 && !pt; i--) {
       try { pt = open({ chainId: CHAIN_ID, purpose: PURPOSE, envelope, keys: acc.sealKeys(i) }); } catch { /* next key */ }
@@ -134,7 +143,8 @@ const cmds = {
     console.log(`sha256 of letter   ${sha256hex(parsed.letter)}`);
     console.log(`commitment         ${got}`);
     console.log(`sha256 on chain    ${commit.hash}  (block ${commit.height})`);
-    if (got === commit.hash) console.log(`${c.g("MATCH")}: this is the letter the writer committed (${kind})`);
+    console.log(`committed by       ${commit.from} -> office ${commit.to}, hybrid-signed${acc.address === commit.to ? "" : `  (${name} is a reader, not that office)`}`);
+    if (got === commit.hash) console.log(`${c.g("MATCH")}: this is the letter ${commit.from} committed (${kind})`);
     else { console.log(`${c.r("REFUSED")}: letter does not match the writer's on-chain commit`); process.exitCode = 1; }
   },
 
@@ -163,7 +173,7 @@ The salt stays inside the envelope. The recorded run (PROOF.md) is unsalted v1.
                                                              seal to the office (+ readers, + a recovery key), commit the blinded hash
   node recoseal.mjs open <name> [letters/<id>.json]          open as any recipient, compare the commitment with the chain
   node recoseal.mjs swap <writer> <office> <other.txt> [rec] different letter, same old commit -> REFUSED
-  node recoseal.mjs commit <writer> <record.json>            commit a letter sealed on the website (signing stays here)
+  node recoseal.mjs commit <writer> <record.json> [--yes]    commit a letter sealed on the website (shows it first; signing stays here)
   node recoseal.mjs export-key <name>                        decrypt-only key file for the website's "Open with your key"
 
 Recipients are local account names or qor1 addresses with a card in cards/.

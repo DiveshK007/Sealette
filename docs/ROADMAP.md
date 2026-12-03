@@ -6,7 +6,7 @@ Testnet only. Items 1–4 shipped on `main` on 3 Dec 2026, after the fest deadli
 2. **More readers:** done. `--also` adds the candidate (or anyone) to the same envelope.
 3. **Recovery recipient:** done. `--recovery` adds an institution key so a lost office key doesn't lose letters.
 4. **Browser seal/open with real keys:** done for sealing (keys and cards read from chain) and opening (decrypt-only key file). Signing the commit stays in the CLI until a wallet offers QoreSign hybrid signing.
-5. **Wallet signing in the browser** once a QoreChain wallet exposes hybrid (secp256k1 + ML-DSA-87) signing. Not verified to exist today.
+5. **Wallet signing in the browser:** `/use` has an experimental "Commit with QoreX" (QoreX documents hybrid `signAndBroadcast` from extension 0.4.x). Next: try it with the real extension on testnet, then sign recipient cards with the wallet's `signArbitrary` + QoreSeal `assembleRecipientCard`.
 6. Mainnet only once the KEM registry and fees are confirmed there. No mainnet claims until then.
 
 Not planned: an EVM `LetterCommit` contract (a SPEC non-goal; the memo commit is enough for verification).

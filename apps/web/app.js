@@ -1,6 +1,6 @@
 import { generateSealKeys, seal, open } from "./qoreseal.js";
 import { restGet } from "./rest.js";
-import { CHAIN, PURPOSE, $, enc, dec, sha, concat, frameLetter, parsePayload, memoHash, say } from "./letter.js";
+import { CHAIN, PURPOSE, $, enc, dec, sha, concat, frameLetter, parsePayload, commitFacts, say } from "./letter.js";
 
 const tryOpen = (keys, envelope) => { try { return open({ chainId: CHAIN, purpose: PURPOSE, envelope, keys }); } catch { return null; } };
 
@@ -85,16 +85,18 @@ $("verifyBtn").onclick = async () => {
   let body;
   try { body = await restGet(`/cosmos/tx/v1beta1/txs/${tx}`); }
   catch (e) { return say("vlog", "bad", `Could not read that tx from testnet REST (${e.message}). Check the hash, or try again in a minute.`); }
-  const memo = body.tx?.body?.memo ?? "", m = body.tx?.body?.messages?.[0] ?? {};
-  const onchain = memoHash(memo);
-  say("vlog", body.tx_response?.code === 0 ? "ok" : "bad", `tx in block ${body.tx_response?.height}, code ${body.tx_response?.code}; from ${m.from_address} to ${m.to_address}`);
+  const f = commitFacts(body), memo = body.tx?.body?.memo ?? "";
+  const onchain = f.hash;
+  say("vlog", f.ok && f.msgSend && f.hybrid ? "ok" : "bad", `tx in block ${f.height}, code ${body.tx_response?.code}; from ${f.from} to ${f.to}; ${f.hybrid ? "hybrid-signed (ML-DSA-87 layer present)" : "no ML-DSA-87 hybrid layer"}`);
   if (!onchain) return say("vlog", "bad", `memo is not a Sealette commit (prefix recoseal-letter-v1): "${memo.slice(0, 80)}"`);
+  if (!f.ok || !f.msgSend || !f.hybrid) { $("verdict").textContent = "REFUSED — that tx is not a hybrid-signed Sealette commit."; return $("verdict").classList.add("bad"); }
   say("vlog", "info", `sha256 on chain:     ${onchain}`);
   const v2 = salted && onchain === salted;
   const v1 = onchain === raw;
   const ok = v2 || v1;
-  $("verdict").textContent = v2 ? "MATCH — salted v2. The salt came from the envelope, not from the chain."
-    : v1 ? "MATCH — unsalted v1. This is the recorded run: the memo is sha256(letter), which a short letter can be guessed from."
+  const by = ` Committed by ${f.from} to ${f.to}: check that is the writer you expect.`;
+  $("verdict").textContent = v2 ? `MATCH — salted v2. The salt came from the envelope, not from the chain.${by}`
+    : v1 ? `MATCH — unsalted v1: the memo is sha256(letter), which a short letter can be guessed from.${by}`
     : "REFUSED — this letter does not match the on-chain commit.";
   $("verdict").classList.add(ok ? "ok" : "bad");
 };

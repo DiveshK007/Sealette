@@ -20,30 +20,43 @@ const b64 = (u) => Buffer.from(u).toString("base64");
 let failures = 0;
 const check = (ok, msg) => { console.log(`${ok ? "ok  " : "FAIL"} ${msg}`); if (!ok) failures++; };
 
-// ---- throwaway office account (test data only) ----
-const mnemonic = generateMnemonic(wordlist, 256);
-const classical = deriveClassicalKey({ mnemonic });
-const office = addressFromPublicKey(classical.publicKey, "secp256k1").bech32;
-const pq = deriveCanonicalPqKey({ mnemonic, address: office });
-const sealKeys = deriveSealKeys({ mnemonic, index: 0 });
-const card = signRecipientCard({ chainId: CHAIN, address: office, keys: sealKeys, classicalKey: classical, pqKey: pq });
-const openKeyPath = path.join(tmp, "office-open-key.json");
-fs.writeFileSync(openKeyPath, JSON.stringify(openKeyJson({ chainId: CHAIN, address: office, seeds: [sealSeedFromMnemonic({ mnemonic, index: 0 })] })));
+// ---- throwaway accounts (test data only, never on chain) ----
+function account() {
+  const mnemonic = generateMnemonic(wordlist, 256);
+  const classical = deriveClassicalKey({ mnemonic });
+  const address = addressFromPublicKey(classical.publicKey, "secp256k1").bech32;
+  const pq = deriveCanonicalPqKey({ mnemonic, address });
+  const sealKeys = deriveSealKeys({ mnemonic, index: 0 });
+  const card = signRecipientCard({ chainId: CHAIN, address, keys: sealKeys, classicalKey: classical, pqKey: pq });
+  return { mnemonic, address, pq, sealKeys, card };
+}
+const acct = account(), reader = account();
+const office = acct.address, card = acct.card;
+const accounts = new Map([[office, acct], [reader.address, reader]]);
+const keyFile = (a, name) => { const p = path.join(tmp, name); fs.writeFileSync(p, JSON.stringify(openKeyJson({ chainId: CHAIN, address: a.address, seeds: [sealSeedFromMnemonic({ mnemonic: a.mnemonic, index: 0 })] }))); return p; };
+const openKeyPath = keyFile(acct, "office-open-key.json"), readerKeyPath = keyFile(reader, "reader-open-key.json");
+// The reader's card is not on the site: the user brings it as a file. A forged copy has someone else's X25519 key.
+const readerCardPath = path.join(tmp, "reader-card.json"), forgedCardPath = path.join(tmp, "forged-card.json");
+fs.writeFileSync(readerCardPath, JSON.stringify(reader.card));
+fs.writeFileSync(forgedCardPath, JSON.stringify({ ...reader.card, x25519PublicKey: acct.card.x25519PublicKey }));
 
 // ---- stubbed testnet REST ----
 const txs = {};
-const addTx = (hash, { sha256, writer, office: to }, height = "1") => {
-  txs[hash] = { tx: { body: { memo: `${PURPOSE}:${sha256}`, messages: [{ from_address: writer, to_address: to }] } }, tx_response: { code: 0, height } };
+// Shaped like the REST answer for a QoreSign hybrid tx: the ML-DSA-87 layer sits in body.extension_options.
+const addTx = (hash, { sha256, writer, office: to }, height = "1", hybrid = true) => {
+  txs[hash] = { tx: { body: { memo: `${PURPOSE}:${sha256}`, messages: [{ "@type": "/cosmos.bank.v1beta1.MsgSend", from_address: writer, to_address: to }],
+    extension_options: hybrid ? [{ "@type": "/qorechain.pqc.v1.PQCHybridSignature" }] : [] } }, tx_response: { code: 0, height } };
 };
 if (proof.commit) addTx(proof.commit.tx, proof.commit, "11155919");
 if (proof.commitV2) addTx(proof.commitV2.tx, proof.commitV2);
 function api(url) {
   const p = new URL(url).pathname;
   let m;
-  if ((m = /^\/qorechain\/pqc\/v1\/kem\/(.+)$/.exec(p)) && m[1] === office)
-    return [200, { found: true, key: { address: office, algorithm_id: 2, algorithm_name: "mlkem1024", public_key: b64(sealKeys.mlkemPublicKey), registered_height: "42" } }];
-  if ((m = /^\/qorechain\/pqc\/v1\/account\/(.+)$/.exec(p)) && m[1] === office)
-    return [200, { found: true, account: { public_key: b64(pq.publicKey), key_type: "dilithium5", possession_proven: true } }];
+  let a;
+  if ((m = /^\/qorechain\/pqc\/v1\/kem\/(.+)$/.exec(p)) && (a = accounts.get(m[1])))
+    return [200, { found: true, key: { address: a.address, algorithm_id: 2, algorithm_name: "mlkem1024", public_key: b64(a.sealKeys.mlkemPublicKey), registered_height: "42" } }];
+  if ((m = /^\/qorechain\/pqc\/v1\/account\/(.+)$/.exec(p)) && (a = accounts.get(m[1])))
+    return [200, { found: true, account: { public_key: b64(a.pq.publicKey), key_type: "dilithium5", possession_proven: true } }];
   if ((m = /^\/cosmos\/tx\/v1beta1\/txs\/([0-9A-F]{64})$/i.exec(p))) return txs[m[1]] ? [200, txs[m[1]]] : [404, { code: 5, message: "tx not found" }];
   return [200, { found: false }]; // what the live API answers for an address with no key (eve on /proof)
 }
@@ -163,12 +176,18 @@ try {
   }
   await pageClean("home");
 
-  // /use: seal to the test office's key "on chain", commit (simulated in the stub), open with its key file.
+  // /use: seal to the test office's key "on chain", commit through a stub QoreX wallet, open with its key file.
+  // The stub records the request and answers like the QoreX dApp guide's signAndBroadcast.
+  const writer = account().address, TX = "CD".repeat(32);
+  await cdp("Page.addScriptToEvaluateOnNewDocument", { source: `window.qorex = { native: { capabilities: ["signAndBroadcast"],
+    enable: async () => {}, getKey: async () => ({ bech32Address: ${JSON.stringify(writer)} }),
+    signAndBroadcast: async (r) => { window.__qx = { chainId: r.chainId, typeUrl: r.messages[0].typeUrl, memo: r.memo, value: [...r.messages[0].value] };
+      return { txHash: ${JSON.stringify(TX)}, code: 0, shield: "shielded" }; } } };` });
   await go("/use");
   await js(`document.getElementById("rOffice").value = ${JSON.stringify(office)}`);
   await click("rSeal");
   if (!(await until(logHas("rlog", "Sealed hybrid"), "seal to real office"))) console.log(`     log: ${await text("rlog")}`);
-  check(await js(logHas("rlog", "registered at block 42; recipient card published")), "use: read the office key from the API and found its card");
+  check(await js(logHas("rlog", "registered at block 42; recipient card from this site")), "use: read the office key from the API and found its card");
   const hash = /sha256\(salt\|\|letter\) ([0-9a-f]{64})/.exec(await text("rlog"))?.[1];
   check(!!hash, "use: shows the salted commitment");
   await click("rEnv"); await click("rRec");
@@ -178,18 +197,65 @@ try {
   const recPath = path.join(tmp, files.find((f) => f.endsWith(".json")));
   const record = JSON.parse(fs.readFileSync(recPath, "utf8"));
   check(record.hash === hash && record.office === office && record.commitTx === null, "use: record carries the hash and the office, no commit yet");
-  // What `recoseal.mjs commit` would do: send the memo tx, write commitTx + writer into the record.
-  const TX = "AB".repeat(32), writer = proof.commit?.writer ?? office;
+  await click("rCommit");
+  await until(logHas("rlog", "Committed: tx"), "QoreX commit");
+  const req = await js("window.__qx");
+  const bytes = Buffer.from(req?.value ?? []).toString("latin1");
+  check(req?.chainId === CHAIN && req.typeUrl === "/cosmos.bank.v1beta1.MsgSend" && req.memo === `${PURPOSE}:${hash}` && bytes.includes(writer) && bytes.includes(office) && bytes.includes("uqor"),
+    "use: Commit with QoreX asks the wallet for MsgSend writer -> office, 1 uqor, memo = the hash, on diana");
   addTx(TX, { sha256: hash, writer, office });
-  fs.writeFileSync(recPath, JSON.stringify({ ...record, commitTx: TX, writer }));
+  fs.rmSync(recPath);
+  await click("rRec");
+  let rec2 = null;
+  for (const end = Date.now() + 10000; !rec2 && Date.now() < end; await sleep(100)) { try { rec2 = JSON.parse(fs.readFileSync(recPath, "utf8")); } catch { /* not written yet */ } }
+  check(rec2?.commitTx === TX && rec2.writer === writer, "use: the record downloaded after the commit names the tx and the writer");
   await setFile("oEnv", path.join(tmp, record.envelope));
   await setFile("oRec", recPath);
   await setFile("oKey", openKeyPath);
   await until(logHas("olog", "Read in this tab only"), "key loaded");
   await click("oOpen");
   await until(`document.getElementById("overdict").textContent.length > 0`, "open");
-  check((await text("overdict")).startsWith("MATCH — this is the letter the writer committed (salted v2)"), "use: office key file opens it, chain commit MATCH (v2)");
+  check((await text("overdict")).startsWith(`MATCH (salted v2) — committed by ${writer} to you, the office`), "use: office key file opens it; MATCH names the writer and says the commit is to this office");
   check(await js(logHas("olog", "Opened as office")), "use: knows the key belongs to the office");
+  // The same letter, but the record points at a commit without the ML-DSA-87 layer: refused.
+  const TX2 = "EF".repeat(32);
+  addTx(TX2, { sha256: hash, writer, office }, "2", false);
+  const noHybrid = path.join(tmp, "no-hybrid.json");
+  fs.writeFileSync(noHybrid, JSON.stringify({ ...rec2, commitTx: TX2 }));
+  await setFile("oRec", noHybrid); await until(logHas("olog", "Record no-hybrid.json"), "record swap"); await click("oOpen");
+  await until(logHas("overdict", "REFUSED"), "non-hybrid commit");
+  check((await text("overdict")).includes("not a hybrid-signed"), "use: a commit tx without the hybrid layer is REFUSED");
+  // A committed record that doesn't name its writer is not accepted.
+  const noWriter = path.join(tmp, "no-writer.json");
+  fs.writeFileSync(noWriter, JSON.stringify({ ...rec2, writer: null }));
+  await setFile("oRec", noWriter);
+  await until(logHas("olog", "no-writer.json is not a Sealette record"), "writerless record");
+  check(true, "use: a committed record without a writer is rejected");
+  // A reader whose card the user brings as a file: hybrid seal to both. A forged card is refused.
+  await js(`document.getElementById("rAlso").value = ${JSON.stringify(reader.address)}`);
+  await setFile("rCards", forgedCardPath);
+  await until(logHas("rlog", "checked against the chain when you seal"), "forged card loaded");
+  await click("rSeal");
+  await until(logHas("rlog", "Not sealed"), "forged card refused");
+  check(!(await js(logHas("rlog", "Sealed hybrid"))), "use: a card that doesn't match the chain is refused, nothing sealed");
+  await setFile("rCards", readerCardPath);
+  await click("rSeal");
+  await until(logHas("rlog", "Sealed hybrid (ML-KEM-1024 + X25519) to 2 readers"), "brought card");
+  check(await js(logHas("rlog", "recipient card from your file")), "use: a card brought as a file gives a hybrid seal to an office not published here");
+  // The reader opens the same envelope: MATCH, but told plainly the commit went to the office, not to them.
+  const hash3 = /sha256\(salt\|\|letter\) ([0-9a-f]{64})/.exec(await text("rlog"))?.[1];
+  for (const f of fs.readdirSync(tmp).filter((x) => /^\d+\.(qoreseal|json)$/.test(x))) fs.rmSync(path.join(tmp, f));
+  await click("rCommit"); await until(logHas("rlog", "Committed: tx"), "second commit");
+  addTx(TX, { sha256: hash3, writer, office });
+  await click("rEnv"); await click("rRec");
+  let pair = [];
+  for (const end = Date.now() + 10000; pair.length < 2 && Date.now() < end; await sleep(100)) pair = fs.readdirSync(tmp).filter((x) => /^\d+\.(qoreseal|json)$/.test(x));
+  await setFile("oEnv", path.join(tmp, pair.find((x) => x.endsWith(".qoreseal"))));
+  await setFile("oRec", path.join(tmp, pair.find((x) => x.endsWith(".json"))));
+  await setFile("oKey", readerKeyPath);
+  await until(logHas("olog", `for ${reader.address.slice(0, 10)}`), "reader key");
+  await click("oOpen"); await until(`document.getElementById("overdict").textContent.length > 0`, "reader open");
+  check((await text("overdict")).includes(`to office ${office}`) && (await text("overdict")).includes("you opened it as a reader"), "use: a reader gets MATCH that says the commit went to the office, not to them");
   await click("oLoad"); await until(logHas("olog", "from the recorded run"), "load recorded");
   await click("oStranger"); await until(logHas("overdict", "CANNOT OPEN"), "stranger");
   check(true, "use: the recorded testnet letter: a stranger CANNOT OPEN");

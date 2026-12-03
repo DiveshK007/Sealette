@@ -41,7 +41,7 @@ Plaintext and the `.qoreseal` envelope stay off chain.
 The judged code is the tag `submission-2026-12-02-locked`. These came from the roadmap and do not change the flow above:
 
 - **More readers:** `recoseal.mjs seal … --also <name|qor1,…> --recovery <name|qor1>`. One envelope, sealed to the office, the candidate and an institution recovery key. The commit is still writer → office. The record lists each recipient's role.
-- **`/use` on the site:** the browser reads each recipient's ML-KEM-1024 key from chain, checks the published card, and seals. Signing stays in the CLI: `recoseal.mjs commit <writer> <record.json>` sends the memo. Opening takes a decrypt-only key file from `recoseal.mjs export-key <name>` (QoreSeal seeds, not the mnemonic).
+- **`/use` on the site:** the browser reads each recipient's ML-KEM-1024 key from chain, checks every card (published or brought as a file) against the chain, and seals. The page never holds a signing key: the commit goes through the QoreX wallet (experimental) or `recoseal.mjs commit <writer> <record.json> --yes`. Opening takes a decrypt-only key file from `recoseal.mjs export-key <name>` (QoreSeal seeds, not the mnemonic). A MATCH names who signed the commit and to which office.
 - **Browser test in CI:** `apps/seal/e2e-web.mjs` drives the site in headless Chrome under the production CSP with the testnet API stubbed.
 
 ## Non-goals

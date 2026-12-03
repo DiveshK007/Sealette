@@ -40,9 +40,9 @@
     <div class="split-copy">
       <span class="tag live">Reads the chain</span>
       <h2>Seal to a real office</h2>
-      <p>Your browser reads each recipient's ML-KEM-1024 key from <code>/qorechain/pqc/v1/kem</code> and checks their recipient card against the ML-DSA-87 key on chain. If every recipient has a card it seals hybrid (ML-KEM-1024 + X25519). Otherwise it seals with ML-KEM-1024 only and says so.</p>
+      <p>Your browser reads each recipient's ML-KEM-1024 key from <code>/qorechain/pqc/v1/kem</code> and checks their recipient card against the ML-DSA-87 key on chain. Cards come from this site or from a file the office sent you (<code>cards/&lt;name&gt;.json</code> from <code>seal.mjs register</code>); a card that doesn't match the chain is refused. If every recipient has a card it seals hybrid (ML-KEM-1024 + X25519). Otherwise it seals with ML-KEM-1024 only and says so.</p>
       <p>Add the candidate as a reader, and an institution recovery key so a lost office key doesn't lose the letter. Every reader opens the same envelope.</p>
-      <p>Then commit from the CLI, where your signing keys live:</p>
+      <p>Then commit the hash. With the <strong>QoreX</strong> wallet switched to testnet (diana), press <em>Commit with QoreX</em>: the wallet shows the transfer and memo, adds the ML-DSA-87 signature itself and sends it. The page never holds a key. Experimental: built from the QoreX dApp guide (extension 0.4.6), not yet tried with a real wallet. Or commit from the CLI:</p>
       <pre class="term">node recoseal.mjs commit &lt;writer&gt; &lt;record.json&gt;</pre>
     </div>
     <div class="card panel">
@@ -52,9 +52,11 @@
       <input id="rAlso" placeholder="qor1… (the candidate)" autocomplete="off" spellcheck="false">
       <label for="rRecovery">Recovery key <span class="muted">— optional, one qor1</span></label>
       <input id="rRecovery" placeholder="qor1… (the institution's recovery account)" autocomplete="off" spellcheck="false">
+      <label for="rCards">Recipient cards <span class="muted">— optional, for offices whose card isn't published on this site</span></label>
+      <input id="rCards" type="file" accept=".json,application/json" multiple>
       <label for="rLetter">Letter</label>
       <textarea id="rLetter">To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet only.</textarea>
-      <div class="row"><button id="rSeal" class="primary">Read keys from chain and seal</button><button id="rEnv" disabled>Download envelope</button><button id="rRec" disabled>Download record</button></div>
+      <div class="row"><button id="rSeal" class="primary">Read keys from chain and seal</button><button id="rCommit" class="dark" disabled>Commit with QoreX</button><button id="rEnv" disabled>Download envelope</button><button id="rRec" disabled>Download record</button></div>
       <ul class="log" id="rlog" aria-live="polite"></ul>
     </div>
   </section>

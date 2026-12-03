@@ -102,3 +102,17 @@ test("open-key file round-trips to the same keys and refuses junk", async () => 
   assert.throws(() => seedsFromOpenKey({ ...file, type: "x" }, chainId), /not a sealette/);
   assert.throws(() => seedsFromOpenKey({ ...file, seeds: ["zz"] }, chainId), /64 hex/);
 });
+
+test("commitFacts needs one MsgSend with the hybrid layer (test data, not a real tx)", async () => {
+  const { commitFacts } = await import("./letter.mjs");
+  const H = "ab".repeat(32);
+  const tx = (body) => ({ tx: { body: { memo: `${PURPOSE}:${H}`, ...body } }, tx_response: { code: 0, height: "7" } });
+  const send = { "@type": "/cosmos.bank.v1beta1.MsgSend", from_address: "qor1a", to_address: "qor1b" };
+  const hybrid = [{ "@type": "/qorechain.pqc.v1.PQCHybridSignature" }];
+  const good = commitFacts(tx({ messages: [send], extension_options: hybrid }));
+  assert.deepEqual(good, { ok: true, msgSend: true, hybrid: true, from: "qor1a", to: "qor1b", hash: H, height: "7" });
+  assert.equal(commitFacts(tx({ messages: [send] })).hybrid, false);
+  assert.equal(commitFacts(tx({ messages: [send, send], extension_options: hybrid })).msgSend, false);
+  assert.equal(commitFacts(tx({ messages: [{ ...send, "@type": "/cosmos.authz.v1beta1.MsgExec" }], extension_options: hybrid })).msgSend, false);
+  assert.equal(commitFacts(null).ok, false);
+});

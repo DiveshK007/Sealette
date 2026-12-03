@@ -1,4 +1,5 @@
 import { restGet } from "./rest.js";
+import { commitFacts } from "./letter.js";
 const $ = (id) => document.getElementById(id);
 // Tiny DOM helper: all data goes in via textContent.
 const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
@@ -39,15 +40,16 @@ async function renderCommit(el, c, v2) {
   const tx = await getJson(`/cosmos/tx/v1beta1/txs/${c.tx}`);
   const memo = tx?.tx?.body?.memo ?? "(could not read)";
   const m = tx?.tx?.body?.messages?.[0] ?? {};
-  const ok = memo === `recoseal-letter-v1:${c.sha256}` && m.from_address === c.writer && m.to_address === c.office;
+  const f = commitFacts(tx);
+  const ok = f.ok && f.msgSend && f.hybrid && f.hash === c.sha256 && f.from === c.writer && f.to === c.office;
   el.append(
     h("p", {}, "Tx ", txLink(c.tx), ` · block ${tx?.tx_response?.height ?? "?"}`),
     h("p", {}, "Memo on chain: ", h("code", { textContent: memo })),
     h("p", {}, "From ", h("code", { textContent: m.from_address ?? "?" }), " to ", h("code", { textContent: m.to_address ?? "?" })),
     v2 && c.salt ? h("p", {}, "Salt of the public sample letter, printed when the office opened it: ", h("code", { textContent: c.salt }), ". A real letter's salt stays in its envelope.") : null,
     h("p", { className: `verdict ${ok ? "ok" : "bad"}`, textContent: !ok ? "Commit does not match the recorded run."
-      : v2 ? "Commit matches the salted v2 run: writer → office, sha256(salt ‖ letter) in the memo. Office, candidate and recovery key each opened the same envelope."
-      : "Commit matches the recorded unsalted v1 run: writer → office, sha256(letter) in the memo." }));
+      : v2 ? "Commit matches the salted v2 run: hybrid-signed writer → office, sha256(salt ‖ letter) in the memo. Office, candidate and recovery key each opened the same envelope."
+      : "Commit matches the recorded unsalted v1 run: hybrid-signed writer → office, sha256(letter) in the memo." }));
 }
 if (!p.commit) $("commit").append(pending("No letter commit recorded yet."));
 else await renderCommit($("commit"), p.commit, false);

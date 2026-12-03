@@ -54,7 +54,8 @@ test("offline: --salt checks the letter against the salted v2 commit (test data,
   const memo = { [fake.commit.tx]: fake.commit.sha256, [fake.commitV2.tx]: v2hash };
   const fetchJson = async (p) => {
     const tx = p.split("/").at(-1);
-    return { tx: { body: { memo: `recoseal-letter-v1:${memo[tx]}`, messages: [{ from_address: W, to_address: O }] } }, tx_response: { code: 0, height: "1" } };
+    return { tx: { body: { memo: `recoseal-letter-v1:${memo[tx]}`, messages: [{ "@type": "/cosmos.bank.v1beta1.MsgSend", from_address: W, to_address: O }],
+      extension_options: [{ "@type": "/qorechain.pqc.v1.PQCHybridSignature" }] } }, tx_response: { code: 0, height: "1" } };
   };
   const v2 = await verifyPublic({ letterPath: letter, salt, proof: fake, fetchJson });
   assert.equal(v2.bad, 0, v2.lines.join("\n"));

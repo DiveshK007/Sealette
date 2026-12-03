@@ -1,0 +1,51 @@
+# Grant plan: QoreChain Association Grant (draft)
+
+Sealette, formerly RecoSeal. Encrypted Apps track (an Advanced track). Testnet `qorechain-diana` today.
+
+The Association Grant (official QoreChain About page) is up to **$10,000 in QOR** for Advanced tracks, paid by milestone from January 2027. **The selection process is not published yet (TODO-verify when it is).** This plan does not assume an amount, a deadline or a format beyond that. Fit it to the call when it appears.
+
+## The problem
+
+A recommendation letter has three parties who don't trust each other's systems. The writer wants only the receiving office to read it. The office wants proof the writer can't later swap it ("I never wrote that"). The candidate often never sees it, and a lost office key loses it. Email gives none of this, and today's encryption is exposed to harvest-now-decrypt-later.
+
+## What already works (evidence in this repo)
+
+| Shipped | Where to check |
+| --- | --- |
+| Office keys on chain: ML-DSA-87 + ML-KEM-1024, bound by a signed recipient card | `PROOF.md` M1, `/proof` live rows |
+| Client-side sealing with QoreSeal 0.1.0 (ML-KEM-1024 + X25519), purpose and chain bound | `apps/seal/recoseal.mjs`, `letter.test.mjs` |
+| Hash commit in a hybrid-signed (secp256k1 + ML-DSA-87) tx, writer → office | tx `0BC22963…`, block 11155919 (unsalted v1) |
+| Refusals: outsider can't open, one-bit tamper, wrong purpose, swapped letter | `evidence/m2-recoseal/run.txt` |
+| Salted v2 commitment so a short letter can't be guessed from the memo | CLI + tests; **chain run pending** (`scripts/demo.sh m3`) |
+| One letter for the office, the candidate and a recovery key | `--also`, `--recovery`; home "Try it" |
+| Browser seal to on-chain keys and open with a decrypt-only key file | https://recoseal.vercel.app/use |
+| No-keys public verification | `apps/seal/verify-public.mjs`, `/judges` |
+| Browser test under the production CSP in CI | `apps/seal/e2e-web.mjs`, GitHub Actions |
+
+## Milestones
+
+Each milestone ends with a public, checkable result: a testnet tx, a tagged release, or a live page.
+
+**M1: complete on testnet (month 1)**
+- Broadcast the salted v2 commit with three readers; add it to `/proof` and `PROOF.md`.
+- Sign the commit from the browser with the QoreX wallet (its dApp guide documents hybrid `signAndBroadcast` and `signArbitrary` since extension 0.4.x), so `/use` no longer needs the CLI. Keep the CLI path.
+- Independent review of the key-file handling on `/use`.
+- Done when: a v2 tx sent from the browser, verified on `/proof`, and a written review with fixes merged.
+
+**M2: usable by a real office (months 2–3)**
+- Office onboarding guide: register keys, publish the card, rotate keys, hold a recovery key.
+- Recipient cards signed in the wallet (`assembleRecipientCard` + wallet `signArbitrary`), so an office never runs the CLI.
+- Batch: one writer, many letters, one page listing each letter's commit and status.
+- Done when: a new testnet office can be set up from the browser alone, end to end, by someone outside the team.
+
+**M3: mainnet readiness (months 3–4)**
+- Run the same flow on mainnet only once the KEM registry and fees are confirmed live there. No mainnet claims before that.
+- Done when: the mainnet registry check passes and the docs say exactly what is and isn't live.
+
+## Out of scope
+
+An EVM `LetterCommit` contract (the memo commit is enough to verify), token or price features, and storing letters on chain. Plaintext and envelopes stay off chain.
+
+## Team
+
+Solo builder (GitHub `DiveshK007`). AI use is logged in `AI_USAGE.md`.

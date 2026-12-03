@@ -88,3 +88,21 @@ export function seedsFromOpenKey(obj, chainId) {
   if (!Array.isArray(obj.seeds) || !obj.seeds.length || !obj.seeds.every((s) => /^[0-9a-f]{64}$/.test(s))) throw new Error("seeds must be 64 hex characters each");
   return obj.seeds.map((s) => Buffer.from(s, "hex"));
 }
+
+// What a commit tx must be: one MsgSend, hybrid-signed (QoreSign puts the ML-DSA-87 layer in body
+// extension_options with this type), memo recoseal-letter-v1:<hash>. Callers compare from/to with who they expect.
+export const PQC_HYBRID_TYPE = "/qorechain.pqc.v1.PQCHybridSignature";
+export const QOR1 = /^qor1[02-9ac-hj-np-z]{38,58}$/;
+export function commitFacts(tx) {
+  const body = tx?.tx?.body ?? {};
+  const msgs = body.messages ?? [];
+  return {
+    ok: tx?.tx_response?.code === 0,
+    msgSend: msgs.length === 1 && msgs[0]["@type"] === "/cosmos.bank.v1beta1.MsgSend",
+    hybrid: (body.extension_options ?? []).some((e) => e?.["@type"] === PQC_HYBRID_TYPE),
+    from: msgs[0]?.from_address ?? null,
+    to: msgs[0]?.to_address ?? null,
+    hash: hashFromMemo(body.memo),
+    height: tx?.tx_response?.height ?? null,
+  };
+}
