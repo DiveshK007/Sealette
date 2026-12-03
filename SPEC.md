@@ -84,7 +84,8 @@ Explorer links need `?network=testnet`. Without it, explore.qore.network opens m
 | Salted v2 | Implemented and unit-tested. Not broadcast. Do not call it a testnet result. |
 | More readers, recovery key | Real in the CLI and the browser, unit- and browser-tested. Chain run: see the salted v2 row. |
 | `/use` real-key seal and open | Real: reads keys and cards from testnet REST, seals and opens in the browser. The commit is signed by the CLI, not the page. |
-| Public website host | `https://recoseal.vercel.app` = deployment `dpl_9xdP68DNRZvh94WkdVByN9KBRjvY` (2 Dec 2026 ~23:35 IST), the judged state. Later changes go live only by a deliberate `vercel deploy --prod` (see `docs/SUBMISSION.md`). |
+| Public website host | `https://recoseal.vercel.app` = deployment `dpl_4BeQng3wLyYiLJ8XFuqDf8eYqfWx` (3 Dec 2026, with the additions above). The judged state is `dpl_9xdP68DNRZvh94WkdVByN9KBRjvY` (2 Dec ~23:35 IST). Deploys are deliberate `vercel deploy --prod` only (see `docs/SUBMISSION.md`). |
+| Salted v2 on chain | Not broadcast yet. `scripts/demo.sh m3` is ready; `/proof` shows the v2 card only once its run log exists. |
 | Video file | GitHub release `v1.0` asset, 61 s, titled Sealette (formerly RecoSeal) in picture and voice, re-rendered 2 Dec 2026. It shows the recorded v1 run, not the 3 Dec additions. |
 | Mainnet | Not used. |
 

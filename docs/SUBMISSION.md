@@ -12,6 +12,18 @@ Submitted: https://build.qorechain.io/p/sealette (created 2 Dec 2026, 22:28 IST;
 | Video | https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4, SHA-256 `608efc6696fa566bac4a8f804d95f36a408545c396ca0eb20863c6d11a05ddce` (light "Ledger & Seal" cut, 2 Dec ~23:45 IST) |
 | Letter commit tx | `0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0` (block 11155919) |
 
+## After the deadline (3 Dec 2026)
+
+Divesh chose to ship the roadmap now and put it on the production URL.
+
+| What | Value |
+| --- | --- |
+| Code | `main` from commit `749d49a` (more readers, recovery key, `/use`, browser test in CI). The judged code is still the tag `submission-2026-12-02-locked`. |
+| Live site | https://recoseal.vercel.app = deployment `dpl_4BeQng3wLyYiLJ8XFuqDf8eYqfWx` (3 Dec ~14:35 IST, CLI deploy from the repo root). |
+| Judged site | deployment `dpl_9xdP68DNRZvh94WkdVByN9KBRjvY`. To put it back: `vercel rollback dpl_9xdP68DNRZvh94WkdVByN9KBRjvY` (or Promote it in the Vercel dashboard). |
+| Fest page | read-only since 3 Dec 05:29 IST; unchanged. |
+| Salted v2 chain run | not run yet: the testnet API was blocked on the network used that day. Run `scripts/demo.sh m3`, then `node scripts/build-proof.mjs`. |
+
 
 **Category:** Encrypted Apps · **Country:** India · **Network:** Testnet
 
