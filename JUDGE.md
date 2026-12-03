@@ -11,6 +11,8 @@ Links: fest page https://build.qorechain.io/p/sealette · live site https://reco
 4. Public re-check, no keys: `cd apps/seal && npm ci && node verify-public.mjs samples/letter.txt` → MATCH; `samples/swapped.txt` → REFUSED.
 5. Offline check: `cd apps/seal && npm ci && npm test` (hash, memo, purpose binding; no network).
 
+Added after the deadline (3 Dec 2026, not part of the judged tag `submission-2026-12-02-locked`): `/use` seals to the office's real on-chain key in your browser, and **Load the recorded letter → Open as a stranger** shows `CANNOT OPEN` on the real testnet envelope. The home demo now seals one letter to the office, the candidate and a recovery key.
+
 What is not the workshop: [DIFF_FROM_WORKSHOP.md](DIFF_FROM_WORKSHOP.md). The salted commitment is `apps/seal/letter.mjs` (`commitV2`, `matchLetter`). It is not the hash in the recorded tx.
 
 Code to read: `apps/seal/recoseal.mjs`. Testnet only; test QOR has no value.

@@ -9,7 +9,8 @@
     "test": "node --test letter.test.mjs verify-public.test.mjs",
     "recoseal": "node recoseal.mjs",
     "build:web": "npx -y esbuild@0.25.0 web-entry.mjs --bundle --format=esm --minify --platform=browser --outfile=../web/qoreseal.js",
-    "verify": "node verify-public.mjs"
+    "verify": "node verify-public.mjs",
+    "e2e": "node e2e-web.mjs"
   },
   "dependencies": {
     "@cosmjs/amino": "0.39.0",

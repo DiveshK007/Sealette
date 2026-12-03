@@ -1,37 +1,31 @@
 import { generateSealKeys, seal, open } from "./qoreseal.js";
 import { restGet } from "./rest.js";
+import { CHAIN, PURPOSE, $, enc, dec, sha, concat, frameLetter, parsePayload, memoHash, say } from "./letter.js";
 
-const CHAIN = "qorechain-diana", PURPOSE = "recoseal-letter-v1";
-const MAGIC = new Uint8Array([0x53, 0x45, 0x41, 0x4c, 0x32, 0x02]); // SEAL2\x02, same as apps/seal/letter.mjs
-const $ = (id) => document.getElementById(id);
-const enc = new TextEncoder(), dec = new TextDecoder();
-const sha = async (b) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].map((x) => x.toString(16).padStart(2, "0")).join("");
-const concat = (...parts) => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out; };
-const frameLetter = (letter, salt) => concat(MAGIC, salt, letter);
-const parsePayload = (bytes) => {
-  const u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  if (u.length >= 38 && MAGIC.every((b, i) => u[i] === b)) return { version: 2, salt: u.slice(6, 38), letter: u.slice(38) };
-  return { version: 1, salt: null, letter: u };
-};
-const say = (list, cls, msg) => { const li = document.createElement("li"); li.className = cls; li.textContent = msg; $(list).prepend(li); };
 const tryOpen = (keys, envelope) => { try { return open({ chainId: CHAIN, purpose: PURPOSE, envelope, keys }); } catch { return null; } };
 
 // ---- Try it (local) ----
-let office, eve, envelope, committed;
+// One envelope, several readers: the office always, the candidate and a recovery key if ticked. Eve is never one.
+const READERS = { office: "Office", candidate: "Candidate", recovery: "Recovery key" };
+let keys = {}, readers = [], envelope, committed;
 $("seal").onclick = async () => {
-  office = generateSealKeys(); eve = generateSealKeys();
+  keys = { office: generateSealKeys(), eve: generateSealKeys() };
+  if ($("withCandidate").checked) keys.candidate = generateSealKeys();
+  if ($("withRecovery").checked) keys.recovery = generateSealKeys();
+  readers = Object.keys(READERS).filter((r) => keys[r]);
   const pt = enc.encode($("letter").value);
   const salt = crypto.getRandomValues(new Uint8Array(32));
-  envelope = seal({ chainId: CHAIN, purpose: PURPOSE, recipients: [office], plaintext: frameLetter(pt, salt) });
+  envelope = seal({ chainId: CHAIN, purpose: PURPOSE, recipients: readers.map((r) => keys[r]), plaintext: frameLetter(pt, salt) });
   committed = await sha(concat(salt, pt));
   const raw = await sha(pt);
   $("hash").textContent = committed; $("hashline").hidden = false;
   for (const id of ["openOffice", "openEve", "tamper", "swap"]) $(id).disabled = false;
-  say("trylog", "info", `Sealed ${pt.length} bytes (ML-KEM-1024 + X25519). Public commitment sha256(salt||letter) ${committed.slice(0, 16)}… is not sha256(letter) ${raw.slice(0, 16)}…. Salt stays in the envelope. Not on chain.`);
+  $("openCandidate").disabled = !keys.candidate; $("openRecovery").disabled = !keys.recovery;
+  say("trylog", "info", `Sealed ${pt.length} bytes to ${readers.map((r) => READERS[r].toLowerCase()).join(", ")} (ML-KEM-1024 + X25519, one envelope). Public commitment sha256(salt||letter) ${committed.slice(0, 16)}… is not sha256(letter) ${raw.slice(0, 16)}…. Salt stays in the envelope. Not on chain.`);
 };
-async function officeOpens(env, label) {
-  const pt = tryOpen(office, env);
-  if (!pt) return say("trylog", "bad", `${label}: the office could not open it — REFUSED`);
+async function opens(who, env, label) {
+  const pt = tryOpen(keys[who], env);
+  if (!pt) return say("trylog", "bad", `${label}: could not open it — REFUSED`);
   const parsed = parsePayload(pt);
   const material = parsed.version === 2 ? concat(parsed.salt, parsed.letter) : parsed.letter;
   const h = await sha(material);
@@ -39,27 +33,40 @@ async function officeOpens(env, label) {
   if (h === committed) say("trylog", "ok", `${label}: opened “${text}” — commitment MATCH`);
   else say("trylog", "bad", `${label}: opened, but commitment ${h.slice(0, 16)}… ≠ ${committed.slice(0, 16)}… — REFUSED`);
 }
-$("openOffice").onclick = () => officeOpens(envelope, "Office");
-$("openEve").onclick = () => tryOpen(eve, envelope)
+$("openOffice").onclick = () => opens("office", envelope, "Office");
+$("openCandidate").onclick = () => opens("candidate", envelope, "Candidate");
+$("openRecovery").onclick = () => opens("recovery", envelope, "Recovery key");
+$("openEve").onclick = () => tryOpen(keys.eve, envelope)
   ? say("trylog", "bad", "Eve opened it (should never happen)")
   : say("trylog", "ok", "Eve: CANNOT OPEN — she holds none of the keys this letter was sealed to");
 $("tamper").onclick = () => {
   const t = envelope.slice(); t[t.length - 20] ^= 1;
-  tryOpen(office, t) ? say("trylog", "bad", "Tampered envelope opened (should never happen)")
+  tryOpen(keys.office, t) ? say("trylog", "bad", "Tampered envelope opened (should never happen)")
     : say("trylog", "ok", "One bit flipped: the envelope no longer opens — REFUSED");
 };
 $("swap").onclick = () => {
   const other = enc.encode("To the Admissions Office: I do NOT recommend A. Student. Swapped letter.");
   const salt = crypto.getRandomValues(new Uint8Array(32));
-  say("trylog", "info", "Writer seals a different letter to the same office, pointing at the old commit…");
-  officeOpens(seal({ chainId: CHAIN, purpose: PURPOSE, recipients: [office], plaintext: frameLetter(other, salt) }), "Swapped letter");
+  say("trylog", "info", "Writer seals a different letter to the same readers, pointing at the old commit…");
+  opens("office", seal({ chainId: CHAIN, purpose: PURPOSE, recipients: readers.map((r) => keys[r]), plaintext: frameLetter(other, salt) }), "Swapped letter");
 };
 
 // ---- Verify (live) ----
-fetch("/proof.json").then((r) => (r.ok ? r.json() : Promise.reject())).then((p) => { if (p.commit) $("vtx").value = p.commit.tx; }).catch(() => {});
-const loadSample = (f) => fetch(`/samples/${f}`).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => ($("vletter").value = t)).catch(() => say("vlog", "bad", "sample not published yet"));
+let proof = {};
+fetch("/proof.json").then((r) => (r.ok ? r.json() : Promise.reject())).then((p) => {
+  proof = p;
+  if (p.commit) $("vtx").value = p.commit.tx;
+  if (p.commitV2?.salt) $("loadV2").hidden = false;
+}).catch(() => {});
+// Recorded v1 commit: no salt. Salted v2 commit: the public sample's salt from the run log.
+const loadSample = (f, c = proof.commit, salt = "") => {
+  if (c) $("vtx").value = c.tx;
+  $("vsalt").value = salt;
+  return fetch(`/samples/${f}`).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => ($("vletter").value = t)).catch(() => say("vlog", "bad", "sample not published yet"));
+};
 $("loadSample").onclick = () => loadSample("letter.txt");
 $("loadSwapped").onclick = () => loadSample("swapped.txt");
+$("loadV2").onclick = () => loadSample("letter.txt", proof.commitV2, proof.commitV2?.salt ?? "");
 $("verifyBtn").onclick = async () => {
   $("vlog").replaceChildren(); $("verdict").textContent = ""; $("verdict").className = "verdict";
   const tx = $("vtx").value.trim();
@@ -79,7 +86,7 @@ $("verifyBtn").onclick = async () => {
   try { body = await restGet(`/cosmos/tx/v1beta1/txs/${tx}`); }
   catch (e) { return say("vlog", "bad", `Could not read that tx from testnet REST (${e.message}). Check the hash, or try again in a minute.`); }
   const memo = body.tx?.body?.memo ?? "", m = body.tx?.body?.messages?.[0] ?? {};
-  const onchain = /^recoseal-letter-v1:([0-9a-f]{64})$/.exec(memo)?.[1];
+  const onchain = memoHash(memo);
   say("vlog", body.tx_response?.code === 0 ? "ok" : "bad", `tx in block ${body.tx_response?.height}, code ${body.tx_response?.code}; from ${m.from_address} to ${m.to_address}`);
   if (!onchain) return say("vlog", "bad", `memo is not a Sealette commit (prefix recoseal-letter-v1): "${memo.slice(0, 80)}"`);
   say("vlog", "info", `sha256 on chain:     ${onchain}`);

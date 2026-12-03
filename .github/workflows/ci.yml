@@ -10,3 +10,6 @@ jobs:
       - run: node scripts/check-kits.mjs && node --test scripts/build-proof.test.mjs
       - run: npm ci && npm test && node seal.mjs help && node recoseal.mjs help
         working-directory: apps/seal
+      # Site under the production CSP in headless Chrome (preinstalled on ubuntu-latest); testnet API stubbed.
+      - run: node e2e-web.mjs
+        working-directory: apps/seal

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-02T16:53:09.044Z",
+  "generated": "2026-12-03T08:00:55.151Z",
   "chainId": "qorechain-diana",
   "addresses": {
     "alice": "qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv",
@@ -10,8 +10,10 @@
     "tx": "0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0",
     "sha256": "1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565",
     "writer": "qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv",
-    "office": "qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d"
+    "office": "qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d",
+    "record": "1796228320649.json"
   },
+  "commitV2": null,
   "m1": [
     {
       "cmd": "node seal.mjs whoami",
@@ -168,5 +170,6 @@
       "result": "REFUSED",
       "out": "opened by bob:\n  \"To the Admissions Office: I do NOT recommend A. Student. Demo swapped letter, testnet only.\n\"\nsha256 of letter   390e210e8c8c1a494f71f164420ef8807fcd68c26037120474b76bf429d99fe3\nsha256 on chain    1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565  (block 11155919)\nREFUSED: letter does not match the writer's on-chain commit"
     }
-  ]
+  ],
+  "m3": []
 }

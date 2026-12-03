@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sealette — use it with real keys</title>
+<meta name="description" content="Seal a letter to a real office key on QoreChain testnet, and open it with your own decrypt-only key file. Everything runs in your browser.">
+<meta property="og:title" content="Sealette — use it with real keys">
+<meta property="og:description" content="QoreSeal (ML-KEM-1024) + an on-chain hash commit. QoreChain testnet only.">
+<meta property="og:image" content="https://recoseal.vercel.app/cover.png">
+<meta property="og:url" content="https://recoseal.vercel.app/use">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://recoseal.vercel.app/cover.png">
+<meta name="theme-color" content="#FBFBF9">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'><circle cx='17' cy='17' r='16' fill='%23D9381E'/><path d='M12 17.5l3.4 3.4L22.5 13.6' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preload" href="/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="site-head">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="/">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#D9381E"/><circle cx="17" cy="17" r="10.5" fill="none" stroke="#FBFBF9" stroke-width="1.5"/><path d="M12 17.5l3.4 3.4L22.5 13.6" fill="none" stroke="#FBFBF9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>Sealette</b><small>formerly RecoSeal</small>
+    </a>
+    <a href="/#try">Try it</a><a href="/#verify">Verify</a><a href="/use" aria-current="page">Use it</a><a href="/proof">Proof</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+    <span class="net">TESTNET · qorechain-diana</span>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="page-head">
+    <p class="eyebrow">Real keys · QoreChain testnet</p>
+    <h1>Use it with real keys.</h1>
+    <p class="lede">Seal a letter to an office's key on chain, then open it with your own key file. Both happen in this tab. The page can only talk to the testnet API, and signing the commit stays in the CLI.</p>
+  </section>
+
+  <section id="seal-real" class="split">
+    <div class="split-copy">
+      <span class="tag live">Reads the chain</span>
+      <h2>Seal to a real office</h2>
+      <p>Your browser reads each recipient's ML-KEM-1024 key from <code>/qorechain/pqc/v1/kem</code> and checks their recipient card against the ML-DSA-87 key on chain. If every recipient has a card it seals hybrid (ML-KEM-1024 + X25519). Otherwise it seals with ML-KEM-1024 only and says so.</p>
+      <p>Add the candidate as a reader, and an institution recovery key so a lost office key doesn't lose the letter. Every reader opens the same envelope.</p>
+      <p>Then commit from the CLI, where your signing keys live:</p>
+      <pre class="term">node recoseal.mjs commit &lt;writer&gt; &lt;record.json&gt;</pre>
+    </div>
+    <div class="card panel">
+      <label for="rOffice">Office <span class="muted">— qor1 with an ML-KEM-1024 key on chain</span></label>
+      <input id="rOffice" value="qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d" autocomplete="off" spellcheck="false">
+      <label for="rAlso">Readers <span class="muted">— optional, qor1 addresses, comma-separated</span></label>
+      <input id="rAlso" placeholder="qor1… (the candidate)" autocomplete="off" spellcheck="false">
+      <label for="rRecovery">Recovery key <span class="muted">— optional, one qor1</span></label>
+      <input id="rRecovery" placeholder="qor1… (the institution's recovery account)" autocomplete="off" spellcheck="false">
+      <label for="rLetter">Letter</label>
+      <textarea id="rLetter">To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet only.</textarea>
+      <div class="row"><button id="rSeal" class="primary">Read keys from chain and seal</button><button id="rEnv" disabled>Download envelope</button><button id="rRec" disabled>Download record</button></div>
+      <ul class="log" id="rlog" aria-live="polite"></ul>
+    </div>
+  </section>
+
+  <section id="open-real" class="split">
+    <div class="split-copy">
+      <span class="tag local">Runs in your browser</span>
+      <h2>Open with your key</h2>
+      <p>Choose the envelope, its record, and your key file from <code>node recoseal.mjs export-key &lt;name&gt;</code>. That file holds QoreSeal seeds, not your mnemonic: it opens letters but can't sign or move funds. It is read here and never sent anywhere.</p>
+      <p>The record names the commit tx. Your browser reads its memo and checks that it went writer → office: <strong>MATCH</strong> or <strong>REFUSED</strong>.</p>
+      <p>No key? Load the recorded testnet letter and open it as a stranger.</p>
+    </div>
+    <div class="card panel">
+      <label for="oEnv">Envelope <span class="muted">— .qoreseal</span></label>
+      <input id="oEnv" type="file" accept=".qoreseal,.txt">
+      <label for="oRec">Record <span class="muted">— .json next to the envelope</span></label>
+      <input id="oRec" type="file" accept=".json,application/json">
+      <label for="oKey">Your open key <span class="muted">— from export-key, stays in this tab</span></label>
+      <input id="oKey" type="file" accept=".json,application/json">
+      <div class="row"><button id="oOpen" class="dark">Open and check the chain</button><button id="oLoad">Load the recorded letter</button><button id="oStranger">Open as a stranger</button></div>
+      <ul class="log" id="olog" aria-live="polite"></ul>
+      <p class="verdict" id="overdict" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+<footer class="site-foot"><div class="wrap"><span>Testnet qorechain-diana only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo. MIT.</span><span>Sealette, formerly RecoSeal</span></div></footer>
+<noscript><p class="wrap lede">This page needs JavaScript. The CLI does the same: see apps/seal in the GitHub repo.</p></noscript>
+<script type="module" src="/use.js"></script>
+</body>
+</html>

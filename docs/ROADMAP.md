@@ -1,10 +1,12 @@
-# Roadmap (after the fest)
+# Roadmap
 
-Testnet today. Nothing here is live yet.
+Testnet only. Items 1–4 shipped on `main` on 3 Dec 2026, after the fest deadline (the judged code is tag `submission-2026-12-02-locked`).
 
-1. **Salted commit:** done in the CLI (`sha256(salt || letter)`, salt inside the envelope, v1 still verifies). Not broadcast. The recorded memo is still unsalted. A chain run is `DEPLOY_STEPS.md` section 3.
-2. **Multiple recipients:** office + candidate on one letter (QoreSeal already supports multi-recipient envelopes; see the workshop `send alice,bob`).
-3. **Recovery recipient:** seal a second copy to an institution recovery key so a lost office key doesn't lose letters.
-4. **Browser seal/open with real keys:** wallet-held keys instead of the CLI; the site already runs QoreSeal in the browser with throwaway keys.
-5. **LetterCommit contract** (EVM window) if indexed queries by office/candidate are needed; the memo commit is enough for verification.
+1. **Salted commit:** in the CLI (`sha256(salt || letter)`, salt inside the envelope, v1 still verifies). Chain run: `scripts/demo.sh m3` → `evidence/m3-salted/run.txt` → `/proof`.
+2. **More readers:** done. `--also` adds the candidate (or anyone) to the same envelope.
+3. **Recovery recipient:** done. `--recovery` adds an institution key so a lost office key doesn't lose letters.
+4. **Browser seal/open with real keys:** done for sealing (keys and cards read from chain) and opening (decrypt-only key file). Signing the commit stays in the CLI until a wallet offers QoreSign hybrid signing.
+5. **Wallet signing in the browser** once a QoreChain wallet exposes hybrid (secp256k1 + ML-DSA-87) signing. Not verified to exist today.
 6. Mainnet only once the KEM registry and fees are confirmed there. No mainnet claims until then.
+
+Not planned: an EVM `LetterCommit` contract (a SPEC non-goal; the memo commit is enough for verification).

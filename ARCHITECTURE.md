@@ -26,4 +26,6 @@ Writer (alice, CLI)                     Chain: qorechain-diana                Of
 - Purpose `recoseal-letter-v1` and `chainId` are bound into the envelope by QoreSeal: a workshop note can't be opened as a letter and vice versa.
 - Commit tx is hybrid-signed (secp256k1 + ML-DSA-87) by the writer, so the hash is tied to the writer's registered PQ key.
 - `open` checks the commit's `from_address` = writer and `to_address` = office from public REST, not from the local record alone.
-- Code: `apps/seal/recoseal.mjs` (CLI), `apps/seal/letter.mjs` (pure helpers), `apps/seal/seal.mjs` (Workshop 3, credited).
+- More readers (3 Dec): `--also` and `--recovery` add recipients to the same envelope. The commit is unchanged (writer → office); every reader opens the same bytes, so one hash covers them all.
+- Website `/use` (3 Dec): the browser does the writer's read-and-seal step (keys from `/qorechain/pqc/v1/kem` and `/account`, card from `/cards/<qor1>.json`) and outputs the envelope plus a record with the hash. `recoseal.mjs commit` signs the memo tx. The office opens in the browser with a decrypt-only key file from `recoseal.mjs export-key`, and the page checks the commit tx on public REST like the CLI does.
+- Code: `apps/seal/recoseal.mjs` (CLI), `apps/seal/letter.mjs` (pure helpers), `apps/seal/seal.mjs` (Workshop 3, credited), `apps/web/use.js` + `apps/web/letter.js` (browser).

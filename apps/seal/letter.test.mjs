@@ -69,3 +69,36 @@ test("letter opens with the right purpose and key only", () => {
   assert.throws(() => open({ chainId, purpose: PURPOSE, envelope, keys: eve }));
   assert.throws(() => open({ chainId: "qorechain-vladi", purpose: PURPOSE, envelope, keys: office }));
 });
+
+test("seal args: office first, --also and --recovery", async () => {
+  const { parseSealArgs } = await import("./letter.mjs");
+  assert.deepEqual(parseSealArgs(["alice", "bob", "l.txt", "--also", "cand,qor1x", "--recovery", "vault"]),
+    { positional: ["alice", "bob", "l.txt"], also: ["cand", "qor1x"], recovery: "vault" });
+  assert.throws(() => parseSealArgs(["alice", "bob", "l.txt", "--recovery"]), /needs a name/);
+  assert.throws(() => parseSealArgs(["--also", "--recovery", "x"]), /needs a name/);
+});
+
+test("one letter, three readers: office, candidate and recovery open it; eve cannot", () => {
+  const [office, candidate, recovery, eve] = [generateSealKeys(), generateSealKeys(), generateSealKeys(), generateSealKeys()];
+  const salt = Buffer.alloc(32, 7);
+  const env = seal({ chainId, purpose: PURPOSE, recipients: [office, candidate, recovery], plaintext: frameLetter(letter, salt) });
+  for (const keys of [office, candidate, recovery]) {
+    const parsed = parsePayload(open({ chainId, purpose: PURPOSE, envelope: env, keys }));
+    assert.equal(commitmentFor(parsed), commitV2(salt, letter));
+  }
+  assert.throws(() => open({ chainId, purpose: PURPOSE, envelope: env, keys: eve }));
+});
+
+test("open-key file round-trips to the same keys and refuses junk", async () => {
+  const { sealKeysFromSeed } = await import("@qorechain/qoreseal");
+  const { openKeyJson, seedsFromOpenKey } = await import("./letter.mjs");
+  const seed = Buffer.alloc(32, 3);
+  const file = JSON.parse(JSON.stringify(openKeyJson({ chainId, address: "qor1test", seeds: [seed] })));
+  assert.equal(file.mnemonic, undefined);
+  const keys = sealKeysFromSeed(seedsFromOpenKey(file, chainId)[0]);
+  const env = seal({ chainId, purpose: PURPOSE, recipients: [keys], plaintext: letter });
+  assert.deepEqual(Buffer.from(open({ chainId, purpose: PURPOSE, envelope: env, keys })), Buffer.from(letter));
+  assert.throws(() => seedsFromOpenKey({ ...file, chainId: "qorechain-vladi" }, chainId), /not qorechain-diana/);
+  assert.throws(() => seedsFromOpenKey({ ...file, type: "x" }, chainId), /not a sealette/);
+  assert.throws(() => seedsFromOpenKey({ ...file, seeds: ["zz"] }, chainId), /64 hex/);
+});

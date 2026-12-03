@@ -1,6 +1,7 @@
 // Re-check Sealette from public REST only (no keys).
 // The recorded run is unsalted v1: sha256(letter) equals the memo.
-// A salted v2 commit matches only when --salt is the 32 bytes from the opened envelope.
+// A salted v2 commit matches only when --salt is the 32 bytes from the opened envelope; with --salt the letter
+// is checked against proof.json commitV2 when one is recorded.
 //   node verify-public.mjs [--salt <64 hex>] [path/to/letter.txt]
 import fs from "node:fs";
 import path from "node:path";
@@ -39,20 +40,25 @@ export async function verifyPublic({ letterPath, salt = null, proof, fetchJson =
     check(pq.registered, `${name} ${address}: ML-DSA-87 key on chain`);
   }
   if (!proof.commit) check(false, "no letter commit in proof.json yet");
-  else {
-    const tx = await fetchJson(`/cosmos/tx/v1beta1/txs/${proof.commit.tx}`);
+  const hashes = {};
+  for (const [label, cm] of [["commit", proof.commit], ["salted v2 commit", proof.commitV2]]) {
+    if (!cm) continue;
+    const tx = await fetchJson(`/cosmos/tx/v1beta1/txs/${cm.tx}`);
     const m = tx?.tx?.body?.messages?.[0];
     const hash = hashFromMemo(tx?.tx?.body?.memo);
-    check(tx?.tx_response?.code === 0, `commit tx ${proof.commit.tx} committed (block ${tx?.tx_response?.height})`);
-    check(m?.from_address === proof.commit.writer && m?.to_address === proof.commit.office, "commit goes writer -> office");
-    check(hash === proof.commit.sha256, `memo hash ${hash} matches proof.json`);
-    if (letterPath && hash) {
-      const body = fs.readFileSync(letterPath);
-      const verdict = matchLetter(body, hash, salt);
-      const label = verdict.version === 1 ? "unsalted v1" : verdict.version === 2 ? "salted v2" : "no match";
-      lines.push(verdict.ok ? `MATCH ${label} ${letterPath}` : `REFUSED ${letterPath} (${label})`);
-      if (!verdict.ok) bad++;
-    }
+    check(tx?.tx_response?.code === 0, `${label} tx ${cm.tx} committed (block ${tx?.tx_response?.height})`);
+    check(m?.from_address === cm.writer && m?.to_address === cm.office, `${label} goes writer -> office`);
+    check(hash === cm.sha256, `${label} memo hash ${hash} matches proof.json`);
+    hashes[label] = hash;
+  }
+  // With --salt the letter is checked against the salted v2 commit (if recorded), else against the v1 commit.
+  const target = salt && hashes["salted v2 commit"] ? hashes["salted v2 commit"] : hashes.commit;
+  if (letterPath && target) {
+    const body = fs.readFileSync(letterPath);
+    const verdict = matchLetter(body, target, salt);
+    const label = verdict.version === 1 ? "unsalted v1" : verdict.version === 2 ? "salted v2" : "no match";
+    lines.push(verdict.ok ? `MATCH ${label} ${letterPath}` : `REFUSED ${letterPath} (${label})`);
+    if (!verdict.ok) bad++;
   }
   return { bad, lines };
 }

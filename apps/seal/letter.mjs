@@ -57,3 +57,34 @@ export function matchLetter(letter, memoHash, salt = null) {
   if (sha256hex(body) === memoHash) return { ok: true, version: 1 };
   return { ok: false, version: null };
 }
+
+// `seal <writer> <office> <letter> [--also a,b] [--recovery name]`. The office is always the first recipient:
+// the commit goes writer -> office. --also adds readers (e.g. the candidate); --recovery adds an institution key.
+export function parseSealArgs(argv) {
+  const out = { positional: [], also: [], recovery: null };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--also" || a === "--recovery") {
+      const v = argv[++i];
+      if (!v || v.startsWith("--")) throw new Error(`${a} needs a name or qor1 address`);
+      if (a === "--also") out.also.push(...v.split(",").filter(Boolean));
+      else out.recovery = v;
+    } else out.positional.push(a);
+  }
+  return out;
+}
+
+// Decrypt-only key file: the 32-byte QoreSeal seeds (one per key index), not the mnemonic.
+// It opens letters; it cannot sign transactions or move funds. Same format is read by the website.
+export const OPEN_KEY_TYPE = "sealette-open-key-v1";
+
+export function openKeyJson({ chainId, address, seeds }) {
+  return { type: OPEN_KEY_TYPE, chainId, address, seeds: seeds.map((s) => Buffer.from(s).toString("hex")) };
+}
+
+export function seedsFromOpenKey(obj, chainId) {
+  if (obj?.type !== OPEN_KEY_TYPE) throw new Error(`not a ${OPEN_KEY_TYPE} file`);
+  if (obj.chainId !== chainId) throw new Error(`key file is for ${obj.chainId}, not ${chainId}`);
+  if (!Array.isArray(obj.seeds) || !obj.seeds.length || !obj.seeds.every((s) => /^[0-9a-f]{64}$/.test(s))) throw new Error("seeds must be 64 hex characters each");
+  return obj.seeds.map((s) => Buffer.from(s, "hex"));
+}

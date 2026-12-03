@@ -25,7 +25,7 @@
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#D9381E"/><circle cx="17" cy="17" r="10.5" fill="none" stroke="#FBFBF9" stroke-width="1.5"/><path d="M12 17.5l3.4 3.4L22.5 13.6" fill="none" stroke="#FBFBF9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <b>Sealette</b><small>formerly RecoSeal</small>
     </a>
-    <a href="#how">How it works</a><a href="#try">Try it</a><a href="#verify">Verify</a><a href="/proof">Proof</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+    <a href="#how">How it works</a><a href="#try">Try it</a><a href="#verify">Verify</a><a href="/use">Use it</a><a href="/proof">Proof</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
     <span class="net">TESTNET · qorechain-diana</span>
   </nav>
 </header>
@@ -69,7 +69,7 @@
       <li><div class="num">02</div><h3>Writer seals</h3><p>Reads the key from the chain, checks the card, encrypts locally. Purpose <code>recoseal-letter-v1</code> is bound in.</p></li>
       <li><div class="num">03</div><h3>Blinded commit</h3><p>A hybrid-signed 1 uqor transfer to the office carries <code>sha256(salt ‖ letter)</code> in its memo. The salt stays inside the envelope.</p></li>
       <li><div class="num">04</div><h3>Office checks</h3><p>Opens locally, recovers salt and letter, reads the memo from public REST: <strong>MATCH</strong> or <strong>REFUSED</strong>.</p></li>
-      <li><div class="num">05</div><h3>Everything else: refused</h3><p>Eve can't open it. One flipped bit won't open. A swapped letter fails the hash.</p></li>
+      <li><div class="num">05</div><h3>Everything else: refused</h3><p>Eve can't open it. One flipped bit won't open. A swapped letter fails the hash. The candidate and a recovery key can be readers too.</p></li>
     </ol>
   </section>
 
@@ -77,15 +77,21 @@
     <div class="split-copy">
       <span class="tag local">Runs in your browser · not on chain</span>
       <h2>Try it</h2>
-      <p>The real QoreSeal library, the same package as the CLI, with throwaway keys made in this tab. Seal a letter, open it as the office, then try to break it.</p>
-      <p>Nothing leaves your browser. The on-chain version is on <a href="/proof">Proof</a>.</p>
+      <p>The real QoreSeal library, the same package as the CLI, with throwaway keys made in this tab. Seal one letter to the office, the candidate and a recovery key. Each opens it; Eve can't. Then try to break it.</p>
+      <p>Nothing leaves your browser. To seal to a real on-chain key and open with your own, go to <a href="/use">Use it</a>. The recorded chain run is on <a href="/proof">Proof</a>.</p>
     </div>
     <div class="card panel">
       <label for="letter">Letter</label>
       <textarea id="letter">To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet only.</textarea>
+      <fieldset class="checks"><legend>Also seal to</legend>
+        <label><input type="checkbox" id="withCandidate" checked> the candidate</label>
+        <label><input type="checkbox" id="withRecovery" checked> a recovery key</label>
+      </fieldset>
       <div class="row">
-        <button id="seal" class="primary">1. Seal to the office</button>
+        <button id="seal" class="primary">1. Seal</button>
         <button id="openOffice" disabled>2. Open as office</button>
+        <button id="openCandidate" disabled>Open as candidate</button>
+        <button id="openRecovery" disabled>Open as recovery</button>
         <button id="openEve" disabled>Open as Eve</button>
         <button id="tamper" disabled>Flip one bit</button>
         <button id="swap" disabled>Swap the letter</button>
@@ -109,7 +115,7 @@
       <input id="vsalt" placeholder="64 hex characters" autocomplete="off" spellcheck="false">
       <label for="vletter">Letter text <span class="muted">— exact bytes, final newline included</span></label>
       <textarea id="vletter"></textarea>
-      <div class="row"><button id="verifyBtn" class="dark">Verify</button><button id="loadSample">Load committed sample</button><button id="loadSwapped">Load swapped sample</button></div>
+      <div class="row"><button id="verifyBtn" class="dark">Verify</button><button id="loadSample">Load committed sample</button><button id="loadSwapped">Load swapped sample</button><button id="loadV2" hidden>Load salted v2 sample</button></div>
       <ul class="log" id="vlog" aria-live="polite"></ul>
       <p class="verdict" id="verdict" aria-live="polite"></p>
     </div>

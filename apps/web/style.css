@@ -154,9 +154,10 @@ span.res-OK { color: var(--body); background: var(--tint); }
 .reserve-commit { min-height: 230px; } .reserve-addrs { min-height: 190px; } .reserve-m2 { min-height: 440px; }
 .commit-card { margin-top: 8px; overflow: hidden; }
 .commit-card .record-head h2 { font-size: 26px; letter-spacing: -.02em; }
-#commit { padding: 6px 24px 18px; }
-#commit p { margin: 10px 0 0; }
-#commit .verdict { font-size: 20px; }
+.commit-body { padding: 6px 24px 18px; }
+.commit-body p { margin: 10px 0 0; }
+.commit-body .verdict { font-size: 20px; }
+#v2-card { margin-top: 40px; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 32px; padding-top: 72px; }
 .two .card { padding: 24px; }
 .two ul { margin: 12px 0 0; padding-left: 20px; color: var(--body); display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
@@ -199,6 +200,13 @@ pre.code { margin: 12px 0 0; font-size: 14px; line-height: 1.7; white-space: pre
 .commit-card .record-head { align-items: center; }
 td.res-cell { text-align: right; white-space: nowrap; }
 .scroll table { min-width: 680px; }
-#commit, #commit code { overflow-wrap: anywhere; }
+.commit-body, .commit-body code { overflow-wrap: anywhere; }
 .record-wrap { padding: 0 18px 30px 0; }
 #m1 th:last-child, #m2 th:last-child { text-align: right; }
+
+/* Checkbox group (Try it) */
+fieldset.checks { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
+fieldset.checks legend { float: left; margin-right: 6px; font-weight: 600; font-size: 15px; }
+fieldset.checks label { display: inline-flex; align-items: center; gap: 8px; font-weight: 400; min-height: 44px; }
+fieldset.checks input { width: 20px; min-height: 0; height: 20px; accent-color: var(--seal); }
+input[type="file"] { padding: 10px 12px; font-size: 13px; }

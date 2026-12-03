@@ -25,7 +25,7 @@
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#D9381E"/><circle cx="17" cy="17" r="10.5" fill="none" stroke="#FBFBF9" stroke-width="1.5"/><path d="M12 17.5l3.4 3.4L22.5 13.6" fill="none" stroke="#FBFBF9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <b>Sealette</b><small>formerly RecoSeal</small>
     </a>
-    <a href="/#try">Try it</a><a href="/#verify">Verify</a><a href="/proof" aria-current="page">Proof</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+    <a href="/#try">Try it</a><a href="/#verify">Verify</a><a href="/use">Use it</a><a href="/proof" aria-current="page">Proof</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
     <span class="net">TESTNET · qorechain-diana</span>
   </nav>
 </header>
@@ -41,12 +41,22 @@
 
   <section class="card shadow commit-card" aria-labelledby="commit-h">
     <div class="record-head"><h2 id="commit-h">Letter commit</h2><span class="tag live">Live read</span></div>
-    <div class="reserve-commit" id="commit"></div>
+    <div class="reserve-commit commit-body" id="commit"></div>
   </section>
 
   <section class="sectioned" aria-labelledby="addr-h">
     <div class="table-head"><h2 id="addr-h">Addresses</h2><span class="note tag live">Live read</span></div>
     <div class="scroll reserve-addrs"><table><thead><tr><th>Role</th><th>qor1</th><th>ML-DSA-87</th><th>ML-KEM-1024</th></tr></thead><tbody id="addrs"></tbody></table></div>
+  </section>
+
+  <section class="card shadow commit-card" id="v2-card" aria-labelledby="v2-h" hidden>
+    <div class="record-head"><h2 id="v2-h">Salted v2 commit · three readers</h2><span class="tag live">Live read</span></div>
+    <div class="commit-body" id="commitV2"></div>
+  </section>
+
+  <section class="sectioned" aria-labelledby="m3-h" id="m3-sec" hidden>
+    <div class="table-head"><h2 id="m3-h">Salted v2 run</h2><span class="note">From run log · office, candidate, recovery key · evidence/m3-salted/run.txt</span></div>
+    <div class="scroll" id="m3"></div>
   </section>
 
   <section class="sectioned" aria-labelledby="m2-h">

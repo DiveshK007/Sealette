@@ -21,6 +21,7 @@ QoreChain Build Before Q-Day, Encrypted Apps. Testnet `qorechain-diana` only (EV
 - Writer (alice in the demo): seals a short letter and publishes its hash.
 - Office (bob): opens the envelope and checks the hash.
 - Eve: an outsider. Must fail to open.
+- Candidate (optional reader) and an institution recovery key (optional): extra recipients of the same envelope, added 3 Dec 2026.
 - Jury: re-checks public REST with no keys (`/judges`, `/proof`, `verify-public.mjs`).
 
 ## Must-ship flow (this is the product)
@@ -34,6 +35,14 @@ QoreChain Build Before Q-Day, Encrypted Apps. Testnet `qorechain-diana` only (EV
 5. Eve cannot open. A one-bit tamper does not open. Opening with purpose `qday-note` does not open. A swapped letter that reuses the old commit → REFUSED.
 
 Plaintext and the `.qoreseal` envelope stay off chain.
+
+## Added after the deadline (3 Dec 2026, on `main`)
+
+The judged code is the tag `submission-2026-12-02-locked`. These came from the roadmap and do not change the flow above:
+
+- **More readers:** `recoseal.mjs seal … --also <name|qor1,…> --recovery <name|qor1>`. One envelope, sealed to the office, the candidate and an institution recovery key. The commit is still writer → office. The record lists each recipient's role.
+- **`/use` on the site:** the browser reads each recipient's ML-KEM-1024 key from chain, checks the published card, and seals. Signing stays in the CLI: `recoseal.mjs commit <writer> <record.json>` sends the memo. Opening takes a decrypt-only key file from `recoseal.mjs export-key <name>` (QoreSeal seeds, not the mnemonic).
+- **Browser test in CI:** `apps/seal/e2e-web.mjs` drives the site in headless Chrome under the production CSP with the testnet API stubbed.
 
 ## Non-goals
 
@@ -73,8 +82,10 @@ Explorer links need `?network=testnet`. Without it, explore.qore.network opens m
 | Client-side seal and open | Real (QoreSeal 0.1.0). CLI on testnet; browser demo on `/` uses throwaway keys and is labelled not on chain. |
 | Hash commit and swapped-letter refusal | Real for unsalted v1. Commit tx above. Refusal log: `evidence/m2-recoseal/run.txt`. |
 | Salted v2 | Implemented and unit-tested. Not broadcast. Do not call it a testnet result. |
-| Public website host | `https://recoseal.vercel.app` serves this tree (Sealette) since the 2 Dec 2026 ~23:05 IST deploy `dpl_3eiQpo9t8a9uDeoSKajGZMp2K9eo`. |
-| Video file | GitHub release `v1.0` asset exists. It still titles the piece RecoSeal. Composition source text now says Sealette. The mp4 was not re-rendered in this change. |
+| More readers, recovery key | Real in the CLI and the browser, unit- and browser-tested. Chain run: see the salted v2 row. |
+| `/use` real-key seal and open | Real: reads keys and cards from testnet REST, seals and opens in the browser. The commit is signed by the CLI, not the page. |
+| Public website host | `https://recoseal.vercel.app` = deployment `dpl_9xdP68DNRZvh94WkdVByN9KBRjvY` (2 Dec 2026 ~23:35 IST), the judged state. Later changes go live only by a deliberate `vercel deploy --prod` (see `docs/SUBMISSION.md`). |
+| Video file | GitHub release `v1.0` asset, 61 s, titled Sealette (formerly RecoSeal) in picture and voice, re-rendered 2 Dec 2026. It shows the recorded v1 run, not the 3 Dec additions. |
 | Mainnet | Not used. |
 
 ## Env

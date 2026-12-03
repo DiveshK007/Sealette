@@ -24,7 +24,8 @@ The public name of this project is Sealette. It was formerly called RecoSeal. Th
 | `apps/seal/verify-public.mjs` | No-key re-check of the recorded tx and keys on public REST. v1 letter matches. `--salt` checks a v2 commitment. |
 | `apps/seal/verify-public.test.mjs` | The public REST path against the recorded unsalted commit, plus a swapped-letter refusal. |
 | `apps/seal/web-entry.mjs` | Browser bundle entry for the same QoreSeal package. |
-| `apps/web/` | `/`, `/proof`, `/judges`. Local salted demo labelled not on chain. Live verify of the v1 tx. |
+| `apps/web/` | `/`, `/use`, `/proof`, `/judges`. Local salted demo labelled not on chain. Live verify of the v1 tx. `/use` seals to on-chain keys and opens with a key file. |
+| `apps/seal/e2e-web.mjs` | Headless-Chrome test of the site under the production CSP, testnet API stubbed. Runs in CI. |
 | `scripts/build-proof.mjs` | Run logs → `PROOF.md` table and `apps/web/proof.json`. Hashes are taken from the logs. |
 | `scripts/check-kits.mjs` | CI stand-in that the two kit names are in `package.json`. Not the fest checker. |
 | `scripts/demo.sh` | The workshop command list, then the letter hook. |
@@ -38,5 +39,6 @@ The public name of this project is Sealette. It was formerly called RecoSeal. Th
 3. Refusal when a second letter is opened against that commit.
 4. A salted commitment so the public hash is not the letter, with the salt only in the ciphertext. The recorded chain tx does not use this yet.
 5. A verifier that still accepts the unsalted recording.
+6. (3 Dec) One letter to several readers with roles (office, candidate, recovery key), a `commit` step for letters sealed on the website, and a decrypt-only key export for opening in the browser.
 
 The workshop path (`node seal.mjs` register, send, open, Eve, tamper, rotate) is still the copied demo. Sealette does not replace it.
