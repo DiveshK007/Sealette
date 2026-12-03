@@ -84,7 +84,7 @@ Explorer links need `?network=testnet`. Without it, explore.qore.network opens m
 | Salted v2 | Real on testnet since 3 Dec 2026 (after the deadline): commit `A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE`, block 11218377, office + candidate + recovery key each MATCH, Eve CANNOT OPEN, swapped letter REFUSED (`evidence/m3-salted/run.txt`). The judged run is v1. |
 | More readers, recovery key | Real in the CLI and the browser, unit- and browser-tested. Chain run: see the salted v2 row. |
 | `/use` real-key seal and open | Real: reads keys and cards from testnet REST, seals and opens in the browser. The commit is signed by the CLI, not the page. |
-| Public website host | `https://recoseal.vercel.app` = deployment `dpl_7AoCmF1wM2G9TQJzea4mExrcmdhD` (3 Dec 2026, with the additions above). The judged state is `dpl_9xdP68DNRZvh94WkdVByN9KBRjvY` (2 Dec ~23:35 IST). Deploys are deliberate `vercel deploy --prod` only (see `docs/SUBMISSION.md`). |
+| Public website host | `https://recoseal.vercel.app` = deployment `dpl_6TNAYi9zr5LuERjJFVDc4ADTWb7C` (3 Dec 2026, with the additions above and the salted v2 run). The judged state is `dpl_9xdP68DNRZvh94WkdVByN9KBRjvY` (2 Dec ~23:35 IST). Deploys are deliberate `vercel deploy --prod` only (see `docs/SUBMISSION.md`). |
 | Video file | GitHub release `v1.0` asset, 61 s, titled Sealette (formerly RecoSeal) in picture and voice, re-rendered 2 Dec 2026. It shows the recorded v1 run, not the 3 Dec additions. |
 | Mainnet | Not used. |
 

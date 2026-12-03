@@ -19,9 +19,10 @@ Divesh chose to ship the roadmap now and put it on the production URL.
 | What | Value |
 | --- | --- |
 | Code | `main` from commit `749d49a` (more readers, recovery key, `/use`, browser test in CI). The judged code is still the tag `submission-2026-12-02-locked`. |
-| Live site | https://recoseal.vercel.app = deployment `dpl_7AoCmF1wM2G9TQJzea4mExrcmdhD` (3 Dec ~14:50 IST: security fixes from the `/use` review, card files, experimental QoreX commit). Before it: `dpl_4BeQng3wLyYiLJ8XFuqDf8eYqfWx` (3 Dec ~14:35 IST). Lighthouse on `/use`: 100 in every category, mobile and desktop. |
+| Live site | https://recoseal.vercel.app = deployment `dpl_6TNAYi9zr5LuERjJFVDc4ADTWb7C` (3 Dec, with the salted v2 run on `/proof`; checked live against the chain: both commit cards green, `/use` hybrid seal to three real accounts). Before it: `dpl_7AoCmF1wM2G9TQJzea4mExrcmdhD` (review fixes, card files, experimental QoreX commit), and `dpl_4BeQng3wLyYiLJ8XFuqDf8eYqfWx` (3 Dec ~14:35 IST). Lighthouse on `/use`: 100 in every category, mobile and desktop. |
 | Judged site | deployment `dpl_9xdP68DNRZvh94WkdVByN9KBRjvY`. To put it back: `vercel rollback dpl_9xdP68DNRZvh94WkdVByN9KBRjvY` (or Promote it in the Vercel dashboard). |
 | Fest page | read-only since 3 Dec 05:29 IST; unchanged. |
+| Add-on video | release `v1.1-whatsnew`: 25 s "New since the fest", 1080p + vertical. The fest page still links the judged `v1.0` video. |
 | Salted v2 chain run | done 3 Dec 2026: commit `A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE` (block 11218377), three readers, all checks passed; `evidence/m3-salted/run.txt`, `PROOF.md` M3, `/proof`. New testnet accounts: candidate `qor13s3hhjkx2fklvzt8kmu98uqnnukzrmmt2lvjm5`, recovery `qor1vrzkvy7a2e07g3vh5t2xm35d93ddusmq8xkur3`. The fest page text above was written before this and still says v2 was not broadcast (the page is read-only). |
 
 
