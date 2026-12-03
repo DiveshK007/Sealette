@@ -283,7 +283,8 @@ try {
   const exited = new Promise((ok) => chrome.once("exit", ok));
   chrome.kill();
   await Promise.race([exited, sleep(5000)]);
-  fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  // Chrome's helper processes can still be writing to the profile; a leftover temp dir must not fail the run.
+  try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { /* the OS cleans tmp */ }
 }
 console.log(failures ? `${failures} failed` : "all passed");
 process.exit(failures ? 1 : 0);
