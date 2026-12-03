@@ -20,3 +20,17 @@ Alternative raw cut (unused): `docs/media/make-video.sh` records the CLI live wi
 Checklist: no mnemonics or `~/.config/qday-w3` on screen (vhs shows only the terminal; `seal.mjs` never prints secrets) · watch once before upload · host: a new YouTube account, Drive, Loom, Vimeo or a GitHub release (TODO-verify the form accepts it).
 
 Optional go-big: add a voiceover (ElevenLabs) over the same timings; lines in the Caption column.
+
+## Add-on: "New since the fest" (3 Dec 2026)
+
+A separate 25 s piece (`video-whatsnew/`, plus a 1080×1920 cut in `video-whatsnew/vertical/` that shares its scenes). It is not the judged video and does not replace the `v1.0` asset. Release: `v1.1-whatsnew`.
+
+| Time | Scene | What is on screen | Source |
+| --- | --- | --- | --- |
+| 0–2.4 s | Title | New since the fest: more readers, /use with real keys | — |
+| 2.4–11.5 s | Several readers | Live home "Try it": office, candidate and recovery key each MATCH; Eve CANNOT OPEN. Labelled "throwaway keys · not on chain" | Headless Chrome clicks on recoseal.vercel.app, 3 Dec 09:13 UTC (`video-whatsnew/assets/cap/captured.json`) |
+| 11.5–17.9 s | Real keys | The /use page, labelled "shown, not run": the browser seals to the office key read from chain; the CLI signs the commit | Same capture session (before the QoreX button shipped) |
+| 17.9–21.3 s | Stranger | The recorded testnet letter (commit `0BC22963…`, block 11,155,919, unsalted v1) opened with a fresh key: CANNOT OPEN | Live /use; values from `apps/web/proof.json` |
+| 21.3–25.2 s | End card | recoseal.vercel.app/use · Testnet only · music and voice credits | — |
+
+Voice: ElevenLabs Brooklyn Narrator (eleven_v3), four lines, checked with Whisper. Music: Sascha Ende, ende.app, CC BY 4.0. Both cuts −14.4 LUFS. `hyperframes check` passes on both (vertical inside the TikTok / Reels / Shorts safe area); the one note left is the end card's credit line being on screen 3.4 s. Render: `cd video-whatsnew && npx hyperframes render` and `cd video-whatsnew/vertical && npx hyperframes render --include-outside-files` (its scenes are a symlink to `../compositions`).

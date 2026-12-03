@@ -20,3 +20,8 @@ docs/media/v1/*1080p.mp4
 .env*
 docs/media/v2/*1080p.mp4
 docs/media/v3/*1080p.mp4
+video-whatsnew/.hyperframes/
+video-whatsnew/renders/
+video-whatsnew/vertical/.hyperframes/
+video-whatsnew/vertical/renders/
+docs/media/whatsnew/*.mp4

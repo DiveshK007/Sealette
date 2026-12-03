@@ -1,0 +1,787 @@
+{
+  "capturedAt": "2026-12-03T09:13:39.273Z",
+  "viewport": "1440x900 @2x",
+  "source": "live site, real clicks in headless Chrome",
+  "home": {
+    "url": "https://recoseal.vercel.app/",
+    "checks": {
+      "candidate": true,
+      "recovery": true,
+      "tag": "Runs in your browser · not on chain"
+    },
+    "layout0": {
+      "buttons": [
+        {
+          "x": 82,
+          "y": 470,
+          "w": 184,
+          "h": 96,
+          "text": "1. Seal"
+        },
+        {
+          "x": 286,
+          "y": 470,
+          "w": 338,
+          "h": 96,
+          "text": "2. Open as office"
+        },
+        {
+          "x": 643,
+          "y": 470,
+          "w": 363,
+          "h": 96,
+          "text": "Open as candidate"
+        },
+        {
+          "x": 82,
+          "y": 586,
+          "w": 348,
+          "h": 96,
+          "text": "Open as recovery"
+        },
+        {
+          "x": 450,
+          "y": 586,
+          "w": 272,
+          "h": 96,
+          "text": "Open as Eve"
+        },
+        {
+          "x": 741,
+          "y": 586,
+          "w": 251,
+          "h": 96,
+          "text": "Flip one bit"
+        },
+        {
+          "x": 82,
+          "y": 702,
+          "w": 310,
+          "h": 96,
+          "text": "Swap the letter"
+        }
+      ],
+      "checks": [
+        {
+          "x": 314,
+          "y": 358,
+          "w": 263,
+          "h": 88,
+          "text": "the candidate"
+        },
+        {
+          "x": 621,
+          "y": 358,
+          "w": 279,
+          "h": 88,
+          "text": "a recovery key"
+        }
+      ]
+    },
+    "seal": [
+      {
+        "cls": "info",
+        "text": "Sealed 95 bytes to office, candidate, recovery key (ML-KEM-1024 + X25519, one envelope). Public commitment sha256(salt||letter) 256570a8dc8f8ea2… is not sha256(letter) 70aa3e954cb990e8…. Salt stays in the envelope. Not on chain."
+      }
+    ],
+    "layout1": {
+      "buttons": [
+        {
+          "x": 82,
+          "y": 470,
+          "w": 184,
+          "h": 96,
+          "text": "1. Seal"
+        },
+        {
+          "x": 286,
+          "y": 470,
+          "w": 338,
+          "h": 96,
+          "text": "2. Open as office"
+        },
+        {
+          "x": 643,
+          "y": 470,
+          "w": 363,
+          "h": 96,
+          "text": "Open as candidate"
+        },
+        {
+          "x": 82,
+          "y": 586,
+          "w": 348,
+          "h": 96,
+          "text": "Open as recovery"
+        },
+        {
+          "x": 450,
+          "y": 586,
+          "w": 272,
+          "h": 96,
+          "text": "Open as Eve"
+        },
+        {
+          "x": 741,
+          "y": 586,
+          "w": 251,
+          "h": 96,
+          "text": "Flip one bit"
+        },
+        {
+          "x": 82,
+          "y": 702,
+          "w": 310,
+          "h": 96,
+          "text": "Swap the letter"
+        }
+      ],
+      "hashline": [
+        {
+          "x": 82,
+          "y": 822,
+          "w": 1020,
+          "h": 83,
+          "text": "local commitment sha256(salt || letter), not sent anywhere: 256570a8dc8f8ea29f2035bfd5128c"
+        }
+      ],
+      "log": [
+        {
+          "x": 82,
+          "y": 929,
+          "w": 1020,
+          "h": 196,
+          "text": "Sealed 95 bytes to office, candidate, recovery key (ML-KEM-1024 + X25519, one envelope). P"
+        }
+      ]
+    },
+    "openOffice": [
+      {
+        "cls": "ok",
+        "text": "Office: opened “To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet ” — commitment MATCH"
+      },
+      {
+        "cls": "info",
+        "text": "Sealed 95 bytes to office, candidate, recovery key (ML-KEM-1024 + X25519, one envelope). Public commitment sha256(salt||letter) 256570a8dc8f8ea2… is not sha256(letter) 70aa3e954cb990e8…. Salt stays in the envelope. Not on chain."
+      }
+    ],
+    "layout2": {
+      "buttons": [
+        {
+          "x": 82,
+          "y": 470,
+          "w": 184,
+          "h": 96,
+          "text": "1. Seal"
+        },
+        {
+          "x": 286,
+          "y": 470,
+          "w": 338,
+          "h": 96,
+          "text": "2. Open as office"
+        },
+        {
+          "x": 643,
+          "y": 470,
+          "w": 363,
+          "h": 96,
+          "text": "Open as candidate"
+        },
+        {
+          "x": 82,
+          "y": 586,
+          "w": 348,
+          "h": 96,
+          "text": "Open as recovery"
+        },
+        {
+          "x": 450,
+          "y": 586,
+          "w": 272,
+          "h": 96,
+          "text": "Open as Eve"
+        },
+        {
+          "x": 741,
+          "y": 586,
+          "w": 251,
+          "h": 96,
+          "text": "Flip one bit"
+        },
+        {
+          "x": 82,
+          "y": 702,
+          "w": 310,
+          "h": 96,
+          "text": "Swap the letter"
+        }
+      ],
+      "hashline": [
+        {
+          "x": 82,
+          "y": 822,
+          "w": 1020,
+          "h": 83,
+          "text": "local commitment sha256(salt || letter), not sent anywhere: 256570a8dc8f8ea29f2035bfd5128c"
+        }
+      ],
+      "log": [
+        {
+          "x": 82,
+          "y": 929,
+          "w": 1020,
+          "h": 157,
+          "text": "Office: opened “To the Admissions Office: I recommend A. Student for the internship. Demo "
+        },
+        {
+          "x": 82,
+          "y": 1102,
+          "w": 1020,
+          "h": 196,
+          "text": "Sealed 95 bytes to office, candidate, recovery key (ML-KEM-1024 + X25519, one envelope). P"
+        }
+      ]
+    },
+    "openCandidate": [
+      {
+        "cls": "ok",
+        "text": "Candidate: opened “To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet ” — commitment MATCH"
+      },
+      {
+        "cls": "ok",
+        "text": "Office: opened “To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet ” — commitment MATCH"
+      },
+      {
+        "cls": "info",
+        "text": "Sealed 95 bytes to office, candidate, recovery key (ML-KEM-1024 + X25519, one envelope). Public commitment sha256(salt||letter) 256570a8dc8f8ea2… is not sha256(letter) 70aa3e954cb990e8…. Salt stays in the envelope. Not on chain."
+      }
+    ],
+    "layout3": {
+      "buttons": [
+        {
+          "x": 82,
+          "y": 470,
+          "w": 184,
+          "h": 96,
+          "text": "1. Seal"
+        },
+        {
+          "x": 286,
+          "y": 470,
+          "w": 338,
+          "h": 96,
+          "text": "2. Open as office"
+        },
+        {
+          "x": 643,
+          "y": 470,
+          "w": 363,
+          "h": 96,
+          "text": "Open as candidate"
+        },
+        {
+          "x": 82,
+          "y": 586,
+          "w": 348,
+          "h": 96,
+          "text": "Open as recovery"
+        },
+        {
+          "x": 450,
+          "y": 586,
+          "w": 272,
+          "h": 96,
+          "text": "Open as Eve"
+        },
+        {
+          "x": 741,
+          "y": 586,
+          "w": 251,
+          "h": 96,
+          "text": "Flip one bit"
+        },
+        {
+          "x": 82,
+          "y": 702,
+          "w": 310,
+          "h": 96,
+          "text": "Swap the letter"
+        }
+      ],
+      "hashline": [
+        {
+          "x": 82,
+          "y": 822,
+          "w": 1020,
+          "h": 83,
+          "text": "local commitment sha256(salt || letter), not sent anywhere: 256570a8dc8f8ea29f2035bfd5128c"
+        }
+      ],
+      "log": [
+        {
+          "x": 82,
+          "y": 929,
+          "w": 1020,
+          "h": 157,
+          "text": "Candidate: opened “To the Admissions Office: I recommend A. Student for the internship. De"
+        },
+        {
+          "x": 82,
+          "y": 1102,
+          "w": 1020,
+          "h": 157,
+          "text": "Office: opened “To the Admissions Office: I recommend A. Student for the internship. Demo "
+        },
+        {
+          "x": 82,
+          "y": 1275,
+          "w": 1020,
+          "h": 196,
+          "text": "Sealed 95 bytes to office, candidate, recovery key (ML-KEM-1024 + X25519, one envelope). P"
+        }
+      ]
+    },
+    "openRecovery": [
+      {
+        "cls": "ok",
+        "text": "Recovery key: opened “To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet ” — commitment MATCH"
+      },
+      {
+        "cls": "ok",
+        "text": "Candidate: opened “To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet ” — commitment MATCH"
+      },
+      {
+        "cls": "ok",
+        "text": "Office: opened “To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet ” — commitment MATCH"
+      },
+      {
+        "cls": "info",
+        "text": "Sealed 95 bytes to office, candidate, recovery key (ML-KEM-1024 + X25519, one envelope). Public commitment sha256(salt||letter) 256570a8dc8f8ea2… is not sha256(letter) 70aa3e954cb990e8…. Salt stays in the envelope. Not on chain."
+      }
+    ],
+    "layout4": {
+      "buttons": [
+        {
+          "x": 82,
+          "y": 470,
+          "w": 184,
+          "h": 96,
+          "text": "1. Seal"
+        },
+        {
+          "x": 286,
+          "y": 470,
+          "w": 338,
+          "h": 96,
+          "text": "2. Open as office"
+        },
+        {
+          "x": 643,
+          "y": 470,
+          "w": 363,
+          "h": 96,
+          "text": "Open as candidate"
+        },
+        {
+          "x": 82,
+          "y": 586,
+          "w": 348,
+          "h": 96,
+          "text": "Open as recovery"
+        },
+        {
+          "x": 450,
+          "y": 586,
+          "w": 272,
+          "h": 96,
+          "text": "Open as Eve"
+        },
+        {
+          "x": 741,
+          "y": 586,
+          "w": 251,
+          "h": 96,
+          "text": "Flip one bit"
+        },
+        {
+          "x": 82,
+          "y": 702,
+          "w": 310,
+          "h": 96,
+          "text": "Swap the letter"
+        }
+      ],
+      "hashline": [
+        {
+          "x": 82,
+          "y": 822,
+          "w": 1020,
+          "h": 83,
+          "text": "local commitment sha256(salt || letter), not sent anywhere: 256570a8dc8f8ea29f2035bfd5128c"
+        }
+      ],
+      "log": [
+        {
+          "x": 82,
+          "y": 929,
+          "w": 1020,
+          "h": 157,
+          "text": "Recovery key: opened “To the Admissions Office: I recommend A. Student for the internship."
+        },
+        {
+          "x": 82,
+          "y": 1102,
+          "w": 1020,
+          "h": 157,
+          "text": "Candidate: opened “To the Admissions Office: I recommend A. Student for the internship. De"
+        },
+        {
+          "x": 82,
+          "y": 1275,
+          "w": 1020,
+          "h": 157,
+          "text": "Office: opened “To the Admissions Office: I recommend A. Student for the internship. Demo "
+        },
+        {
+          "x": 82,
+          "y": 1448,
+          "w": 1020,
+          "h": 196,
+          "text": "Sealed 95 bytes to office, candidate, recovery key (ML-KEM-1024 + X25519, one envelope). P"
+        }
+      ]
+    },
+    "openEve": [
+      {
+        "cls": "ok",
+        "text": "Eve: CANNOT OPEN — she holds none of the keys this letter was sealed to"
+      },
+      {
+        "cls": "ok",
+        "text": "Recovery key: opened “To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet ” — commitment MATCH"
+      },
+      {
+        "cls": "ok",
+        "text": "Candidate: opened “To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet ” — commitment MATCH"
+      },
+      {
+        "cls": "ok",
+        "text": "Office: opened “To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet ” — commitment MATCH"
+      },
+      {
+        "cls": "info",
+        "text": "Sealed 95 bytes to office, candidate, recovery key (ML-KEM-1024 + X25519, one envelope). Public commitment sha256(salt||letter) 256570a8dc8f8ea2… is not sha256(letter) 70aa3e954cb990e8…. Salt stays in the envelope. Not on chain."
+      }
+    ],
+    "layout5": {
+      "buttons": [
+        {
+          "x": 82,
+          "y": 470,
+          "w": 184,
+          "h": 96,
+          "text": "1. Seal"
+        },
+        {
+          "x": 286,
+          "y": 470,
+          "w": 338,
+          "h": 96,
+          "text": "2. Open as office"
+        },
+        {
+          "x": 643,
+          "y": 470,
+          "w": 363,
+          "h": 96,
+          "text": "Open as candidate"
+        },
+        {
+          "x": 82,
+          "y": 586,
+          "w": 348,
+          "h": 96,
+          "text": "Open as recovery"
+        },
+        {
+          "x": 450,
+          "y": 586,
+          "w": 272,
+          "h": 96,
+          "text": "Open as Eve"
+        },
+        {
+          "x": 741,
+          "y": 586,
+          "w": 251,
+          "h": 96,
+          "text": "Flip one bit"
+        },
+        {
+          "x": 82,
+          "y": 702,
+          "w": 310,
+          "h": 96,
+          "text": "Swap the letter"
+        }
+      ],
+      "hashline": [
+        {
+          "x": 82,
+          "y": 822,
+          "w": 1020,
+          "h": 83,
+          "text": "local commitment sha256(salt || letter), not sent anywhere: 256570a8dc8f8ea29f2035bfd5128c"
+        }
+      ],
+      "log": [
+        {
+          "x": 82,
+          "y": 929,
+          "w": 1020,
+          "h": 118,
+          "text": "Eve: CANNOT OPEN — she holds none of the keys this letter was sealed to"
+        },
+        {
+          "x": 82,
+          "y": 1063,
+          "w": 1020,
+          "h": 157,
+          "text": "Recovery key: opened “To the Admissions Office: I recommend A. Student for the internship."
+        },
+        {
+          "x": 82,
+          "y": 1236,
+          "w": 1020,
+          "h": 157,
+          "text": "Candidate: opened “To the Admissions Office: I recommend A. Student for the internship. De"
+        },
+        {
+          "x": 82,
+          "y": 1409,
+          "w": 1020,
+          "h": 157,
+          "text": "Office: opened “To the Admissions Office: I recommend A. Student for the internship. Demo "
+        },
+        {
+          "x": 82,
+          "y": 1582,
+          "w": 1020,
+          "h": 196,
+          "text": "Sealed 95 bytes to office, candidate, recovery key (ML-KEM-1024 + X25519, one envelope). P"
+        }
+      ]
+    },
+    "hash": "256570a8dc8f8ea29f2035bfd5128c40ae7bcf0bd6a05b0fc6d365bb093b5c1c",
+    "hashline": "local commitment sha256(salt || letter), not sent anywhere: 256570a8dc8f8ea29f2035bfd5128c40ae7bcf0bd6a05b0fc6d365bb093b5c1c"
+  },
+  "use": {
+    "url": "https://recoseal.vercel.app/use",
+    "top": {
+      "h1": [
+        {
+          "x": 264,
+          "y": 360,
+          "w": 2352,
+          "h": 152,
+          "text": "Use it with real keys."
+        }
+      ],
+      "tag": [
+        {
+          "x": 264,
+          "y": 1068,
+          "w": 285,
+          "h": 52,
+          "text": "Reads the chain"
+        }
+      ],
+      "cli": [
+        {
+          "x": 264,
+          "y": 1890,
+          "w": 1120,
+          "h": 112,
+          "text": "node recoseal.mjs commit <writer> <record.json>"
+        }
+      ],
+      "panel": [
+        {
+          "x": 1496,
+          "y": 1068,
+          "w": 1120,
+          "h": 1182,
+          "text": "Office — qor1 with an ML-KEM-1024 key on chain\n      \n      Readers — optional, qor1 addre"
+        }
+      ],
+      "office": [
+        {
+          "x": 1546,
+          "y": 1190,
+          "w": 1020,
+          "h": 94,
+          "text": ""
+        },
+        {
+          "x": 1546,
+          "y": 1380,
+          "w": 1020,
+          "h": 94,
+          "text": ""
+        },
+        {
+          "x": 1546,
+          "y": 1570,
+          "w": 1020,
+          "h": 94,
+          "text": ""
+        }
+      ],
+      "seal": [
+        {
+          "x": 1546,
+          "y": 1964,
+          "w": 532,
+          "h": 96,
+          "text": "Read keys from chain and seal"
+        },
+        {
+          "x": 2098,
+          "y": 1964,
+          "w": 378,
+          "h": 96,
+          "text": "Download envelope"
+        },
+        {
+          "x": 1546,
+          "y": 2080,
+          "w": 340,
+          "h": 96,
+          "text": "Download record"
+        }
+      ],
+      "nav": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 2880,
+          "h": 146,
+          "text": "Sealetteformerly RecoSeal\n    \n    Try itVerifyUse itProofJudgesGitHub\n    TESTNET · qorec"
+        }
+      ]
+    },
+    "office": "qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d",
+    "cli": "node recoseal.mjs commit <writer> <record.json>",
+    "sealButtons": [
+      "Read keys from chain and seal",
+      "Download envelope",
+      "Download record"
+    ],
+    "layout0": {
+      "buttons": [
+        {
+          "x": 82,
+          "y": 634,
+          "w": 469,
+          "h": 96,
+          "text": "Open and check the chain"
+        },
+        {
+          "x": 571,
+          "y": 634,
+          "w": 440,
+          "h": 96,
+          "text": "Load the recorded letter"
+        },
+        {
+          "x": 82,
+          "y": 750,
+          "w": 366,
+          "h": 96,
+          "text": "Open as a stranger"
+        }
+      ]
+    },
+    "afterLoad": [
+      {
+        "cls": "info",
+        "text": "Record from the recorded run: office qor1lcqje9…xu393d, commit 0BC229633F85…."
+      },
+      {
+        "cls": "info",
+        "text": "Envelope from the recorded run: 1816 bytes."
+      }
+    ],
+    "layout1": {
+      "log": [
+        {
+          "x": 82,
+          "y": 870,
+          "w": 1020,
+          "h": 118,
+          "text": "Record from the recorded run: office qor1lcqje9…xu393d, commit 0BC229633F85…."
+        },
+        {
+          "x": 82,
+          "y": 1004,
+          "w": 1020,
+          "h": 79,
+          "text": "Envelope from the recorded run: 1816 bytes."
+        }
+      ]
+    },
+    "afterStranger": {
+      "log": [
+        {
+          "cls": "info",
+          "text": "Record from the recorded run: office qor1lcqje9…xu393d, commit 0BC229633F85…."
+        },
+        {
+          "cls": "info",
+          "text": "Envelope from the recorded run: 1816 bytes."
+        },
+        {
+          "cls": "info",
+          "text": "Fresh random key made in this tab: you are a stranger to this letter."
+        }
+      ],
+      "verdict": "CANNOT OPEN — a stranger is not one the letter was sealed to.",
+      "verdictClass": "verdict bad"
+    },
+    "layout2": {
+      "log": [
+        {
+          "x": 82,
+          "y": 870,
+          "w": 1020,
+          "h": 118,
+          "text": "Record from the recorded run: office qor1lcqje9…xu393d, commit 0BC229633F85…."
+        },
+        {
+          "x": 82,
+          "y": 1004,
+          "w": 1020,
+          "h": 79,
+          "text": "Envelope from the recorded run: 1816 bytes."
+        },
+        {
+          "x": 82,
+          "y": 1099,
+          "w": 1020,
+          "h": 118,
+          "text": "Fresh random key made in this tab: you are a stranger to this letter."
+        }
+      ],
+      "verdict": [
+        {
+          "x": 82,
+          "y": 1249,
+          "w": 1020,
+          "h": 178,
+          "text": "CANNOT OPEN — a stranger is not one the letter was sealed to."
+        }
+      ]
+    }
+  }
+}

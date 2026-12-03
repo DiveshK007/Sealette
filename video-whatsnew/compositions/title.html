@@ -1,0 +1,48 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #111418; overflow: hidden; }
+    #t-wrap { position: absolute; inset: 0; }
+    #t-kick { position: absolute; left: 160px; top: 250px; font: 600 30px "JetBrains Mono", monospace; letter-spacing: .14em; color: #5B6270; }
+    #t-head { position: absolute; left: 152px; top: 300px; font: 700 160px/1 "Space Grotesk", sans-serif; letter-spacing: -.02em; }
+    #t-head span { display: inline-block; }
+    .t-row { position: absolute; left: 160px; font: 600 46px/1.2 Inter, sans-serif; color: #3B414B; white-space: nowrap; }
+    .t-row b { font: 700 34px "JetBrains Mono", monospace; color: #D9381E; margin-right: 22px; }
+    #t-r1 { top: 680px; } #t-r2 { top: 760px; }
+    #t-seal { position: absolute; left: 1380px; top: 250px; width: 300px; height: 300px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 32%, #EE6A4E, #D9381E 58%, #A8240F); box-shadow: 0 14px 34px rgb(0 0 0 / .3), inset 0 0 0 16px rgb(0 0 0 / .12); }
+    #t-seal i { position: absolute; inset: 34px; border-radius: 50%; border: 3px dashed rgb(255 255 255 / .55); }
+    #t-ring { position: absolute; left: 1530px; top: 400px; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; border: 5px solid #D9381E; opacity: 0; }
+    @media (orientation: portrait) {
+      #t-kick { left: 140px; top: 330px; font-size: 28px; }
+      #t-head { left: 136px; top: 380px; font-size: 128px; }
+      .t-row { left: 140px; font-size: 38px; }
+      .t-row b { font-size: 30px; margin-right: 16px; }
+      #t-r1 { top: 720px; } #t-r2 { top: 790px; }
+      #t-seal { left: 410px; top: 960px; width: 260px; height: 260px; }
+      #t-ring { left: 540px; top: 1090px; }
+    }
+  </style>
+  <div id="root" data-composition-id="title">
+    <div id="t-wrap" class="clip" data-start="0" data-duration="2.4">
+      <div id="t-ring"></div>
+      <div id="t-seal"><i></i></div>
+      <div id="t-kick">SEALETTE · 3 DEC 2026</div>
+      <div id="t-head"><span>New</span> <span>since</span><br><span>the</span> <span>fest.</span></div>
+      <div id="t-r1" class="t-row"><b>01</b>More readers</div>
+      <div id="t-r2" class="t-row"><b>02</b>/use: real keys</div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Frame 0 already carries the headline (thumbnail); it settles rather than appears.
+    gsap.utils.toArray("#t-head span").forEach((s, i) =>
+      tl.fromTo(s, { y: 18 + i * 6, opacity: 0.55 }, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, i * 0.05));
+    tl.fromTo("#t-kick", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 0.05);
+    tl.fromTo("#t-seal", { opacity: 0, scale: 2.4, rotation: -200 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.4, ease: "power4.in" }, 0.05);
+    tl.fromTo("#t-ring", { scale: 0.05, opacity: 0.9 }, { scale: 1, opacity: 0, duration: 0.8, ease: "power2.out" }, 0.45);
+    tl.fromTo("#t-r1", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 0.35);
+    tl.fromTo("#t-r2", { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.35, ease: "power3.out" }, 0.5);
+    tl.to("#t-wrap", { x: -260, opacity: 0, filter: "blur(14px)", duration: 0.3, ease: "power3.in" }, 2.08);
+    window.__timelines["title"] = tl;
+  </script>
+</template>
