@@ -28,3 +28,11 @@ export const commitFacts = (tx) => {
     hash: memoHash(body.memo), height: tx?.tx_response?.height ?? null,
   };
 };
+
+// A search result (tx_response) as a commit row: tx hash, block, time, plus commitFacts.
+export const commitFromResponse = (r) => ({ tx: r?.txhash ?? null, time: r?.timestamp ?? null, ...commitFacts({ tx: r?.tx, tx_response: r }) });
+// Rows that are Sealette commits: one hybrid-signed MsgSend with our memo. Anyone can send such a memo, so callers
+// show "committed by <from>", never "verified writer".
+export const isCommit = (c) => c.ok && c.msgSend && c.hybrid && !!c.hash;
+// The same hash can be copied into a later tx by anyone: the earliest block is the real commit.
+export const earliestFirst = (rows) => [...rows].sort((a, b) => Number(a.height) - Number(b.height));

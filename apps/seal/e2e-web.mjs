@@ -43,14 +43,36 @@ fs.writeFileSync(forgedCardPath, JSON.stringify({ ...reader.card, x25519PublicKe
 // ---- stubbed testnet REST ----
 const txs = {};
 // Shaped like the REST answer for a QoreSign hybrid tx: the ML-DSA-87 layer sits in body.extension_options.
-const addTx = (hash, { sha256, writer, office: to }, height = "1", hybrid = true) => {
-  txs[hash] = { tx: { body: { memo: `${PURPOSE}:${sha256}`, messages: [{ "@type": "/cosmos.bank.v1beta1.MsgSend", from_address: writer, to_address: to }],
-    extension_options: hybrid ? [{ "@type": "/qorechain.pqc.v1.PQCHybridSignature" }] : [] } }, tx_response: { code: 0, height } };
+// memo: pass a full memo to store something other than a Sealette commit (e.g. a funding transfer).
+const addTx = (hash, { sha256, writer, office: to, memo }, height = "1", hybrid = true, time = "2026-12-03T12:00:00Z") => {
+  txs[hash] = { tx: { body: { memo: memo ?? `${PURPOSE}:${sha256}`, messages: [{ "@type": "/cosmos.bank.v1beta1.MsgSend", from_address: writer, to_address: to }],
+    extension_options: hybrid ? [{ "@type": "/qorechain.pqc.v1.PQCHybridSignature" }] : [] } }, tx_response: { code: 0, height, timestamp: time, txhash: hash } };
 };
-if (proof.commit) addTx(proof.commit.tx, proof.commit, "11155919");
-if (proof.commitV2) addTx(proof.commitV2.tx, proof.commitV2);
+if (proof.commit) addTx(proof.commit.tx, proof.commit, "11155919", true, "2026-12-02T16:18:37Z");
+if (proof.commitV2) addTx(proof.commitV2.tx, proof.commitV2, "11218377", true, "2026-12-03T17:38:05Z");
+// Copied from the live /qorechain/pqc/v1/params answer on 4 Dec 2026.
+const PQC_PARAMS = { params: { pqc_primary: true, allow_classical_fallback: false, min_security_level: 5, default_migration_blocks: "1000000", default_signature_algo: 1, default_signature_algo_name: "dilithium5", hybrid_signature_mode: 2, hybrid_signature_mode_name: "required" } };
+const routes = []; // extra stub routes from e2e/*.mjs plugins: (url: URL) => [status, body] | null
+// GET /cosmos/tx/v1beta1/txs?query=transfer.recipient='…' | message.sender='…' with page=, limit= (pagination.* is ignored live).
+function search(u) {
+  const q = u.searchParams.get("query") ?? "";
+  const m = /^(transfer\.recipient|message\.sender)='(qor1[0-9a-z]+)'$/.exec(q);
+  if (!m) return [400, { code: 3, message: "bad query" }];
+  const hit = Object.values(txs).filter((t) => {
+    const msg = t.tx.body.messages[0];
+    return m[1] === "message.sender" ? msg.from_address === m[2] : msg.to_address === m[2];
+  }).sort((a, b) => Number(b.tx_response.height) - Number(a.tx_response.height));
+  if (u.searchParams.get("order_by") === "ORDER_BY_ASC") hit.reverse();
+  const limit = Number(u.searchParams.get("limit") ?? 100), page = Number(u.searchParams.get("page") ?? 1);
+  const slice = hit.slice((page - 1) * limit, page * limit);
+  return [200, { txs: slice.map((t) => t.tx), tx_responses: slice.map((t) => ({ ...t.tx_response, tx: t.tx })), total: String(hit.length) }];
+}
 function api(url) {
-  const p = new URL(url).pathname;
+  const u = new URL(url), p = u.pathname;
+  for (const r of routes) { const hit = r(u); if (hit) return hit; }
+  if (p === "/cosmos/tx/v1beta1/txs") return search(u);
+  if (p === "/qorechain/pqc/v1/params") return [200, PQC_PARAMS];
+  if (p === "/cosmos/base/tendermint/v1beta1/blocks/latest") return [200, { block: { header: { height: "11218800", time: "2026-12-04T00:00:00Z" } } }];
   let m;
   let a;
   if ((m = /^\/qorechain\/pqc\/v1\/kem\/(.+)$/.exec(p)) && (a = accounts.get(m[1])))
@@ -271,6 +293,17 @@ try {
   check(await js(`document.querySelectorAll("#m2 tbody tr").length`) === proof.m2.length, "proof (API down): banner shows, recorded rows still render");
   apiUp = true;
   for (const p of ["/judges", "/nope"]) { await go(p); await pageClean(p); }
+
+  // Feature tests in e2e/*.mjs: each default-exports async (t) => { ... } and uses the helpers below.
+  const t = { BASE, CHAIN, PURPOSE, proof, tmp, office, acct, reader, accounts, account, keyFile, openKeyPath, readerKeyPath, readerCardPath,
+    txs, addTx, routes, extra, go, click, js, text, until, logHas, setFile, pageClean, check, sleep, cdp,
+    setApiUp: (v) => { apiUp = v; } };
+  const dir = new URL("./e2e/", import.meta.url);
+  // E2E_ONLY=20-ledger.mjs runs one feature file (the core flow above always runs).
+  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith(".mjs") && (!process.env.E2E_ONLY || x === process.env.E2E_ONLY)).sort() : []) {
+    try { await (await import(new URL(f, dir))).default(t); } catch (e) { check(false, `e2e/${f} crashed: ${e.stack}`); }
+    apiUp = true;
+  }
   check(errors.length === 0, `no uncaught page errors${errors.length ? `: ${errors.join(" | ")}` : ""}`);
 } catch (e) {
   check(false, `crashed: ${e.stack}`);
