@@ -1,0 +1,86 @@
+// Security hardening: Trusted Types and extra headers on every page, and the /security page.
+import fs from "node:fs";
+
+const WEB = new URL("../../web/", import.meta.url);
+// The whole policy, directive by directive: adding 'unsafe-inline' or a third-party host anywhere fails the test.
+const CSP = ["default-src 'self'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:",
+  "connect-src 'self' https://api-testnet.qore.host https://api-testnet-2.qore.host", "frame-ancestors 'none'", "base-uri 'self'",
+  "form-action 'none'", "object-src 'none'", "require-trusted-types-for 'script'", "trusted-types 'none'"];
+const directives = (h) => h.split(";").map((d) => d.trim().replace(/\s+/g, " ")).filter(Boolean).sort();
+const SECTIONS = ["encrypted", "on-chain", "commitments", "match", "keys", "browser", "not-covered", "report"];
+
+export default async (t) => {
+  // Every page in apps/web (new ones too), plus a 404.
+  const pages = [...fs.readdirSync(WEB).filter((f) => f.endsWith(".html") && f !== "404.html").map((f) => (f === "index.html" ? "/" : `/${f.slice(0, -5)}`)), "/nope"];
+  t.check(pages.includes("/security"), "security: apps/web/security.html exists");
+
+  // Headers as served: the harness sends vercel.json headers[0], the same block Vercel sends on every path.
+  for (const p of pages) {
+    const r = await fetch(t.BASE + p);
+    const csp = r.headers.get("content-security-policy") ?? "";
+    t.check(JSON.stringify(directives(csp)) === JSON.stringify([...CSP].sort()), `security: ${p} is served with exactly the strict CSP, Trusted Types included`);
+    t.check(r.headers.get("cross-origin-resource-policy") === "same-origin" && r.headers.get("origin-agent-cluster") === "?1"
+      && r.headers.get("x-dns-prefetch-control") === "off" && r.headers.get("x-frame-options") === "DENY", `security: ${p} has CORP, Origin-Agent-Cluster, DNS prefetch off, frame deny`);
+  }
+
+  // Each page loads, and the main local buttons run, with no CSP or Trusted Types violation and no page error.
+  await t.cdp("Page.addScriptToEvaluateOnNewDocument", { source: "window.__err=[];addEventListener('error',e=>__err.push(String(e.message)));addEventListener('unhandledrejection',e=>__err.push(String(e.reason)))" });
+  for (const p of pages) {
+    await t.go(p);
+    if (p === "/") {
+      await t.click("seal");
+      if (await t.until(`!document.getElementById("hashline").hidden`, "security: home seal")) {
+        await t.click("openOffice"); await t.click("openEve"); await t.click("tamper");
+        if (await t.until(`${t.logHas("trylog", "Office: opened")} && ${t.logHas("trylog", "Eve: CANNOT OPEN")} && ${t.logHas("trylog", "no longer opens")}`, "security: home buttons"))
+          t.check(true, "security: home Seal, Open as office, Open as Eve, Flip one bit all ran");
+      }
+    }
+    if (p === "/use") {
+      await t.click("oLoad");
+      if (await t.until(t.logHas("olog", "from the recorded run"), "security: /use load recorded")) {
+        await t.click("oStranger");
+        if (await t.until(t.logHas("overdict", "CANNOT OPEN"), "security: /use stranger")) t.check(true, "security: /use Load the recorded letter, Open as a stranger ran");
+      }
+    }
+    await t.sleep(1200); // let pages that read the (stubbed) chain on load finish rendering
+    await t.pageClean(`security: ${p}`);
+    const err = await t.js("window.__err");
+    t.check(Array.isArray(err) && err.length === 0, `security: ${p}: no page errors${err?.length ? ` (${err.join("; ")})` : ""}`);
+  }
+
+  // /security content: every section with its heading, the links it promises, the real recorded txs.
+  await t.go("/security");
+  const s = await t.js(`(() => {
+    const secs = ${JSON.stringify(SECTIONS)}.map((id) => { const el = document.getElementById(id); const h = el && document.getElementById(el.getAttribute("aria-labelledby")); return !!(h && h.tagName === "H2" && h.textContent.trim() && el.contains(h)); });
+    const hrefs = [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
+    return { secs, h1: document.querySelectorAll("h1").length, hrefs, styled: document.querySelectorAll("[style]").length, inline: [...document.scripts].filter((x) => !x.src).length,
+      current: document.querySelector('.site-head a[aria-current="page"]')?.getAttribute("href") };
+  })()`);
+  t.check(s.secs.every(Boolean) && s.h1 === 1, `security: page has one h1 and every section (${SECTIONS.join(", ")}) with its own h2`);
+  t.check(s.hrefs.includes("https://github.com/DiveshK007/Sealette/blob/main/docs/THREAT.md") && s.hrefs.includes("/proof#policy")
+    && s.hrefs.includes("https://github.com/DiveshK007/Sealette/issues"), "security: links to THREAT.md, /proof#policy and GitHub issues");
+  const tx = (h) => `https://explore.qore.network/tx/${h}?network=testnet`;
+  t.check(s.hrefs.includes(tx(t.proof.commit.tx)) && (!t.proof.commitV2 || s.hrefs.includes(tx(t.proof.commitV2.tx))), "security: v1 and v2 explorer links are the recorded txs, on testnet");
+  t.check(s.styled === 0 && s.inline === 0 && s.current === "/security", "security: no style attributes, no inline scripts, nav marks the page");
+
+  // Trusted Types are enforced, not just sent: an HTML sink and a new policy both throw, and a violation is reported.
+  const tt = await t.js(`(() => { const o = {};
+    try { document.createElement("div").innerHTML = "<b>x</b>"; o.html = "allowed"; } catch (e) { o.html = e.name; }
+    try { trustedTypes.createPolicy("probe", { createHTML: (x) => x }); o.policy = "allowed"; } catch (e) { o.policy = e.name; }
+    return o; })()`);
+  t.check(tt.html === "TypeError" && tt.policy === "TypeError", `security: the browser blocks innerHTML and policy creation (${JSON.stringify(tt)})`);
+  if (await t.until(`window.__csp.some((v) => v.startsWith("require-trusted-types-for"))`, "security: Trusted Types violation reported", 3000))
+    t.check(true, "security: the blocked sink is reported as a require-trusted-types-for violation");
+
+  // 360 px wide: nothing sticks out sideways.
+  await t.cdp("Emulation.setDeviceMetricsOverride", { width: 360, height: 780, deviceScaleFactor: 1, mobile: true });
+  try {
+    await t.go("/security");
+    const o = await t.js(`(() => { const w = document.documentElement.clientWidth;
+      return { w, sw: document.documentElement.scrollWidth, wide: [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > w + 1).slice(0, 3).map((e) => e.tagName + "." + e.className) }; })()`);
+    t.check(o.w === 360 && o.sw <= o.w, `security: 360 px wide, no sideways overflow (scrollWidth ${o.sw}${o.wide.length ? `; ${o.wide.join(", ")}` : ""})`);
+    await t.pageClean("security: /security at 360 px");
+  } finally {
+    await t.cdp("Emulation.clearDeviceMetricsOverride");
+  }
+};

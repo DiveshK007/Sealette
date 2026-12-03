@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sealette — security: what stays private</title>
+<meta name="description" content="How Sealette keeps a recommendation letter private, what goes on chain, what MATCH checks, and what it does not hide. QoreChain testnet only.">
+<meta property="og:title" content="Sealette — security: what stays private">
+<meta property="og:description" content="QoreSeal (ML-KEM-1024 + X25519) in your browser, one hash on chain. What it hides and what it doesn't.">
+<meta property="og:image" content="https://recoseal.vercel.app/cover.png">
+<meta property="og:url" content="https://recoseal.vercel.app/security">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://recoseal.vercel.app/cover.png">
+<meta name="theme-color" content="#FBFBF9">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'><circle cx='17' cy='17' r='16' fill='%23D9381E'/><path d='M12 17.5l3.4 3.4L22.5 13.6' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preload" href="/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/security.css">
+</head>
+<body>
+<header class="site-head">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="/">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#D9381E"/><circle cx="17" cy="17" r="10.5" fill="none" stroke="#FBFBF9" stroke-width="1.5"/><path d="M12 17.5l3.4 3.4L22.5 13.6" fill="none" stroke="#FBFBF9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>Sealette</b><small>formerly RecoSeal</small>
+    </a>
+    <a href="/#try">Try it</a><a href="/use">Use it</a><a href="/ledger">Ledger</a><a href="/guide">Guide</a><a href="/proof">Proof</a><a href="/security" aria-current="page">Security</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+    <span class="net">TESTNET · qorechain-diana</span>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="page-head">
+    <p class="eyebrow">Security · in plain words</p>
+    <h1>What stays private, and what doesn't.</h1>
+    <p class="lede">How Sealette keeps a letter private, and what it does not hide. Testnet only: nothing here claims mainnet confidentiality.</p>
+  </section>
+
+  <div class="facts">
+    <div><b>In your tab</b><span>The letter is sealed and opened in your browser.</span></div>
+    <div><b>1 hash</b><span>goes on chain per letter. Never the letter.</span></div>
+    <div><b>No backend</b><span>Static files. The page talks only to the testnet API.</span></div>
+    <div><b>Testnet</b><span>qorechain-diana only. Test QOR has no value.</span></div>
+  </div>
+
+  <nav class="toc" aria-label="On this page">
+    <a href="#encrypted">Encryption</a><a href="#on-chain">On chain</a><a href="#commitments">v1 and v2</a><a href="#match">MATCH</a><a href="#keys">Key files</a><a href="#browser">Browser</a><a href="#not-covered">Not covered</a><a href="#report">Report</a>
+  </nav>
+
+  <section id="encrypted" class="split sec" aria-labelledby="encrypted-h">
+    <div class="split-copy">
+      <span class="tag local">Runs in your browser</span>
+      <h2 id="encrypted-h">What is encrypted, and where</h2>
+      <p>The letter is sealed in your browser (or in the CLI) with <strong>QoreSeal 0.1.0</strong>, the kit from QoreChain Workshop 3. Nothing is sent to a server to encrypt it.</p>
+      <p>For each recipient, an <strong>ML-KEM-1024</strong> secret (a post-quantum key exchange, FIPS 203) and an <strong>X25519</strong> secret (classical) are mixed into one key that wraps the letter's key, so the envelope stays safe while either one holds. That is the answer to "record it now, decrypt it with a quantum computer later".</p>
+      <p>The ML-KEM key comes from the chain. The X25519 key comes from a recipient card that is signed with secp256k1 <em>and</em> ML-DSA-87 and checked against the keys on chain before sealing. If any recipient has no card, the whole envelope is sealed with ML-KEM-1024 only, for every recipient, and the page says so.</p>
+      <p class="muted">QoreSeal's own README says its construction is pending external review before 1.0, and that envelopes are not signed. The hash on chain is what ties a letter to its writer.</p>
+    </div>
+    <div class="card">
+      <dl class="kv">
+        <dt>Post-quantum</dt><dd>ML-KEM-1024 (FIPS 203)</dd>
+        <dt>Classical</dt><dd>X25519</dd>
+        <dt>Mixing</dt><dd>SHA3-256 of both shared secrets</dd>
+        <dt>Key derivation</dt><dd>HKDF-SHA256, bound to the chain id <code>qorechain-diana</code> and the purpose <code>recoseal-letter-v1</code></dd>
+        <dt>Cipher</dt><dd>AES-256-GCM: change one bit and it doesn't open</dd>
+        <dt>Where</dt><dd>In this tab. The letter and your keys are never sent.</dd>
+        <dt>Source</dt><dd><a href="https://github.com/DiveshK007/Sealette/blob/main/apps/web/use.js">apps/web/use.js</a>, <a href="https://github.com/DiveshK007/Sealette/blob/main/apps/seal/web-entry.mjs">apps/seal/web-entry.mjs</a></dd>
+      </dl>
+    </div>
+  </section>
+
+  <section id="on-chain" class="sec" aria-labelledby="on-chain-h">
+    <h2 id="on-chain-h">What goes on chain, and what never does</h2>
+    <div class="sec-grid">
+      <div class="card pad">
+        <h3><span class="tag live">Public</span> On chain</h3>
+        <ul>
+          <li>Each account's public keys: ML-KEM-1024 (for sealing) and ML-DSA-87 (for signing).</li>
+          <li>One commit per letter: 1 uqor from the writer to the office, memo <code>recoseal-letter-v1:&lt;sha256&gt;</code>.</li>
+          <li>The writer and office addresses, the block and the time.</li>
+        </ul>
+      </div>
+      <div class="card pad">
+        <h3><span class="tag pending">Never</span> Not on chain</h3>
+        <ul>
+          <li>The letter.</li>
+          <li>The envelope. You send it yourself, by email or as a file.</li>
+          <li>The salt (it lives inside the envelope).</li>
+          <li>Key files and mnemonics.</li>
+        </ul>
+      </div>
+      <div class="card pad">
+        <h3><span class="tag local">This site</span> Published here on purpose</h3>
+        <ul>
+          <li>Recipient cards (public keys) at <code>/cards/&lt;qor1&gt;.json</code>.</li>
+          <li>The recorded demo envelope and the public sample letter, with its salt, so anyone can check the testnet run on <a href="/proof">Proof</a>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="commitments" class="sec" aria-labelledby="commitments-h">
+    <h2 id="commitments-h">v1 and v2: why the salt matters</h2>
+    <p class="sec-lede">The memo is public, so anyone can hash a guess and compare. A short letter like "I recommend A. Student" is easy to guess.</p>
+    <div class="sec-grid">
+      <div class="card pad">
+        <h3>v1 · unsalted</h3>
+        <p class="chip-code">sha256(letter)</p>
+        <p>The judged 2 Dec run: tx <a class="mono" href="https://explore.qore.network/tx/0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0?network=testnet">0BC22963…</a>, block 11,155,919. A short letter can be found from this memo by guessing. It keeps verifying so the recorded proof still works.</p>
+      </div>
+      <div class="card pad">
+        <h3>v2 · salted <span class="tag live">every new seal</span></h3>
+        <p class="chip-code">sha256(salt || letter)</p>
+        <p>32 random bytes of salt, carried inside the envelope as <code>SEAL2\x02 || salt || letter</code>. Only the recipients learn it, so guessing from the memo no longer works. First on testnet 3 Dec: tx <a class="mono" href="https://explore.qore.network/tx/A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE?network=testnet">A4F28EEA…</a>, block 11,218,377.</p>
+      </div>
+    </div>
+    <p class="note">Publishing a salt removes the protection for that letter. We did that on purpose for the public sample letter, so you can check it on <a href="/#verify">Verify</a>.</p>
+  </section>
+
+  <section id="match" class="sec" aria-labelledby="match-h">
+    <h2 id="match-h">What MATCH checks</h2>
+    <p class="sec-lede">On Use it, MATCH appears only when every check below passes. Verify on the home page has no key, so it checks the commit and the hash and prints who committed to whom. Otherwise you get <span class="bad-word">REFUSED</span>, <span class="bad-word">CANNOT OPEN</span>, or NOT COMMITTED YET / NOT FOUND when no commit of the letter is on chain.</p>
+    <ol class="jsteps">
+      <li><div class="num" aria-hidden="true">01</div><div class="body"><h3>Your key opens it</h3><p>Someone the letter was not sealed to gets CANNOT OPEN.</p></div></li>
+      <li><div class="num" aria-hidden="true">02</div><div class="body"><h3>One plain transfer that succeeded</h3><p>The tx succeeded and holds exactly one <code>MsgSend</code>.</p></div></li>
+      <li><div class="num" aria-hidden="true">03</div><div class="body"><h3>Signed with both keys</h3><p>The tx carries the ML-DSA-87 layer (<code>/qorechain.pqc.v1.PQCHybridSignature</code>) next to the classical signature. The network's live rules are on <a href="/proof#policy">Proof</a>.</p></div></li>
+      <li><div class="num" aria-hidden="true">04</div><div class="body"><h3>Writer to office</h3><p>On <a href="/use">Use it</a>, the tx must go from the writer named in the record to the office named in the record.</p></div></li>
+      <li><div class="num" aria-hidden="true">05</div><div class="body"><h3>Same hash</h3><p>The hash in the memo equals the hash of the letter you opened: <code>sha256(salt || letter)</code> for v2, <code>sha256(letter)</code> for v1.</p></div></li>
+    </ol>
+    <div class="card pad warn">
+      <h3>What MATCH does not mean</h3>
+      <ul>
+        <li>Anyone can send a memo with our prefix. So MATCH says "committed by <span class="mono">qor1…</span>", never "verified writer". Check that address is the person you expect.</li>
+        <li>Anyone can copy a hash into a later tx. If the same hash shows up more than once, the earliest block is the commit and later ones are copies.</li>
+      </ul>
+      <p class="src">Source: <a href="https://github.com/DiveshK007/Sealette/blob/main/apps/web/letter.js">apps/web/letter.js</a> (<code>commitFacts</code>), <a href="https://github.com/DiveshK007/Sealette/blob/main/apps/web/use.js">apps/web/use.js</a>, <a href="https://github.com/DiveshK007/Sealette/blob/main/apps/seal/verify-public.mjs">apps/seal/verify-public.mjs</a></p>
+    </div>
+  </section>
+
+  <section id="keys" class="sec" aria-labelledby="keys-h">
+    <h2 id="keys-h">Key files</h2>
+    <div class="sec-grid quad">
+      <div class="card pad">
+        <h3>Open key file</h3>
+        <p>Made by <code>node recoseal.mjs export-key &lt;name&gt;</code>. It holds decrypt-only seeds, not your mnemonic: it opens letters but cannot sign, move funds or register keys. <a href="/use">Use it</a> reads it in the tab and never sends it.</p>
+        <p>Still secret: whoever holds it can read every letter sealed to that account.</p>
+      </div>
+      <div class="card pad">
+        <h3>Rotation</h3>
+        <p><code>node seal.mjs rotate &lt;name&gt;</code> registers a new key and a new card; the old card is refused. Old letters still open with the old key. So a leaked key file stays a problem for old letters: rotating protects only letters sealed after it.</p>
+      </div>
+      <div class="card pad">
+        <h3>Recovery key</h3>
+        <p>An institution key sealed into the same envelope, so a lost office key does not lose the letter. The other side: whoever holds the recovery key can read every letter sealed with it. The envelope also shows how many recipients it has.</p>
+      </div>
+      <div class="card pad">
+        <h3>No mnemonic in a web page</h3>
+        <p>The site never signs. Commits go through the CLI, or through the QoreX wallet, which holds its own keys. The QoreX path is experimental: tested against a stand-in wallet, not yet with the real extension.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="browser" class="split sec" aria-labelledby="browser-h">
+    <div class="split-copy">
+      <span class="tag local">Static site</span>
+      <h2 id="browser-h">The browser trust model</h2>
+      <p>The site is static files. There is no backend, no account and no database. The page can only load code and styles from this site, and can only talk to this site and the two public testnet API nodes.</p>
+      <p><strong>Trusted Types</strong> are switched on: the browser refuses to turn a string into HTML or code (<code>innerHTML</code>, <code>eval</code> and the like). The pages put text in with <code>textContent</code> only. This shuts out a common kind of injection bug. A browser without Trusted Types ignores that line and still applies the rest of the policy.</p>
+      <p>The browser bundle <code>qoreseal.js</code> is built with esbuild from the kit versions pinned in <code>package-lock.json</code> (with integrity hashes) and committed to the repo. Anyone can rebuild it and compare:</p>
+      <pre class="term">cd apps/seal
+npm ci &amp;&amp; npm run build:web
+git diff --stat ../web/qoreseal.js   # no output: same bytes</pre>
+    </div>
+    <div class="sec-stack">
+      <div class="card">
+        <dl class="kv">
+          <dt>Code</dt><dd>Scripts and styles from this site only. No inline code, no other hosts.</dd>
+          <dt>Network</dt><dd>This site, <code>api-testnet.qore.host</code>, <code>api-testnet-2.qore.host</code></dd>
+          <dt>HTML sinks</dt><dd>Trusted Types required, no policies allowed</dd>
+          <dt>Framing</dt><dd>Not allowed (no other site can put this page in a frame)</dd>
+          <dt>Other</dt><dd>No plugins, no form posts, camera and microphone off, HTTPS only</dd>
+          <dt>Source</dt><dd><a href="https://github.com/DiveshK007/Sealette/blob/main/vercel.json">vercel.json</a></dd>
+        </dl>
+      </div>
+      <div class="card pad warn">
+        <h3>What a bad deploy could still do</h3>
+        <p>The policy ships in the same deploy as the page. Whoever can change the deploy can change both, and ship a page that reads your letter or key file. Even under this policy a page could still send data to the testnet API, or navigate away with it.</p>
+        <p>Trust in the page is trust in whoever deploys it. For a real letter, seal and open with the CLI from source you have read.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="not-covered" class="sec" aria-labelledby="not-covered-h">
+    <h2 id="not-covered-h">What Sealette does not cover</h2>
+    <div class="card pad">
+      <ul>
+        <li><strong>Metadata.</strong> Writer and office addresses, timing, envelope size and recipient count are visible. The memo shows that a commit happened.</li>
+        <li><strong>Who committed to whom.</strong> Anyone can list the commits an office received, or a writer sent. That is public by design: it shows who and when, never what.</li>
+        <li><strong>A writer who commits a letter and never sends it.</strong></li>
+        <li><strong>A compromised writer computer.</strong> The letter and its salt exist there in plain form.</li>
+        <li><strong>A lost key with no recovery key.</strong> The letter is gone.</li>
+        <li><strong>The unsalted v1 commit.</strong> The 2 Dec memo can be guessed for a short letter.</li>
+        <li><strong>An odd letter.</strong> A letter whose bytes start with <code>SEAL2\x02</code> is read as v2.</li>
+        <li><strong>Mainnet.</strong> Not used. Testnet only.</li>
+      </ul>
+      <p class="src">Full threat model, row by row: <a href="https://github.com/DiveshK007/Sealette/blob/main/docs/THREAT.md">docs/THREAT.md</a></p>
+    </div>
+  </section>
+
+  <section id="report" class="sec" aria-labelledby="report-h">
+    <h2 id="report-h">Report a problem</h2>
+    <p class="sec-lede">Found a way to make MATCH lie, to read a letter you shouldn't, or to run code in these pages? Open an issue on GitHub. If the details could hurt someone before a fix, post a short summary only and ask for a private channel.</p>
+    <div class="row"><a class="btn dark" href="https://github.com/DiveshK007/Sealette/issues">Open a GitHub issue</a><a class="btn" href="https://github.com/DiveshK007/Sealette/blob/main/docs/THREAT.md">Read the threat model</a></div>
+  </section>
+  <div class="spacer"></div>
+</main>
+<footer class="site-foot"><div class="wrap"><span>Testnet qorechain-diana only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo. MIT.</span><span>Sealette, formerly RecoSeal</span></div></footer>
+</body>
+</html>

@@ -6,7 +6,10 @@ export const enc = new TextEncoder(), dec = new TextDecoder();
 export const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
 export const sha = async (b) => hex(new Uint8Array(await crypto.subtle.digest("SHA-256", b)));
 export const concat = (...parts) => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out; };
-export const frameLetter = (letter, salt) => concat(MAGIC, salt, letter);
+export const frameLetter = (letter, salt) => {
+  if (salt?.length !== 32) throw new Error("salt must be 32 bytes"); // same rule as apps/seal/letter.mjs
+  return concat(MAGIC, salt, letter);
+};
 export const parsePayload = (bytes) => {
   const u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   if (u.length >= 38 && MAGIC.every((b, i) => u[i] === b)) return { version: 2, salt: u.slice(6, 38), letter: u.slice(38) };

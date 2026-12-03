@@ -210,3 +210,23 @@ fieldset.checks legend { float: left; margin-right: 6px; font-weight: 600; font-
 fieldset.checks label { display: inline-flex; align-items: center; gap: 8px; font-weight: 400; min-height: 44px; }
 fieldset.checks input { width: 20px; min-height: 0; height: 20px; accent-color: var(--seal); }
 input[type="file"] { padding: 10px 12px; font-size: 13px; }
+
+/* content pass */
+.kv-note { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
+ul.readers { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.record-foot { padding: 12px 96px 14px 22px; border-top: 1px solid var(--ink); font-size: 14px; color: var(--muted); }
+.ledger .y, .ledger .n { white-space: nowrap; }
+.ledger div.ledger-link { flex-wrap: wrap; align-items: center; }
+.ledger .btn { min-height: 44px; padding: 0 16px; font-size: 14px; }
+.policy-src { color: var(--body); max-width: 52rem; margin-bottom: 18px; }
+.policy { margin: 0; border-top: 3px solid var(--ink); }
+.policy > div { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 18rem) minmax(0, 1fr); gap: 4px 24px; padding: 14px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.policy dt, .policy dd { margin: 0; overflow-wrap: anywhere; }
+.policy dt code { font-size: 14px; }
+.policy .pv { font: 600 15px var(--mono); }
+.policy .pm { color: var(--body); font-size: 15px; }
+.policy-msg { margin-top: 12px; color: var(--bad); font-weight: 600; }
+.policy-msg:empty { margin: 0; } /* stays in the accessibility tree so the live region is announced */
+@media (max-width: 760px) { .policy > div { grid-template-columns: minmax(0, 1fr); } }
+.policy-src, .rows > div > * { overflow-wrap: anywhere; }
+@media (max-width: 560px) { .rows > div, .rows.half > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }

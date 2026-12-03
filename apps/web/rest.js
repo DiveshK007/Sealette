@@ -44,7 +44,8 @@ export async function listCommits({ office, writer, maxPages = 4, limit = 50 } =
     const res = await searchTxs(query, page, limit);
     const got = res.tx_responses ?? [];
     rows.push(...got.map(commitFromResponse));
-    more = got.length === limit;
+    // A page past the end makes the node answer HTTP 500, so stop at total, not only on a short page.
+    more = got.length === limit && page * limit < Number(res.total ?? Infinity);
     if (!more) break;
   }
   const commits = rows.filter(isCommit).filter((c) => (!office || c.to === office) && (!writer || c.from === writer));

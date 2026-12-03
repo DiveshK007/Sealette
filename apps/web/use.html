@@ -17,6 +17,7 @@
 <link rel="preload" href="/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/use.css">
 </head>
 <body>
 <header class="site-head">
@@ -25,7 +26,7 @@
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#D9381E"/><circle cx="17" cy="17" r="10.5" fill="none" stroke="#FBFBF9" stroke-width="1.5"/><path d="M12 17.5l3.4 3.4L22.5 13.6" fill="none" stroke="#FBFBF9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <b>Sealette</b><small>formerly RecoSeal</small>
     </a>
-    <a href="/#try">Try it</a><a href="/#verify">Verify</a><a href="/use" aria-current="page">Use it</a><a href="/proof">Proof</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+    <a href="/#try">Try it</a><a href="/use" aria-current="page">Use it</a><a href="/ledger">Ledger</a><a href="/guide">Guide</a><a href="/proof">Proof</a><a href="/security">Security</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
     <span class="net">TESTNET · qorechain-diana</span>
   </nav>
 </header>
@@ -41,7 +42,7 @@
       <span class="tag live">Reads the chain</span>
       <h2>Seal to a real office</h2>
       <p>Your browser reads each recipient's ML-KEM-1024 key from <code>/qorechain/pqc/v1/kem</code> and checks their recipient card against the ML-DSA-87 key on chain. Cards come from this site or from a file the office sent you (<code>cards/&lt;name&gt;.json</code> from <code>seal.mjs register</code>); a card that doesn't match the chain is refused. If every recipient has a card it seals hybrid (ML-KEM-1024 + X25519). Otherwise it seals with ML-KEM-1024 only and says so.</p>
-      <p>Add the candidate as a reader, and an institution recovery key so a lost office key doesn't lose the letter. Every reader opens the same envelope.</p>
+      <p>Add the candidate as a reader, and an institution recovery key so a lost office key doesn't lose the letter. Every reader opens the same envelope. When you leave a field, each address gets a line: its keys on chain and its card, so you know before sealing.</p>
       <p>Then commit the hash. With the <strong>QoreX</strong> wallet switched to testnet (diana), press <em>Commit with QoreX</em>: the wallet shows the transfer and memo, adds the ML-DSA-87 signature itself and sends it. The page never holds a key. Experimental: built from the QoreX dApp guide (extension 0.4.6), not yet tried with a real wallet. Or commit from the CLI:</p>
       <pre class="term">node recoseal.mjs commit &lt;writer&gt; &lt;record.json&gt;</pre>
     </div>
@@ -54,10 +55,17 @@
       <input id="rRecovery" placeholder="qor1… (the institution's recovery account)" autocomplete="off" spellcheck="false">
       <label for="rCards">Recipient cards <span class="muted">— optional, for offices whose card isn't published on this site</span></label>
       <input id="rCards" type="file" accept=".json,application/json" multiple>
+      <ul class="log" id="rReady" aria-live="polite" aria-label="Recipients on chain"></ul>
       <label for="rLetter">Letter</label>
       <textarea id="rLetter">To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet only.</textarea>
       <div class="row"><button id="rSeal" class="primary">Read keys from chain and seal</button><button id="rCommit" class="dark" disabled>Commit with QoreX</button><button id="rEnv" disabled>Download envelope</button><button id="rRec" disabled>Download record</button></div>
+      <p id="rQxHint" class="muted" hidden>QoreX not detected: commit with the CLI line below.</p>
       <ul class="log" id="rlog" aria-live="polite"></ul>
+      <div id="rStatus" class="status-link" hidden>
+        <p>Send this to the candidate: it shows the commit, never the letter.</p>
+        <p class="chip-code"><a id="rStatusUrl" href="/ledger">/ledger</a></p>
+        <div class="row"><button id="rCopy" type="button">Copy link</button></div>
+      </div>
     </div>
   </section>
 
@@ -65,20 +73,24 @@
     <div class="split-copy">
       <span class="tag local">Runs in your browser</span>
       <h2>Open with your key</h2>
-      <p>Choose the envelope, its record, and your key file from <code>node recoseal.mjs export-key &lt;name&gt;</code>. That file holds QoreSeal seeds, not your mnemonic: it opens letters but can't sign or move funds. It is read here and never sent anywhere.</p>
-      <p>The record names the commit tx. Your browser reads its memo and checks that it went writer → office: <strong>MATCH</strong> or <strong>REFUSED</strong>.</p>
+      <p>Choose the envelope and your key file from <code>node recoseal.mjs export-key &lt;name&gt;</code>. That file holds QoreSeal seeds, not your mnemonic: it opens letters but can't sign or move funds. It is read here and never sent anywhere.</p>
+      <p>With the record, your browser reads the commit tx it names and checks that it went writer → office: <strong>MATCH</strong> or <strong>REFUSED</strong>. Without it, your browser searches the office's commits for this letter's hash: type the office's qor1 if you are a reader, or it searches your key's own address. If the same hash is in more than one tx, the earliest block is the commit and the rest are copies.</p>
+      <p>After a MATCH you can save a plain-text copy with the commit details. It leaves the salt out.</p>
       <p>No key? Load the recorded testnet letter and open it as a stranger.</p>
     </div>
     <div class="card panel">
       <label for="oEnv">Envelope <span class="muted">— .qoreseal</span></label>
       <input id="oEnv" type="file" accept=".qoreseal,.txt">
-      <label for="oRec">Record <span class="muted">— .json next to the envelope</span></label>
+      <label for="oRec">Record <span class="muted">— optional, .json next to the envelope</span></label>
       <input id="oRec" type="file" accept=".json,application/json">
       <label for="oKey">Your open key <span class="muted">— from export-key, stays in this tab</span></label>
       <input id="oKey" type="file" accept=".json,application/json">
+      <label for="oOffice">Office qor1 <span class="muted">(if you are a reader)</span></label>
+      <input id="oOffice" placeholder="qor1… (only needed without a record)" autocomplete="off" spellcheck="false">
       <div class="row"><button id="oOpen" class="dark">Open and check the chain</button><button id="oLoad">Load the recorded letter</button><button id="oStranger">Open as a stranger</button></div>
       <ul class="log" id="olog" aria-live="polite"></ul>
       <p class="verdict" id="overdict" aria-live="polite"></p>
+      <div class="row"><button id="oSave" hidden>Save verified copy</button></div>
     </div>
   </section>
 </main>

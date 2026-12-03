@@ -106,3 +106,42 @@ export function commitFacts(tx) {
     height: tx?.tx_response?.height ?? null,
   };
 }
+
+// The ledger rules below match apps/web/letter.js (parity.test.mjs checks they agree).
+// A search result (tx_response) as a commit row: tx hash, block, time, plus commitFacts.
+export const commitFromResponse = (r) => ({ tx: r?.txhash ?? null, time: r?.timestamp ?? null, ...commitFacts({ tx: r?.tx, tx_response: r }) });
+// A Sealette commit: one hybrid-signed MsgSend with our memo. Anyone can send one: show "committed by <from>".
+export const isCommit = (c) => c.ok && c.msgSend && c.hybrid && !!c.hash;
+export const earliestFirst = (rows) => [...rows].sort((a, b) => Number(a.height) - Number(b.height));
+// Anyone can copy a hash into a later tx: the earliest block is the commit, later ones are copies.
+// Give rows oldest first: a same-block tie keeps the input order.
+export function pickCommit(rows, hash) {
+  const [commit = null, ...copies] = earliestFirst(rows.filter((c) => isCommit(c) && c.hash === hash));
+  return { commit, copies };
+}
+// One page of a tx search, newest first. The node honours page= and limit= (pagination.* is ignored).
+export const searchPath = (query, page = 1, limit = 50) =>
+  `/cosmos/tx/v1beta1/txs?query=${encodeURIComponent(query)}&order_by=ORDER_BY_DESC&page=${page}&limit=${limit}`;
+
+// Every Sealette commit to an office or from a writer, oldest first. get(path) returns the parsed JSON or null
+// (recoseal.mjs passes getJson; tests pass fixtures). more: older transactions were not read.
+export async function listCommitsWith(get, { office, writer }, maxPages = 1, limit = 50) {
+  const query = office ? `transfer.recipient='${office}'` : `message.sender='${writer}'`;
+  const rows = [];
+  let more = false;
+  for (let page = 1; page <= maxPages; page++) {
+    const res = await get(searchPath(query, page, limit));
+    if (!res) throw new Error(`tx search failed (page ${page})`);
+    const got = res.tx_responses ?? [];
+    rows.push(...got.map(commitFromResponse));
+    // A page past the end is an error on this node, so stop at total.
+    more = got.length === limit && page * limit !== Number(res.total);
+    if (!more) break;
+  }
+  // Newest first (by block, then position in block): reversed, a same-block tie keeps chain order. A tx that lands
+  // while paging shifts the pages and can be read twice: keep one, or it would show as a copy of itself.
+  const seen = new Set();
+  const commits = rows.reverse().filter((c) => isCommit(c) && !seen.has(c.tx) && seen.add(c.tx))
+    .filter((c) => (!office || c.to === office) && (!writer || c.from === writer));
+  return { commits, more };
+}

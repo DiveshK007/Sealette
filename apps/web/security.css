@@ -1,0 +1,24 @@
+/* /security only. Shared tokens and components are in style.css. */
+.toc { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 32px; font: 14px var(--mono); }
+.toc a { text-decoration: none; padding: 10px 0; }
+.toc a:hover { text-decoration: underline; }
+
+.sec { padding-top: 72px; display: flex; flex-direction: column; gap: 24px; }
+.split.sec { display: grid; gap: 56px; padding: 72px 0 0; }
+.sec-lede { color: var(--body); max-width: 46rem; }
+.sec .note { color: var(--muted); font-size: 15px; }
+.sec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; }
+.sec-grid.quad { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.sec-stack { display: flex; flex-direction: column; gap: 24px; }
+.split.sec > .card, .split.sec > .sec-stack { align-self: start; }
+.sec code, .sec li, .sec p { overflow-wrap: anywhere; }
+
+.card.pad { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.card.pad h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.card.pad p, .card.pad ul { color: var(--body); font-size: 15px; }
+.card.pad ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.card.warn { border-color: var(--bad); border-left-width: 4px; }
+.src { font-size: 14px; color: var(--muted); }
+
+.sec .jsteps h3 { color: var(--ink); }
+.sec .jsteps .num { font-size: 40px; }

@@ -1,0 +1,36 @@
+/* /guide — Get started. Loaded after style.css; reuses its tokens. guide.js only sets aria-current; the page works without it. */
+.guide code { overflow-wrap: anywhere; }
+.guide .facts { margin-bottom: 56px; }
+.guide .facts b { font-size: 32px; }
+
+/* Role switcher, CSS only. With no target every role shows; a targeted role (#office…) hides the others.
+   Browsers without :has() simply show all four. */
+.role-nav { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 0; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.role-nav .btn { min-height: 44px; padding: 0 18px; }
+@media (min-width: 720px) {
+  .role-nav { position: sticky; top: 0; z-index: 1; }
+  .role { scroll-margin-top: 76px; }
+}
+.roles:has(.role:target) .role:not(:target) { display: none; }
+.roles:not(:has(.role:target)) #go-all,
+.roles:has(#office:target) #go-office,
+.roles:has(#writer:target) #go-writer,
+.roles:has(#candidate:target) #go-candidate,
+.roles:has(#verifier:target) #go-verifier { background: var(--ink); color: #FFFFFF; }
+
+.role { padding: 56px 0 24px; display: flex; flex-direction: column; gap: 14px; }
+.role + .role { border-top: 3px solid var(--ink); margin-top: 32px; }
+.role:target { border-top: 0; margin-top: 0; }
+.role-lede { font-size: 19px; color: var(--body); max-width: 44rem; margin-bottom: 12px; }
+.guide .jsteps li { grid-template-columns: 64px minmax(0, 1fr); padding: 24px 0; }
+.guide .jsteps .num { font-size: 32px; }
+.guide .jsteps h3 { color: var(--ink); }
+.guide .jsteps .body p { max-width: 46rem; }
+@media (max-width: 560px) { .guide .jsteps li { grid-template-columns: 1fr; } }
+
+/* FAQ */
+.faq { padding-top: 88px; }
+.faq > h2 { margin-bottom: 28px; }
+.faq-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 0 48px; border-top: 3px solid var(--ink); }
+.faq-list > div { padding: 22px 0; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 8px; }
+.faq-list p { color: var(--body); font-size: 16px; }

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sealette — get started</title>
+<meta name="description" content="Get started with Sealette on QoreChain testnet: step-by-step lists for offices, writers, candidates and verifiers, with the exact commands and pages.">
+<meta property="og:title" content="Sealette — get started">
+<meta property="og:description" content="One checklist per role: office, writer, candidate, verifier. QoreChain testnet only.">
+<meta property="og:image" content="https://recoseal.vercel.app/cover.png">
+<meta property="og:url" content="https://recoseal.vercel.app/guide">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://recoseal.vercel.app/cover.png">
+<meta name="theme-color" content="#FBFBF9">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'><circle cx='17' cy='17' r='16' fill='%23D9381E'/><path d='M12 17.5l3.4 3.4L22.5 13.6' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preload" href="/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/guide.css">
+</head>
+<body>
+<header class="site-head">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="/">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#D9381E"/><circle cx="17" cy="17" r="10.5" fill="none" stroke="#FBFBF9" stroke-width="1.5"/><path d="M12 17.5l3.4 3.4L22.5 13.6" fill="none" stroke="#FBFBF9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>Sealette</b><small>formerly RecoSeal</small>
+    </a>
+    <a href="/#try">Try it</a><a href="/use">Use it</a><a href="/ledger">Ledger</a><a href="/guide" aria-current="page">Guide</a><a href="/proof">Proof</a><a href="/security">Security</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+    <span class="net">TESTNET · qorechain-diana</span>
+  </nav>
+</header>
+<main class="wrap guide">
+  <section class="page-head">
+    <p class="eyebrow">Get started · QoreChain testnet</p>
+    <h1>Get started</h1>
+    <p class="lede">Sealette for offices, writers, candidates and verifiers. Pick your role: each list is in order, with the exact command or page for every step.</p>
+  </section>
+
+  <div class="facts">
+    <div><b>Testnet</b><span>qorechain-diana only. Test QOR has no value.</span></div>
+    <div><b>Your machine</b><span>Letters are sealed and opened on your computer or in your tab. Never on chain.</span></div>
+    <div><b>One hash</b><span>Per letter: a 1 uqor transfer, writer → office, memo <code>recoseal-letter-v1:&lt;hash&gt;</code>.</span></div>
+  </div>
+
+  <div class="roles" id="roles">
+    <nav class="role-nav" aria-label="Roles">
+      <a class="btn" id="go-all" href="#roles">All roles</a>
+      <a class="btn" id="go-office" href="#office">Office</a>
+      <a class="btn" id="go-writer" href="#writer">Writer</a>
+      <a class="btn" id="go-candidate" href="#candidate">Candidate</a>
+      <a class="btn" id="go-verifier" href="#verifier">Verifier</a>
+    </nav>
+
+    <section class="role" id="office" aria-labelledby="office-h">
+      <p class="eyebrow">Role 1 · receives letters</p>
+      <h2 id="office-h">Office</h2>
+      <p class="role-lede">You publish a key. Writers seal letters to it. Only you (and readers the writer adds) can open them.</p>
+      <ol class="jsteps">
+        <li><div class="num" aria-hidden="true">01</div><div class="body"><h3>Install the CLI</h3><p>Needs Node.js 20 or newer.</p><pre class="term">git clone https://github.com/DiveshK007/Sealette
+cd Sealette/apps/seal
+npm ci</pre></div></li>
+        <li><div class="num" aria-hidden="true">02</div><div class="body"><h3>Create and fund a testnet account</h3><pre class="term">node seal.mjs init &lt;name&gt;
+node seal.mjs whoami</pre><p>Copy your <code>qor1</code> address. Open the <a href="https://dashboard.qorechain.io/faucet">QoreChain faucet</a>, sign in and paste the <code>qor1</code> (not an <code>0x</code> address). It sends 100 test QOR once per account per 24 hours. Test QOR has no value. Your keys stay in <code>~/.config/qday-w3/</code> and are never printed.</p></div></li>
+        <li><div class="num" aria-hidden="true">03</div><div class="body"><h3>Register your keys</h3><pre class="term">node seal.mjs register &lt;name&gt;</pre><p>This puts your ML-DSA-87 signing key and ML-KEM-1024 encryption key on chain (public keys only), and signs your recipient card. Check it with <code>node seal.mjs lookup &lt;name&gt;</code>: key on chain, card valid.</p><p data-verify="use-readiness">Or type your <code>qor1</code> in the <em>Office</em> field of <a href="/use#seal-real">Seal to a real office</a> and leave the field: a line shows whether your keys are on chain. Choose your card under <em>Recipient cards</em> and the line checks it too.</p></div></li>
+        <li><div class="num" aria-hidden="true">04</div><div class="body"><h3>Publish your card</h3><p>Send <code>apps/seal/cards/&lt;name&gt;.json</code> to writers, or put it on your website. It is public: public keys and signatures, no secrets. Writers check it against the chain before they seal, and a card that does not match is refused.</p></div></li>
+        <li><div class="num" aria-hidden="true">05</div><div class="body"><h3>Give writers your <code>qor1</code></h3><p>Writers seal to this address and commit to it. Put it next to your card.</p></div></li>
+        <li><div class="num" aria-hidden="true">06</div><div class="body"><h3>Watch for letters</h3><p data-verify="ledger">Open <code>/ledger?office=&lt;your qor1&gt;</code>: it lists every Sealette commit to your address. Example: <a href="/ledger?office=qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d">the demo office</a>.</p><pre class="term" data-verify="cli-inbox">node recoseal.mjs inbox &lt;name&gt;         # oldest is #1; add --all for older ones</pre><p>Anyone can send a memo with this prefix. A row says who committed it (<em>committed by qor1…</em>), not that the writer is genuine: compare the sender with the writer you expect. The letter itself comes by email or any other channel, as a <code>.qoreseal</code> file.</p></div></li>
+        <li><div class="num" aria-hidden="true">07</div><div class="body"><h3>Open a letter</h3><p><strong>In the browser:</strong> make a decrypt-only key file, then use <a href="/use#open-real">Open with your key</a> with the envelope, its record and that file.</p><pre class="term">node recoseal.mjs export-key &lt;name&gt;</pre><p>The key file opens letters but cannot sign or move funds. Keep it secret anyway. <span data-verify="use-envelope-only">The envelope and key are enough; the record is optional.</span></p><p><strong>With the CLI:</strong></p><pre class="term">node recoseal.mjs open &lt;name&gt; &lt;record.json&gt;
+<span data-verify="cli-open-envelope">node recoseal.mjs open &lt;name&gt; &lt;envelope.qoreseal&gt;   # no record: finds the commit by its hash in your inbox</span></pre><p><strong>MATCH</strong> means this is the letter that <code>qor1</code> committed. <strong>REFUSED</strong> means it is not.</p></div></li>
+        <li><div class="num" aria-hidden="true">08</div><div class="body"><h3>Add a recovery key</h3><p>So a lost office key doesn't lose letters. Make a second account that the institution holds, not one person:</p><pre class="term">node seal.mjs init recovery
+node seal.mjs register recovery</pre><p>Fund it first (step 2). Give writers its <code>qor1</code> and card. They add it with <code>--recovery &lt;qor1&gt;</code> or the <em>Recovery key</em> field on <a href="/use#seal-real">Use it</a>. Whoever holds it can read those letters, by design. Letters sealed without it are not covered.</p></div></li>
+        <li><div class="num" aria-hidden="true">09</div><div class="body"><h3>Rotate keys</h3><pre class="term">node seal.mjs rotate &lt;name&gt;</pre><p>Registers a new encryption key and signs a new card; the old card is then refused. Send writers the new card. Old letters still open: the old key comes back from the same mnemonic. Run <code>export-key</code> again for the browser. A key file holds every past key, so a stolen file still opens letters sealed before the rotation.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="role" id="writer" aria-labelledby="writer-h">
+      <p class="eyebrow">Role 2 · writes letters</p>
+      <h2 id="writer-h">Writer</h2>
+      <p class="role-lede">You seal a letter to the office and commit its hash on chain. You can do it in the browser or with the CLI. The browser never holds a signing key.</p>
+      <ol class="jsteps">
+        <li><div class="num" aria-hidden="true">01</div><div class="body"><h3>Install the CLI</h3><p>Needs Node.js 20 or newer. You need it to seal or commit with the CLI. Sealing in the browser needs no account. If you also commit with QoreX (step 6), the wallet's own account signs: skip steps 1 and 2.</p><pre class="term">git clone https://github.com/DiveshK007/Sealette
+cd Sealette/apps/seal
+npm ci</pre></div></li>
+        <li><div class="num" aria-hidden="true">02</div><div class="body"><h3>Create, fund and register your account</h3><pre class="term">node seal.mjs init &lt;you&gt;
+node seal.mjs whoami
+node seal.mjs register &lt;you&gt;</pre><p>Fund it from the <a href="https://dashboard.qorechain.io/faucet">faucet</a> between <code>whoami</code> and <code>register</code> (paste the <code>qor1</code>; test QOR has no value). Your commit is signed twice, with secp256k1 and with ML-DSA-87, so your ML-DSA-87 key must be on chain first.</p></div></li>
+        <li><div class="num" aria-hidden="true">03</div><div class="body"><h3>Get the office's address and card</h3><p>Ask the office for its <code>qor1</code> and its card (<code>&lt;name&gt;.json</code>). For the CLI, save the card in <code>apps/seal/cards/</code> (any file name ending in <code>.json</code>; it is matched by address). In the browser, cards published on this site load by themselves; otherwise choose the file under <em>Recipient cards</em>.</p></div></li>
+        <li><div class="num" aria-hidden="true">04</div><div class="body"><h3>Write the letter</h3><p>Plain text, for example <code>letter.txt</code>. It stays on your machine; only the sealed envelope leaves it.</p></div></li>
+        <li><div class="num" aria-hidden="true">05</div><div class="body"><h3>Seal it</h3><p><strong>In the browser:</strong> <a href="/use#seal-real">Seal to a real office</a> reads each key from chain, checks each card, and seals. Add the candidate under <em>Readers</em> and an institution under <em>Recovery key</em> if you want. Download the envelope and the record.</p><p><strong>With the CLI</strong> (this seals and commits in one go):</p><pre class="term">node recoseal.mjs seal &lt;you&gt; &lt;office&gt; letter.txt [--also &lt;candidate&gt;] [--recovery &lt;key&gt;]</pre><p>The envelope and record are written to <code>apps/seal/letters/</code>.</p></div></li>
+        <li><div class="num" aria-hidden="true">06</div><div class="body"><h3>Commit the hash</h3><p>Only for letters sealed in the browser. <strong>QoreX (experimental):</strong> with the QoreX wallet on testnet, press <em>Commit with QoreX</em> on <a href="/use#seal-real">Use it</a>; the wallet signs. It is built from the QoreX dApp guide and not yet tried with a real wallet. Your writer address is then the wallet's <code>qor1</code>, not the one from step 2: the office sees the letter as committed by the wallet. <strong>Or the CLI:</strong></p><pre class="term">node recoseal.mjs commit &lt;you&gt; &lt;record.json&gt;         # shows office, readers, memo
+node recoseal.mjs commit &lt;you&gt; &lt;record.json&gt; --yes   # signs and sends</pre><p>The commit is a 1 uqor transfer to the office with memo <code>recoseal-letter-v1:&lt;sha256(salt || letter)&gt;</code>. The salt stays inside the envelope, so nobody can guess a short letter from the hash. Commit only a letter you wrote: the office will see it as yours.</p></div></li>
+        <li><div class="num" aria-hidden="true">07</div><div class="body"><h3>Send the envelope</h3><p data-verify="use-envelope-only">Send the <code>.qoreseal</code> file to the office, by email or any channel. The <code>.json</code> record is optional; it helps the office find your commit. Only the readers you chose can open the letter.</p><p>Anyone else who gets the files cannot read it, but can learn who it is for. The record names the office and every reader by <code>qor1</code>. The envelope shows its size and how many readers it has, and lets someone check whether an address they already know is one of them. If the readers' names are private, send only the envelope.</p></div></li>
+        <li><div class="num" aria-hidden="true">08</div><div class="body"><h3>Send the candidate the status link</h3><p data-verify="ledger-status">Send <code>/ledger?office=&lt;office qor1&gt;&amp;writer=&lt;your qor1&gt;</code>. It shows that you committed a letter to that office, and when. Never the letter. Example: <a href="/ledger?office=qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d&amp;writer=qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv">demo writer to demo office</a>.</p><p data-verify="use-status-link">If you committed with QoreX, use the wallet's <code>qor1</code> as the writer. <a href="/use#seal-real">Use it</a> shows the link with that address after the commit.</p><p data-verify="ledger-history">Your own history: <code>/ledger?writer=&lt;your qor1&gt;</code> or <code>node recoseal.mjs history &lt;you&gt;</code>.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="role" id="candidate" aria-labelledby="candidate-h">
+      <p class="eyebrow">Role 3 · the letter is about you</p>
+      <h2 id="candidate-h">Candidate</h2>
+      <p class="role-lede">You can always see that a letter was committed. You can read it only if the writer added you as a reader.</p>
+      <ol class="jsteps">
+        <li><div class="num" aria-hidden="true">01</div><div class="body"><h3>Open the status link</h3><p data-verify="ledger-status">Ask the writer for the link, or build it: <code>/ledger?office=&lt;office qor1&gt;&amp;writer=&lt;writer qor1&gt;</code>. It shows who committed, when, and to which office. No account needed. <a href="/ledger?office=qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d&amp;writer=qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv">See the demo</a>.</p></div></li>
+        <li><div class="num" aria-hidden="true">02</div><div class="body"><h3>Know what it means</h3><p>A commit proves the writer put a hash of one letter on chain, to that office, at that time. It does not show the letter, and it does not prove the envelope was sent. Commits are public: anyone with the two addresses sees the same.</p></div></li>
+        <li><div class="num" aria-hidden="true">03</div><div class="body"><h3>Want to read it? Become a reader</h3><p>Do steps 1–3 of the <a href="#office">Office</a> list for yourself (install, account, register), then send the writer your <code>qor1</code> and card. They add you with <code>--also &lt;your qor1&gt;</code> or the <em>Readers</em> field. This must happen before they seal.</p></div></li>
+        <li><div class="num" aria-hidden="true">04</div><div class="body"><h3>Open it</h3><p>Get the envelope (and record) from the writer. Then open it like an office does: <code>node recoseal.mjs export-key &lt;you&gt;</code> and <a href="/use#open-real">Open with your key</a>, or:</p><pre class="term">node recoseal.mjs open &lt;you&gt; &lt;record.json&gt;
+<span data-verify="cli-open-envelope">node recoseal.mjs open &lt;you&gt; &lt;envelope.qoreseal&gt; --office &lt;office qor1&gt;   # no record</span></pre><p>You see the same letter as the office. MATCH names who committed it and to which office, and says you opened it as a reader.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="role" id="verifier" aria-labelledby="verifier-h">
+      <p class="eyebrow">Role 4 · checks, no keys</p>
+      <h2 id="verifier-h">Verifier</h2>
+      <p class="role-lede">For judges and anyone else. Everything here reads public testnet data. No account, no keys.</p>
+      <ol class="jsteps">
+        <li><div class="num" aria-hidden="true">01</div><div class="body"><h3>Re-read the recorded runs</h3><p><a href="/proof">Proof</a> loads the recorded commits (unsalted v1 on 2 Dec, salted v2 on 3 Dec) from public REST when you open it. <a href="/judges">Judges</a> is the two-minute path.</p></div></li>
+        <li><div class="num" aria-hidden="true">02</div><div class="body"><h3>Look up any office or writer</h3><p data-verify="ledger"><code>/ledger?office=&lt;qor1&gt;</code> or <code>/ledger?writer=&lt;qor1&gt;</code> lists hybrid-signed commits with this memo prefix. If the same hash appears in more than one transaction, the earliest block is the commit; later ones are copies.</p></div></li>
+        <li><div class="num" aria-hidden="true">03</div><div class="body"><h3>Check a letter against the chain</h3><p>In the browser: <a href="/#verify">Verify</a> hashes a letter in your tab and reads the memo. With the CLI (after step 1 of the Writer list):</p><pre class="term">node verify-public.mjs samples/letter.txt      # MATCH, unsalted v1, exit 0
+node verify-public.mjs samples/swapped.txt     # REFUSED, exit 1
+node verify-public.mjs --salt 4900b18800ba9dde1d89d949194ef1de6258499ad263f557a4b7284c8f083055 samples/letter.txt   # MATCH, salted v2</pre></div></li>
+        <li><div class="num" aria-hidden="true">04</div><div class="body"><h3>Open the explorer</h3><p>Explorer links need <code>?network=testnet</code>; without it the explorer opens mainnet and finds nothing.</p><p class="chip-code"><a href="https://explore.qore.network/tx/0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0?network=testnet">v1 commit 0BC22963…</a> · block 11155919</p><p class="chip-code"><a href="https://explore.qore.network/tx/A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE?network=testnet">v2 commit A4F28EEA…</a> · block 11218377</p></div></li>
+        <li><div class="num" aria-hidden="true">05</div><div class="body"><h3>Check the chain's signature policy</h3><p class="chip-code">GET https://api-testnet.qore.host/qorechain/pqc/v1/params</p><p>Shows <code>hybrid_signature_mode_name: required</code> and <code>allow_classical_fallback: false</code>. A commit only counts in Sealette if it carries the ML-DSA-87 layer next to the secp256k1 signature; <a href="/proof">Proof</a> and <code>verify-public.mjs</code> refuse it otherwise.</p></div></li>
+      </ol>
+    </section>
+  </div>
+
+  <section class="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Questions</h2>
+    <div class="faq-list">
+      <div><h3>What does the chain store?</h3><p>Public keys, and per letter one 1 uqor transfer writer → office with memo <code>recoseal-letter-v1:&lt;hash&gt;</code>. Never the letter, never the envelope. The hash is <code>sha256(salt || letter)</code>, with the salt only inside the envelope. The first recorded commit (2 Dec) is the older unsalted <code>sha256(letter)</code> and still verifies.</p></div>
+      <div><h3>Can the writer change the letter later?</h3><p>Not without being caught. The office opens the envelope and compares it with the hash on chain; a different letter gives REFUSED. A writer can commit a new letter, but the old commit stays on chain with its block and time.</p></div>
+      <div><h3>What if the office loses its key?</h3><p>Letters sealed only to that key can't be opened: ask the writer to seal and commit again (a new seal has a new salt, so it needs a new commit). If the writer added the institution's recovery key, whoever holds it can open them. Rotating keys loses nothing: old keys come back from the same mnemonic.</p></div>
+      <div><h3>Who can see that a letter was sent?</h3><p>Anyone. The commit is a public transaction: writer address, office address, time and hash. Not the letter. Whoever has the envelope can see its size and how many readers it has, and can check whether an address they already know is one of them. The record, if the writer sends it, lists the office and every reader by address.</p></div>
+      <div><h3>Is this on mainnet?</h3><p>No. Testnet <code>qorechain-diana</code> only.</p></div>
+      <div><h3>What does it cost?</h3><p>Only test QOR, which has no value; the faucet gives 100 per account per day. A commit is a 1 uqor transfer plus a fee: the two recorded commits paid 17,404 and 17,397 uqor (about 0.017 test QOR). Registering keys is two more transactions, one per key; each key rotation is one more.</p></div>
+      <div><h3>Should I open letters in the browser?</h3><p><a href="/use">Use it</a> reads your key file in the tab and never sends it. But trusting the page means trusting whoever deploys it. For letters that matter, open with the CLI. <span data-verify="security">More on <a href="/security">Security</a>.</span></p></div>
+    </div>
+  </section>
+  <div class="spacer"></div>
+</main>
+<footer class="site-foot"><div class="wrap"><span>Testnet qorechain-diana only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo. MIT.</span><span>Sealette, formerly RecoSeal</span></div></footer>
+<script type="module" src="/guide.js"></script>
+</body>
+</html>

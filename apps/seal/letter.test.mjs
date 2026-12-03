@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateSealKeys, seal, open } from "@qorechain/qoreseal";
-import { PURPOSE, sha256hex, memoFor, hashFromMemo, commitV2, frameLetter, parsePayload, commitmentFor, matchLetter } from "./letter.mjs";
+import { PURPOSE, sha256hex, memoFor, hashFromMemo, commitV2, frameLetter, parsePayload, commitmentFor, matchLetter, pickCommit, searchPath, listCommitsWith } from "./letter.mjs";
 
 const chainId = "qorechain-diana";
 const letter = new TextEncoder().encode("Dear admissions office, I recommend A. Student.");
@@ -115,4 +115,74 @@ test("commitFacts needs one MsgSend with the hybrid layer (test data, not a real
   assert.equal(commitFacts(tx({ messages: [send, send], extension_options: hybrid })).msgSend, false);
   assert.equal(commitFacts(tx({ messages: [{ ...send, "@type": "/cosmos.authz.v1beta1.MsgExec" }], extension_options: hybrid })).msgSend, false);
   assert.equal(commitFacts(null).ok, false);
+});
+
+test("pickCommit: earliest block is the commit, later txs with the same hash are copies (test data)", () => {
+  const H = "ab".repeat(32), G = "cd".repeat(32);
+  const row = (tx, height, more = {}) => ({ tx, height, hash: H, ok: true, msgSend: true, hybrid: true, from: "qor1a", to: "qor1b", ...more });
+  const rows = [row("LATE", "300"), row("FIRST", "100"), row("OTHER", "50", { hash: G }), row("MID", "200"),
+    row("NOHYBRID", "10", { hybrid: false }), row("FAILED", "20", { ok: false }), row("TWOMSGS", "30", { msgSend: false })];
+  const { commit, copies } = pickCommit(rows, H);
+  assert.equal(commit.tx, "FIRST"); // earlier txs that are not hybrid-signed single MsgSends do not count
+  assert.deepEqual(copies.map((c) => c.tx), ["MID", "LATE"]);
+  assert.equal(pickCommit(rows, G).commit.tx, "OTHER");
+  assert.equal(pickCommit([row("A", "100"), row("B", "99")], H).commit.tx, "B"); // blocks compare as numbers
+  assert.equal(pickCommit([row("X", "5"), row("Y", "5")], H).commit.tx, "X"); // same block: input order (oldest first)
+  assert.deepEqual(pickCommit(rows, "ef".repeat(32)), { commit: null, copies: [] });
+  assert.deepEqual(pickCommit([], H), { commit: null, copies: [] });
+  assert.equal(rows[0].tx, "LATE"); // input not reordered
+});
+
+test("searchPath: encoded query, newest first, page= and limit=", () => {
+  const p = searchPath("transfer.recipient='qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d'", 2, 25);
+  assert.equal(p, "/cosmos/tx/v1beta1/txs?query=transfer.recipient%3D'qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d'&order_by=ORDER_BY_DESC&page=2&limit=25");
+  assert.equal(searchPath("message.sender='qor1x'"), "/cosmos/tx/v1beta1/txs?query=message.sender%3D'qor1x'&order_by=ORDER_BY_DESC&page=1&limit=50");
+  const q = new URL(searchPath("a&page=9#x", 1, 5), "http://node").searchParams; // a query cannot add or override params
+  assert.equal(q.get("query"), "a&page=9#x");
+  assert.deepEqual(q.getAll("page"), ["1"]);
+  assert.equal(p.includes("pagination"), false); // the node ignores pagination.*
+});
+
+test("listCommitsWith: pages, oldest first, same-block tie, total, more, filters, re-read rows (test data)", async () => {
+  const O = "qor1office", W = "qor1writer", H = "ab".repeat(32), G = "cd".repeat(32);
+  const tx = (txhash, height, { from = W, to = O, hash = H, ext = [{ "@type": "/qorechain.pqc.v1.PQCHybridSignature" }] } = {}) => ({
+    code: 0, height, timestamp: "2026-12-03T17:38:05Z", txhash,
+    tx: { body: { memo: `${PURPOSE}:${hash}`, extension_options: ext, messages: [{ "@type": "/cosmos.bank.v1beta1.MsgSend", from_address: from, to_address: to }] } },
+  });
+  // Served newest first, like the node: block desc, then position in block desc.
+  const serve = (pages, total) => {
+    const asked = [];
+    const get = async (p) => { asked.push(p); const page = Number(new URL(p, "http://node").searchParams.get("page")); return pages[page - 1] ? { tx_responses: pages[page - 1], total: String(total) } : null; };
+    return { get, asked };
+  };
+  const F = tx("F", "500", { from: "qor1eve" }), E = tx("E", "400", { ext: [] }), D = tx("D", "300", { to: "qor1other" });
+  const C = tx("C", "200"), B = tx("B", "200", { hash: G }), A = tx("A", "100", { hash: G });
+  let s = serve([[F, E, D], [C, B, A]], 6);
+  let r = await listCommitsWith(s.get, { office: O }, 10, 3);
+  assert.deepEqual(s.asked, [searchPath(`transfer.recipient='${O}'`, 1, 3), searchPath(`transfer.recipient='${O}'`, 2, 3)]); // stops at total: no page 3
+  assert.deepEqual(r.commits.map((c) => c.tx), ["A", "B", "C", "F"]); // oldest first; non-hybrid E and D to another office dropped
+  assert.equal(r.more, false);
+  assert.equal(pickCommit(r.commits, G).commit.tx, "A");
+  assert.equal(pickCommit(r.commits, H).commit.tx, "C"); // block 200, before eve's copy F in block 500
+  assert.deepEqual(pickCommit(r.commits, H).copies.map((c) => c.tx), ["F"]);
+  s = serve([[C, B]], 2); // both in block 200; served first means later in the block, so B came first on chain
+  r = await listCommitsWith(s.get, { office: O }, 10, 2);
+  assert.deepEqual(r.commits.map((c) => c.tx), ["B", "C"]); // same-block tie keeps chain order (needs the reverse)
+
+  s = serve([[F, E, D], [C, B, A]], 6);
+  r = await listCommitsWith(s.get, { office: O }, 1, 3);
+  assert.equal(s.asked.length, 1);
+  assert.equal(r.more, true); // a full page short of total: older txs were not read
+  assert.deepEqual(r.commits.map((c) => c.tx), ["F"]);
+
+  s = serve([[F, C], [C, B]], 5); // a new tx landed between the reads, so C comes back on page 2
+  r = await listCommitsWith(s.get, { office: O }, 2, 2);
+  assert.deepEqual(r.commits.map((c) => c.tx), ["B", "C", "F"]); // read twice, listed once (not a copy of itself)
+  assert.equal(r.more, true);
+
+  s = serve([[F, E, D, C]], 4);
+  r = await listCommitsWith(s.get, { writer: W }, 10, 50);
+  assert.deepEqual(s.asked, [searchPath(`message.sender='${W}'`, 1, 50)]);
+  assert.deepEqual(r.commits.map((c) => c.tx), ["C", "D"]); // from the writer only (eve's F dropped), any office
+  await assert.rejects(listCommitsWith(async () => null, { office: O }), /tx search failed/);
 });

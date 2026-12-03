@@ -25,7 +25,7 @@
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#D9381E"/><circle cx="17" cy="17" r="10.5" fill="none" stroke="#FBFBF9" stroke-width="1.5"/><path d="M12 17.5l3.4 3.4L22.5 13.6" fill="none" stroke="#FBFBF9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <b>Sealette</b><small>formerly RecoSeal</small>
     </a>
-    <a href="/#try">Try it</a><a href="/#verify">Verify</a><a href="/use">Use it</a><a href="/proof" aria-current="page">Proof</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+    <a href="/#try">Try it</a><a href="/use">Use it</a><a href="/ledger">Ledger</a><a href="/guide">Guide</a><a href="/proof" aria-current="page">Proof</a><a href="/security">Security</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
     <span class="net">TESTNET · qorechain-diana</span>
   </nav>
 </header>
@@ -33,15 +33,21 @@
   <section class="page-head">
     <p class="eyebrow">On-chain proof · qorechain-diana</p>
     <h1>Proof</h1>
-    <p class="lede">Every row comes from a real CLI run (logs in <code>evidence/</code>). Key status and the commit are re-read live from public REST each time this page opens.</p>
+    <p class="lede">Every row comes from a real CLI run (logs in <code>evidence/</code>). Key status, both commits and the network policy are re-read live from public REST each time this page opens.</p>
+    <div class="row"><a class="btn" href="/ledger?office=qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d">Letters received by the office</a><a class="btn" href="#policy">Network policy, read live</a></div>
     <p id="generated" class="mono muted hashline"></p>
     <p id="apiwarn" class="tag pending" role="status" hidden>Testnet API unreachable right now: the recorded run below is still valid; live re-reads show “?”.</p>
     <noscript><p class="tag pending">This page needs JavaScript for the live testnet reads. The recorded proof is in PROOF.md in the repo.</p></noscript>
   </section>
 
   <section class="card shadow commit-card" aria-labelledby="commit-h">
-    <div class="record-head"><h2 id="commit-h">Letter commit</h2><span class="tag live">Live read</span></div>
+    <div class="record-head"><h2 id="commit-h">Letter commit · judged v1 run</h2><span class="tag live">Live read</span></div>
     <div class="reserve-commit commit-body" id="commit"></div>
+  </section>
+
+  <section class="card shadow commit-card" id="v2-card" aria-labelledby="v2-h">
+    <div class="record-head"><h2 id="v2-h">Salted v2 commit · three readers</h2><span class="tag live">Live read</span></div>
+    <div class="reserve-commit commit-body" id="commitV2"></div>
   </section>
 
   <section class="sectioned" aria-labelledby="addr-h">
@@ -49,9 +55,19 @@
     <div class="scroll reserve-addrs"><table><thead><tr><th>Role</th><th>qor1</th><th>ML-DSA-87</th><th>ML-KEM-1024</th></tr></thead><tbody id="addrs"></tbody></table></div>
   </section>
 
-  <section class="card shadow commit-card" id="v2-card" aria-labelledby="v2-h" hidden>
-    <div class="record-head"><h2 id="v2-h">Salted v2 commit · three readers</h2><span class="tag live">Live read</span></div>
-    <div class="commit-body" id="commitV2"></div>
+  <section class="sectioned" id="policy" aria-labelledby="policy-h">
+    <div class="table-head"><h2 id="policy-h">Network policy, read live</h2><span class="note tag live">Live read</span></div>
+    <p class="policy-src">Field names and values exactly as <code>GET /qorechain/pqc/v1/params</code> and <code>/cosmos/base/tendermint/v1beta1/blocks/latest</code> return them when this page opens. The meanings are what each field says, nothing more.</p>
+    <dl class="policy">
+      <div><dt><code>hybrid_signature_mode_name</code></dt><dd class="pv" data-k="hybrid_signature_mode_name">…</dd><dd class="pm">The chain's setting for hybrid signing (a classical and a post-quantum signature on one tx); <code>required</code> means the parameter says it is required.</dd></div>
+      <div><dt><code>allow_classical_fallback</code></dt><dd class="pv" data-k="allow_classical_fallback">…</dd><dd class="pm">Whether the chain's parameter accepts classical-only signatures as a fallback; <code>false</code> means it does not.</dd></div>
+      <div><dt><code>pqc_primary</code></dt><dd class="pv" data-k="pqc_primary">…</dd><dd class="pm">Whether the chain's parameter makes post-quantum signatures the primary kind; <code>true</code> means it does.</dd></div>
+      <div><dt><code>min_security_level</code></dt><dd class="pv" data-k="min_security_level">…</dd><dd class="pm">The minimum post-quantum security level the parameter sets, on the chain's own scale. (ML-DSA-87 and ML-KEM-1024 are NIST category 5 schemes.)</dd></div>
+      <div><dt><code>default_signature_algo_name</code></dt><dd class="pv" data-k="default_signature_algo_name">…</dd><dd class="pm">The chain's default post-quantum signature scheme; <code>dilithium5</code> is the one the kits call ML-DSA-87.</dd></div>
+      <div><dt><code>block.header.height</code></dt><dd class="pv" data-k="height">…</dd><dd class="pm">The newest block this node had when the page asked; reload and it grows.</dd></div>
+      <div><dt><code>block.header.time</code></dt><dd class="pv" data-k="time">…</dd><dd class="pm">The time on that block, as the node reports it.</dd></div>
+    </dl>
+    <p id="policyMsg" class="policy-msg" role="status"></p>
   </section>
 
   <section class="sectioned" aria-labelledby="m3-h" id="m3-sec" hidden>
@@ -84,8 +100,9 @@
       <h2>Re-run it yourself</h2>
 <pre class="code">git clone https://github.com/DiveshK007/Sealette
 cd Sealette/apps/seal && npm ci && npm test
-node verify-public.mjs samples/letter.txt    # MATCH
-node verify-public.mjs samples/swapped.txt   # REFUSED</pre>
+node verify-public.mjs samples/letter.txt    # MATCH, unsalted v1
+node verify-public.mjs samples/swapped.txt   # REFUSED
+node verify-public.mjs --salt 4900b18800ba9dde1d89d949194ef1de6258499ad263f557a4b7284c8f083055 samples/letter.txt   # MATCH, salted v2</pre>
       <p class="muted-light">QoreSeal hides the letter, not the addresses, timing, size or recipient count. See <code>docs/THREAT.md</code>.</p>
     </div>
   </section>

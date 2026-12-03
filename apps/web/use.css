@@ -1,0 +1,6 @@
+/* /use only. Shared tokens and classes live in style.css. */
+#rReady:empty { display: none; }
+.status-link { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--ok); border-radius: 10px; background: var(--ok-bg); }
+.status-link .chip-code { background: var(--white); }
+#rQxHint { font-size: 14px; }
+.row:has(> [hidden]:only-child) { display: none; }

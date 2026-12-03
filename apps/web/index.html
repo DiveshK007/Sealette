@@ -25,7 +25,7 @@
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#D9381E"/><circle cx="17" cy="17" r="10.5" fill="none" stroke="#FBFBF9" stroke-width="1.5"/><path d="M12 17.5l3.4 3.4L22.5 13.6" fill="none" stroke="#FBFBF9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <b>Sealette</b><small>formerly RecoSeal</small>
     </a>
-    <a href="#how">How it works</a><a href="#try">Try it</a><a href="#verify">Verify</a><a href="/use">Use it</a><a href="/proof">Proof</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+    <a href="#try">Try it</a><a href="/use">Use it</a><a href="/ledger">Ledger</a><a href="/guide">Guide</a><a href="/proof">Proof</a><a href="/security">Security</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
     <span class="net">TESTNET · qorechain-diana</span>
   </nav>
 </header>
@@ -41,15 +41,16 @@
     </div>
     <div class="record-wrap">
       <div class="card shadow record">
-        <div class="record-head"><span>SEALED LETTER · RECORD</span><span class="live-dot">● LIVE ON TESTNET</span></div>
+        <div class="record-head"><span>SEALED LETTER · SALTED V2</span><span class="live-dot">● LIVE ON TESTNET</span></div>
         <dl class="kv">
           <dt>To (office)</dt><dd class="mono">qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d</dd>
           <dt>Cipher</dt><dd>ML-KEM-1024 + X25519, sealed on the writer's machine</dd>
           <dt>Purpose</dt><dd class="mono">recoseal-letter-v1</dd>
-          <dt>Commit</dt><dd class="mono">1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565</dd>
-          <dt>Signed</dt><dd>secp256k1 + ML-DSA-87 · block <a href="https://explore.qore.network/tx/0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0?network=testnet">11,155,919</a></dd>
-          <dt>Office check</dt><dd class="ok">MATCH — this is the committed letter</dd>
+          <dt>Commit</dt><dd><span class="mono">0a293e915e0b6f1817a7b9d6e452cb9e1a3e3517d06da77c1212ff3dab7bed9d</span><small class="kv-note">sha256(salt ‖ letter). The salt stays in the envelope.</small></dd>
+          <dt>Signed</dt><dd>secp256k1 + ML-DSA-87 · <a href="https://explore.qore.network/tx/A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE?network=testnet">block 11,218,377</a></dd>
+          <dt>Readers</dt><dd><ul class="readers"><li>Office <span class="ok">MATCH</span></li><li>Candidate <span class="ok">MATCH</span></li><li>Recovery key <span class="ok">MATCH</span></li></ul></dd>
         </dl>
+        <p class="record-foot">Judged run, 2 Dec (unsalted v1): <a class="mono" href="https://explore.qore.network/tx/0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0?network=testnet">0BC22963…</a> · block 11,155,919</p>
       </div>
       <svg class="seal-badge" viewBox="0 0 112 112" role="img" aria-label="Wax seal: ML-KEM-1024"><circle cx="56" cy="56" r="52" fill="#D9381E"/><circle cx="56" cy="56" r="40" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="3 5"/><text x="56" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#FFFFFF">ML-KEM</text><text x="56" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#FFFFFF">1024</text></svg>
     </div>
@@ -106,12 +107,12 @@
       <span class="tag live">Live testnet read</span>
       <h2>Verify a letter</h2>
       <p>Paste the letter and the commit tx hash. Your browser hashes it and reads the memo from <code>api-testnet.qore.host</code>. No keys needed.</p>
-      <p>The recorded run is unsalted, so the letter file alone matches. A salted commit also needs the salt the office got from the envelope.</p>
+      <p>The judged 2 Dec run is unsalted, so the letter file alone matches. The salted v2 run also needs the salt the office got from the envelope. The sample letter is public, so its salt is too.</p>
     </div>
     <div class="card panel">
       <label for="vtx">Commit tx hash</label>
       <input id="vtx" placeholder="64 hex characters" autocomplete="off" spellcheck="false">
-      <label for="vsalt">Salt, hex <span class="muted">— empty for the recorded commit</span></label>
+      <label for="vsalt">Salt, hex <span class="muted">— empty for the unsalted v1 commit</span></label>
       <input id="vsalt" placeholder="64 hex characters" autocomplete="off" spellcheck="false">
       <label for="vletter">Letter text <span class="muted">— exact bytes, final newline included</span></label>
       <textarea id="vletter"></textarea>
@@ -129,11 +130,13 @@
       <p>Run logs live in the repo, the proof page re-reads the chain when you open it, and a no-keys script re-checks it all.</p>
       <div class="row"><a class="btn" href="/proof">Open the proof</a><a class="btn ghost" href="/judges">Two-minute judge path</a></div>
     </div>
-    <div class="ledger" aria-label="Recorded run">
+    <div class="ledger" aria-label="Recorded runs">
       <div><span>register office keys</span><span class="y">✓ 2 tx</span></div>
-      <div><span>commit 0BC22963… · block 11,155,919</span><span class="y">✓ MATCH</span></div>
+      <div><span>v1 commit 0BC22963… · block 11,155,919 (judged)</span><span class="y">✓ MATCH</span></div>
+      <div><span>salted v2 A4F28EEA… · block 11,218,377 · 3 readers</span><span class="y">✓ MATCH</span></div>
       <div><span>open as eve</span><span class="n">✕ CANNOT OPEN</span></div>
       <div><span>swapped letter</span><span class="n">✕ REFUSED</span></div>
+      <div class="ledger-link"><span>Letter ledger: every commit an office received, live</span><a class="btn" href="/ledger?office=qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d">Open the ledger</a></div>
     </div>
   </div>
 </section>

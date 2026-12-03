@@ -1,0 +1,34 @@
+/* /ledger only. Tokens and components come from style.css ("Ledger & Seal"). */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.split.ledger-top { padding-top: 8px; padding-bottom: 24px; }
+.modes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; color: var(--body); }
+.modes b { color: var(--ink); }
+.form-err { color: var(--bad); font-size: 15px; font-weight: 600; }
+.form-err:empty, #copyMsg:empty, .summary:empty, .basis:empty { display: none; }
+input[aria-invalid="true"] { border-color: var(--bad); }
+input[readonly] { color: var(--body); background: var(--tint); font-size: 13px; }
+
+.results { display: flex; flex-direction: column; gap: 14px; }
+.results .table-head { margin-bottom: 0; }
+.demo-note { text-transform: none; letter-spacing: 0; line-height: 1.4; }
+.summary { font-size: 17px; color: var(--ink); overflow-wrap: anywhere; }
+.results[aria-busy="true"] .summary { color: var(--muted); }
+.results[aria-busy="true"] .scroll { opacity: .5; }
+#ledgerTable { min-width: 1040px; }
+td.num { font: 600 15px var(--mono); color: var(--seal-text); }
+td.block, #rows time { white-space: nowrap; }
+@media (max-width: 560px) { .results .verdict { font-size: 18px; } }
+.ago { font-size: 13px; }
+.basis { font-size: 14px; }
+.next { color: var(--body); }
+
+/* Long values: whole value in the DOM and the title, middle clipped on screen. One click selects it all. */
+.short { display: inline-flex; max-width: 17ch; font: 14px var(--mono); user-select: all; vertical-align: bottom; }
+.short > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.short > span:last-child { flex: none; }
+tr.copy td { color: var(--muted); }
+.copy-note { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--pending); }
+
+.split.owed-sec { padding-top: 72px; padding-bottom: 0; }
+#owed { min-height: 130px; }
+.notes { padding-bottom: 96px; }

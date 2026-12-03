@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sealette — letter ledger</title>
+<meta name="description" content="Every Sealette letter commit an office has received, or a writer has sent, read live from QoreChain testnet. Addresses and hashes only, never letters.">
+<meta property="og:title" content="Sealette — letter ledger">
+<meta property="og:description" content="Office inbox, writer history and a status link for candidates, read live from QoreChain testnet.">
+<meta property="og:image" content="https://recoseal.vercel.app/cover.png">
+<meta property="og:url" content="https://recoseal.vercel.app/ledger">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://recoseal.vercel.app/cover.png">
+<meta name="theme-color" content="#FBFBF9">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'><circle cx='17' cy='17' r='16' fill='%23D9381E'/><path d='M12 17.5l3.4 3.4L22.5 13.6' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preload" href="/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/ledger.css">
+</head>
+<body>
+<header class="site-head">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href="/">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#D9381E"/><circle cx="17" cy="17" r="10.5" fill="none" stroke="#FBFBF9" stroke-width="1.5"/><path d="M12 17.5l3.4 3.4L22.5 13.6" fill="none" stroke="#FBFBF9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>Sealette</b><small>formerly RecoSeal</small>
+    </a>
+    <a href="/#try">Try it</a><a href="/use">Use it</a><a href="/ledger" aria-current="page">Ledger</a><a href="/guide">Guide</a><a href="/proof">Proof</a><a href="/security">Security</a><a href="/judges">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+    <span class="net">TESTNET · qorechain-diana</span>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="page-head">
+    <p class="eyebrow">Letter ledger · QoreChain testnet</p>
+    <h1>Letter ledger</h1>
+    <p class="lede">Every Sealette letter commit an office has received, or a writer has sent, read live from QoreChain testnet. This page sees addresses and hashes, never letters.</p>
+  </section>
+
+  <section class="split ledger-top" aria-label="Look up">
+    <div class="split-copy">
+      <span class="tag live">Reads the chain</span>
+      <h2>Look up</h2>
+      <ul class="modes">
+        <li><b>Office only:</b> its inbox, every letter commit sent to it.</li>
+        <li><b>Writer only:</b> their history, every letter commit they sent.</li>
+        <li><b>Both:</b> has this writer committed a letter to this office? Give that link to the candidate.</li>
+      </ul>
+    </div>
+    <form id="lookup" class="card panel" novalidate>
+      <label for="fOffice">Office <span class="muted">— qor1 that receives letters</span></label>
+      <input id="fOffice" name="office" placeholder="qor1…" autocomplete="off" spellcheck="false" aria-describedby="fErr">
+      <label for="fWriter">Writer <span class="muted">— qor1 that commits letters</span></label>
+      <input id="fWriter" name="writer" placeholder="qor1…" autocomplete="off" spellcheck="false" aria-describedby="fErr">
+      <p id="fErr" class="form-err" role="alert"></p>
+      <div class="row"><button id="lookBtn" class="primary" type="submit">Look up</button><button id="copyBtn" type="button">Copy link</button></div>
+      <label for="shareUrl">Link to this view</label>
+      <input id="shareUrl" readonly>
+      <p id="copyMsg" class="muted" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="results" class="sectioned results" aria-labelledby="res-h" aria-busy="false">
+    <div class="table-head"><h2 id="res-h">Office inbox</h2><span id="liveTag" class="note tag live">Live read</span></div>
+    <p id="demoNote" class="tag local demo-note" hidden>Demo office: bob, from the recorded runs. Real chain data, read now.</p>
+    <p id="status" class="summary" role="status"></p>
+    <p id="verdict" class="verdict" aria-live="polite"></p>
+    <p id="verdictNext" class="next" hidden>Got the envelope and its record? <a href="/use#open-real">Open and check it on /use</a>.</p>
+    <div id="errRow" class="row" hidden><button id="retryBtn" type="button" class="dark">Retry</button></div>
+    <div id="tableWrap" class="scroll" hidden>
+      <table id="ledgerTable">
+        <caption class="sr-only">Letter commits, newest first. Number 1 is the oldest.</caption>
+        <thead><tr><th scope="col">#</th><th scope="col">Committed</th><th scope="col">Block</th><th scope="col">Committed by</th><th scope="col">To</th><th scope="col">Commitment</th><th scope="col">Signature</th><th scope="col">Tx</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="basis" class="muted basis"></p>
+    <div class="row"><button id="olderBtn" type="button" hidden>Load older</button></div>
+    <p class="next">Have the envelope and its record? <a href="/use#open-real">Open and check it on /use</a>. The recorded testnet runs are on <a href="/proof">/proof</a>.</p>
+  </section>
+
+  <section class="split owed-sec" aria-labelledby="owed-h">
+    <div class="split-copy">
+      <span class="tag local">Stays in this tab</span>
+      <h2 id="owed-h">Letters owed</h2>
+      <p>For offices: paste the writers you expect, one per line, as <code>Name — qor1…</code> or just <code>qor1…</code>. Each one shows received (with time and block) or not yet, checked against the office looked up above.</p>
+      <p>This list is never put in the link or sent anywhere.</p>
+    </div>
+    <div class="card panel">
+      <label for="owed">Expected writers <span class="muted">— optional</span></label>
+      <textarea id="owed" spellcheck="false" placeholder="Demo writer — qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv"></textarea>
+      <p id="owedSum" class="summary" aria-live="polite"></p>
+      <ul class="log" id="owedList"></ul>
+    </div>
+  </section>
+
+  <section class="two notes" aria-label="What this page shows">
+    <div class="card">
+      <h2 class="h-card">What a commit proves</h2>
+      <ul>
+        <li>Who signed which hash, to whom, and when: a transfer (1 uqor from Sealette) from the writer to the office with the hash in its memo.</li>
+        <li>It is hybrid-signed, secp256k1 + ML-DSA-87. This testnet requires both.</li>
+        <li>The earliest block with a hash is the commit. Later transactions with the same hash are copies. Copies are found within an office's inbox, so a hash first sent to another office is not caught here.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2 class="h-card">What it does not prove</h2>
+      <ul>
+        <li>That the letter is good, or true.</li>
+        <li>That the sender is who they say they are off chain. Anyone can send this memo, so rows say “committed by” an address. Check the address with the writer.</li>
+        <li>Anything about the letter's words. This page never sees letters or envelopes: only public addresses, hashes, blocks and times.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer class="site-foot"><div class="wrap"><span>Testnet qorechain-diana only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo. MIT.</span><span>Sealette, formerly RecoSeal</span></div></footer>
+<noscript><p class="wrap lede">This page needs JavaScript to read the testnet. The same transactions are on the explorer.</p></noscript>
+<script type="module" src="/ledger.js"></script>
+</body>
+</html>

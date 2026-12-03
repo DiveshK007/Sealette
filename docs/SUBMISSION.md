@@ -2,6 +2,8 @@
 
 Submitted: https://build.qorechain.io/p/sealette (created 2 Dec 2026, 22:28 IST; kits and features Verified on Check again).
 
+Last **Check again** before the lock, read on the fest page on 2 Dec 2026 at 23:33:59 IST: 15 of 15 commits counted; kits QoreSeal and QoreSign Verified; features hybrid tx, PQC key registration, QoreSeal registry and test tokens Verified (4 of 4). The home page's "4 / 4 features Verified" refers to this.
+
 ## Locked state (2 Dec 2026, ~23:00 IST)
 
 | What | Value |

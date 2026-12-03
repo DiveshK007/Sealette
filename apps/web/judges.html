@@ -25,7 +25,7 @@
       <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#D9381E"/><circle cx="17" cy="17" r="10.5" fill="none" stroke="#FBFBF9" stroke-width="1.5"/><path d="M12 17.5l3.4 3.4L22.5 13.6" fill="none" stroke="#FBFBF9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <b>Sealette</b><small>formerly RecoSeal</small>
     </a>
-    <a href="/#try">Try it</a><a href="/#verify">Verify</a><a href="/use">Use it</a><a href="/proof">Proof</a><a href="/judges" aria-current="page">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
+    <a href="/#try">Try it</a><a href="/use">Use it</a><a href="/ledger">Ledger</a><a href="/guide">Guide</a><a href="/proof">Proof</a><a href="/security">Security</a><a href="/judges" aria-current="page">Judges</a><a href="https://github.com/DiveshK007/Sealette">GitHub</a>
     <span class="net">TESTNET · qorechain-diana</span>
   </nav>
 </header>
@@ -34,24 +34,26 @@
     <div class="hero-copy">
       <p class="eyebrow">For judges · no keys needed</p>
       <h1>Check it in two minutes.</h1>
-      <p class="lede">Five steps, all against public testnet data. The memo prefix on chain is still <code>recoseal-letter-v1</code>. This commit is the judged unsalted v1 run. A salted v2 commit with three readers followed on 3 Dec, after the deadline: see <a href="/proof">Proof</a>.</p>
+      <p class="lede">Six steps, all against public testnet data. The memo prefix on chain is still <code>recoseal-letter-v1</code>. The judged run is the unsalted v1 commit of 2 Dec. A salted v2 commit with three readers followed on 3 Dec, after the deadline.</p>
     </div>
     <div class="card statgrid">
       <div><div class="k">KITS</div><div class="v ok">✓ QoreSeal · QoreSign</div></div>
       <div><div class="k">NETWORK FEATURES</div><div class="v ok">✓ 4 of 4 Verified</div></div>
       <div><div class="k">NETWORK</div><div class="v">qorechain-diana testnet</div></div>
-      <div><div class="k">COMMIT BLOCK</div><div class="v">11,155,919</div></div>
+      <div><div class="k">COMMIT BLOCKS</div><div class="v">11,155,919 (v1) · 11,218,377 (v2)</div></div>
     </div>
   </section>
 
   <ol class="jsteps">
-    <li><div class="num" aria-hidden="true">01</div><div class="body"><h2>Open the commit</h2><p>Testnet tx <a class="mono" href="https://explore.qore.network/tx/0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0?network=testnet">0BC229633F85AD…</a> in block 11,155,919. Sender is the writer, receiver is the office. The explorer link needs <code>?network=testnet</code>.</p><p class="chip-code">recoseal-letter-v1:1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565</p></div></li>
+    <li><div class="num" aria-hidden="true">01</div><div class="body"><h2>Open the commits</h2><p>Judged run, unsalted v1: testnet tx <a class="mono" href="https://explore.qore.network/tx/0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0?network=testnet">0BC229633F85AD…</a> in block 11,155,919.</p><p class="chip-code">recoseal-letter-v1:1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565</p><p>Salted v2, sealed to the office, the candidate and a recovery key: tx <a class="mono" href="https://explore.qore.network/tx/A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE?network=testnet">A4F28EEAF83783…</a> in block 11,218,377.</p><p class="chip-code">recoseal-letter-v1:0a293e915e0b6f1817a7b9d6e452cb9e1a3e3517d06da77c1212ff3dab7bed9d</p><p>In both, the sender is the writer and the receiver is the office. The explorer link needs <code>?network=testnet</code>.</p></div></li>
     <li><div class="num" aria-hidden="true">02</div><div class="body"><h2>Read the office key</h2><p class="chip-code">GET https://api-testnet.qore.host/qorechain/pqc/v1/kem/qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d</p><p>Returns <code>mlkem1024</code>. The account route on the same host reports the signing key as <code>dilithium5</code> (ML-DSA-87 in the kits).</p></div></li>
     <li><div class="num" aria-hidden="true">03</div><div class="body"><h2>Read a refusal</h2><p>In the repo, <code>evidence/m2-recoseal/run.txt</code>: Eve prints <span class="bad-word">CANNOT OPEN</span>. The swapped letter prints <span class="bad-word">REFUSED</span> because its SHA-256 is not the memo.</p></div></li>
     <li><div class="num" aria-hidden="true">04</div><div class="body"><h2>Re-run the public check</h2><pre class="term">cd apps/seal && npm ci
 node verify-public.mjs samples/letter.txt     # MATCH, exit 0
-node verify-public.mjs samples/swapped.txt    # REFUSED, exit 1</pre><p>Offline unit tests: <code>npm test</code>.</p></div></li>
-    <li><div class="num" aria-hidden="true">05</div><div class="body"><h2>Live re-read</h2><p><a href="/proof">Proof</a> loads the same tx and the key rows from public REST when you open it. <a href="/#verify">Verify</a> hashes a letter in your browser and reads the memo. <a href="/#try">Try it</a> uses throwaway local keys and is labelled not on chain.</p></div></li>
+node verify-public.mjs samples/swapped.txt    # REFUSED, exit 1
+node verify-public.mjs --salt 4900b18800ba9dde1d89d949194ef1de6258499ad263f557a4b7284c8f083055 samples/letter.txt    # MATCH salted v2</pre><p>The salt is public only because the sample letter is. Offline unit tests: <code>npm test</code>.</p></div></li>
+    <li><div class="num" aria-hidden="true">05</div><div class="body"><h2>Live re-read</h2><p><a href="/proof">Proof</a> loads both commits and the key rows from public REST when you open it, and <a href="/proof#policy">reads the network policy live</a>: the chain's own signature settings, field by field. <a href="/#verify">Verify</a> hashes a letter in your browser and reads the memo. <a href="/#try">Try it</a> uses throwaway local keys and is labelled not on chain.</p></div></li>
+    <li><div class="num" aria-hidden="true">06</div><div class="body"><h2>See every letter an office received</h2><p><a href="/ledger?office=qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d">The letter ledger</a> lists the commits sent to the office, read live from testnet. Anyone can send a memo with this prefix, so each one shows who committed it, and if a hash appears twice the earliest block is the commit.</p></div></li>
   </ol>
 
   <section class="two">

@@ -17,6 +17,17 @@ function stepsTable(steps) {
       h("td", { className: "res-cell" }, h("span", { className: `res-${s.result}`, textContent: s.result }))))));
 }
 
+// Network policy, read live: each [data-k] cell gets the value exactly as the API returned it ("?" if not read).
+async function renderPolicy() {
+  const [pq, latest] = await Promise.all([getJson("/qorechain/pqc/v1/params"), getJson("/cosmos/base/tendermint/v1beta1/blocks/latest")]);
+  const got = { ...pq?.params, height: latest?.block?.header?.height, time: latest?.block?.header?.time };
+  for (const dd of document.querySelectorAll("#policy [data-k]")) dd.textContent = got[dd.dataset.k] === undefined ? "?" : String(got[dd.dataset.k]);
+  const missing = [...document.querySelectorAll("#policy [data-k]")].some((dd) => dd.textContent === "?");
+  if (!pq?.params || !latest?.block?.header) $("policyMsg").textContent = "Could not read the network policy from the testnet API just now. Values marked ? were not read; reload to try again.";
+  else if (missing) $("policyMsg").textContent = "The API answered, but some fields marked ? were not in its answer (it may have renamed them).";
+}
+renderPolicy(); // in parallel with the reads below
+
 const p = await fetch("/proof.json").then((r) => r.json()).catch(() => ({ addresses: {}, m1: [], m2: [] }));
 $("generated").textContent = p.generated ? `proof.json generated ${p.generated}` : "";
 $("m1").append(stepsTable(p.m1 ?? []));
@@ -46,11 +57,12 @@ async function renderCommit(el, c, v2) {
     h("p", {}, "Tx ", txLink(c.tx), ` · block ${tx?.tx_response?.height ?? "?"}`),
     h("p", {}, "Memo on chain: ", h("code", { textContent: memo })),
     h("p", {}, "From ", h("code", { textContent: m.from_address ?? "?" }), " to ", h("code", { textContent: m.to_address ?? "?" })),
-    v2 && c.salt ? h("p", {}, "Salt of the public sample letter, printed when the office opened it: ", h("code", { textContent: c.salt }), ". A real letter's salt stays in its envelope.") : null,
+    v2 && c.salt ? h("p", {}, "Salt of the public sample letter, printed when the office opened it: ", h("code", { textContent: c.salt }), ". A real letter's salt stays in its envelope.") : "",
     h("p", { className: `verdict ${ok ? "ok" : "bad"}`, textContent: !ok ? "Commit does not match the recorded run."
       : v2 ? "Commit matches the salted v2 run: hybrid-signed writer → office, sha256(salt ‖ letter) in the memo. Office, candidate and recovery key each opened the same envelope."
       : "Commit matches the recorded unsalted v1 run: hybrid-signed writer → office, sha256(letter) in the memo." }));
 }
 if (!p.commit) $("commit").append(pending("No letter commit recorded yet."));
 else await renderCommit($("commit"), p.commit, false);
-if (p.commitV2) { $("v2-card").hidden = false; await renderCommit($("commitV2"), p.commitV2, true); }
+$("v2-card").hidden = !p.commitV2;
+if (p.commitV2) await renderCommit($("commitV2"), p.commitV2, true);
