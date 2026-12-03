@@ -68,9 +68,9 @@ gh repo edit DiveshK007/Sealette \
   --add-topic hackathon
 ```
 
-## 3. Salted v2 on testnet (not done here)
+## 3. Salted v2 on testnet
 
-The CLI now seals v2. No salted tx has been broadcast. PROOF.md stays the unsalted v1 run. Do this only with the funded writer key already in `QDAY_DIR` (alice from the recorded run). It spends a little test QOR and writes a new hash. Do not replace the v1 table.
+Done on 3 Dec 2026 with `scripts/demo.sh m3` (three readers; commit `A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE`, block 11218377; log `evidence/m3-salted/run.txt`). Repeat only if you mean a new commit. The steps below are the manual version. PROOF.md keeps the v1 table and adds M3. Do this only with the funded writer key already in `QDAY_DIR` (alice from the recorded run). It spends a little test QOR and writes a new hash. Do not replace the v1 table.
 
 ```sh
 export QORE_REST=https://api-testnet.qore.host

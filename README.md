@@ -75,7 +75,7 @@ node recoseal.mjs export-key bob                       # decrypt-only key file f
 
 `export-key` writes `~/.config/qday-w3/open-keys/<name>.json`: QoreSeal seeds, not the mnemonic. It opens letters, it cannot sign or move funds. Keep it secret anyway.
 
-That new tx is not the one in [PROOF.md](PROOF.md). The recorded commit stays the unsalted v1 run until you choose to add another row. Commands for that choice are in [DEPLOY_STEPS.md](DEPLOY_STEPS.md). Do not run `scripts/demo.sh` unless you mean to repeat the whole workshop path and spend test QOR.
+A run like that, with three readers, is recorded as M3 in [PROOF.md](PROOF.md) (3 Dec, `scripts/demo.sh m3`). Each run makes a new tx and spends a little test QOR.
 
 ## Addresses (testnet)
 
@@ -84,8 +84,10 @@ That new tx is not the one in [PROOF.md](PROOF.md). The recorded commit stays th
 | alice (writer) | `qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv` |
 | bob (office) | `qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d` |
 | eve (outsider) | `qor10lzrhx8x5eux8g26kdthpgz8zlua76q389n69w` |
+| candidate (reader, 3 Dec) | `qor13s3hhjkx2fklvzt8kmu98uqnnukzrmmt2lvjm5` |
+| recovery key (3 Dec) | `qor1vrzkvy7a2e07g3vh5t2xm35d93ddusmq8xkur3` |
 
-Tx hashes: [PROOF.md](PROOF.md). That commit is unsalted v1. Re-check with no keys: `cd apps/seal && node verify-public.mjs samples/letter.txt`.
+Tx hashes: [PROOF.md](PROOF.md). The judged commit `0BC22963…` is unsalted v1; the 3 Dec commit `A4F28EEA…` is salted v2. Re-check with no keys: `cd apps/seal && node verify-public.mjs samples/letter.txt` (v1) and `node verify-public.mjs --salt 4900b18800ba9dde1d89d949194ef1de6258499ad263f557a4b7284c8f083055 samples/letter.txt` (v2).
 
 ## Site and video
 

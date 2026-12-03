@@ -162,17 +162,15 @@ try {
   check((await text("trylog")).match(/commitment MATCH/g)?.length === 3, "home: office, candidate and recovery each open the same envelope: MATCH");
   await click("openEve"); check(await js(logHas("trylog", "Eve: CANNOT OPEN")), "home: Eve CANNOT OPEN");
   await click("tamper"); check(await js(logHas("trylog", "no longer opens")), "home: one flipped bit is REFUSED");
-  await click("swap"); await until(logHas("trylog", "Swapped letter: opened, but commitment"), "swap"); check(true, "home: swapped letter is REFUSED");
+  await click("swap"); if (await until(logHas("trylog", "Swapped letter: opened, but commitment"), "swap")) check(true, "home: swapped letter is REFUSED");
   await click("loadSample"); await until(`document.getElementById("vletter").value.length > 0`, "sample");
   await click("verifyBtn"); await until(logHas("verdict", "MATCH"), "verify v1");
   check((await text("verdict")).startsWith("MATCH — unsalted v1"), "home: Verify recorded letter: MATCH v1");
   await click("loadSwapped"); await until(`document.getElementById("vletter").value.includes("NOT")`, "swapped sample");
-  await click("verifyBtn"); await until(logHas("verdict", "REFUSED"), "verify swapped");
-  check(true, "home: Verify swapped letter: REFUSED");
+  await click("verifyBtn"); if (await until(logHas("verdict", "REFUSED"), "verify swapped")) check(true, "home: Verify swapped letter: REFUSED");
   if (proof.commitV2?.salt) {
-    await click("loadV2"); await until(`document.getElementById("vsalt").value.length === 64`, "v2 sample");
-    await click("verifyBtn"); await until(logHas("verdict", "MATCH — salted v2"), "verify v2");
-    check(true, "home: Verify salted v2 sample: MATCH v2");
+    await click("loadV2"); await until(`document.getElementById("vsalt").value.length === 64 && document.getElementById("vletter").value.includes("I recommend") && !document.getElementById("vletter").value.includes("NOT")`, "v2 sample");
+    await click("verifyBtn"); if (await until(logHas("verdict", "MATCH — salted v2"), "verify v2")) check(true, "home: Verify salted v2 sample: MATCH v2");
   }
   await pageClean("home");
 
@@ -229,8 +227,7 @@ try {
   const noWriter = path.join(tmp, "no-writer.json");
   fs.writeFileSync(noWriter, JSON.stringify({ ...rec2, writer: null }));
   await setFile("oRec", noWriter);
-  await until(logHas("olog", "no-writer.json is not a Sealette record"), "writerless record");
-  check(true, "use: a committed record without a writer is rejected");
+  if (await until(logHas("olog", "no-writer.json is not a Sealette record"), "writerless record")) check(true, "use: a committed record without a writer is rejected");
   // A reader whose card the user brings as a file: hybrid seal to both. A forged card is refused.
   await js(`document.getElementById("rAlso").value = ${JSON.stringify(reader.address)}`);
   await setFile("rCards", forgedCardPath);
@@ -257,8 +254,7 @@ try {
   await click("oOpen"); await until(`document.getElementById("overdict").textContent.length > 0`, "reader open");
   check((await text("overdict")).includes(`to office ${office}`) && (await text("overdict")).includes("you opened it as a reader"), "use: a reader gets MATCH that says the commit went to the office, not to them");
   await click("oLoad"); await until(logHas("olog", "from the recorded run"), "load recorded");
-  await click("oStranger"); await until(logHas("overdict", "CANNOT OPEN"), "stranger");
-  check(true, "use: the recorded testnet letter: a stranger CANNOT OPEN");
+  await click("oStranger"); if (await until(logHas("overdict", "CANNOT OPEN"), "stranger")) check(true, "use: the recorded testnet letter: a stranger CANNOT OPEN");
   await pageClean("use");
 
   // /proof with the API up, then down.

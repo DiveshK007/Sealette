@@ -75,7 +75,7 @@
       <ul>
         <li>Client-side ML-KEM-1024 + X25519 sealing and opening: real, <code>@qorechain/qoreseal</code> 0.1.0, in the CLI and on this site.</li>
         <li>Keys registered on chain, recipient card checked before sealing: real when the table above says yes.</li>
-        <li>Letter hash on chain: unsalted v1, the memo is sha256 of the letter file. Salted v2 is in the CLI and is not this transaction.</li>
+        <li>Letter hash on chain: the 2 Dec run is unsalted v1 (the memo is sha256 of the letter file). The 3 Dec run is salted v2: sha256(salt ‖ letter), the salt only in the envelope. Its salt is shown here because the sample letter is public.</li>
         <li>Refusals (Eve, one-bit tamper, wrong purpose, swapped letter): real CLI output in the run logs.</li>
         <li>Mainnet: not used. Testnet only.</li>
       </ul>

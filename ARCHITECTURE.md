@@ -2,7 +2,7 @@
 
 Sealette, formerly RecoSeal. The diagram's memo prefix is the frozen string `recoseal-letter-v1`.
 
-New seals put `sha256(salt || letter)` in that memo. The salt is 32 bytes inside the envelope (`SEAL2\x02 || salt || letter`), not in the memo. The recorded tx in `PROOF.md` is the older form: the memo is `sha256(letter)` and the envelope plaintext is the letter. Both verify.
+New seals put `sha256(salt || letter)` in that memo. The salt is 32 bytes inside the envelope (`SEAL2\x02 || salt || letter`), not in the memo. The judged tx in `PROOF.md` (M2) is the older form: the memo is `sha256(letter)` and the envelope plaintext is the letter. The 3 Dec tx (M3) is the salted form. Both verify.
 
 ```
 Writer (alice, CLI)                     Chain: qorechain-diana                Office (bob, CLI)

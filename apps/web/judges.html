@@ -34,7 +34,7 @@
     <div class="hero-copy">
       <p class="eyebrow">For judges · no keys needed</p>
       <h1>Check it in two minutes.</h1>
-      <p class="lede">Five steps, all against public testnet data. The memo prefix on chain is still <code>recoseal-letter-v1</code>. This commit is the unsalted v1 run; salted commits live in the CLI and are not this transaction.</p>
+      <p class="lede">Five steps, all against public testnet data. The memo prefix on chain is still <code>recoseal-letter-v1</code>. This commit is the judged unsalted v1 run. A salted v2 commit with three readers followed on 3 Dec, after the deadline: see <a href="/proof">Proof</a>.</p>
     </div>
     <div class="card statgrid">
       <div><div class="k">KITS</div><div class="v ok">✓ QoreSeal · QoreSign</div></div>
@@ -61,6 +61,8 @@ node verify-public.mjs samples/swapped.txt    # REFUSED, exit 1</pre><p>Offline 
         <div><span class="muted">Writer (alice)</span><span class="mono">qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv</span></div>
         <div><span class="muted">Office (bob)</span><span class="mono">qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d</span></div>
         <div><span class="muted">Outsider (eve)</span><span class="mono">qor10lzrhx8x5eux8g26kdthpgz8zlua76q389n69w</span></div>
+        <div><span class="muted">Candidate (3 Dec)</span><span class="mono">qor13s3hhjkx2fklvzt8kmu98uqnnukzrmmt2lvjm5</span></div>
+        <div><span class="muted">Recovery key (3 Dec)</span><span class="mono">qor1vrzkvy7a2e07g3vh5t2xm35d93ddusmq8xkur3</span></div>
       </div>
     </div>
     <div>
@@ -68,7 +70,7 @@ node verify-public.mjs samples/swapped.txt    # REFUSED, exit 1</pre><p>Offline 
       <div class="rows half">
         <div><span>Seal and open, ML-KEM-1024 + X25519</span><span class="ok">Real, client-side</span></div>
         <div><span>Hash on chain, swapped letter refused</span><span class="ok">Real, unsalted v1 commit</span></div>
-        <div><span>Salted v2 commitments</span><span class="neutral">In the CLI, not broadcast yet</span></div>
+        <div><span>Salted v2, three readers</span><span class="ok">Real, 3 Dec commit</span></div>
         <div><span>Mainnet</span><span class="neutral">Not used</span></div>
       </div>
     </div>

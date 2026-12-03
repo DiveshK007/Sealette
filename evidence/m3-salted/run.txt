@@ -1,0 +1,93 @@
+$ node seal.mjs init candidate
+candidate created: qor13s3hhjkx2fklvzt8kmu98uqnnukzrmmt2lvjm5
+keys saved in ~/.config/qday-w3/candidate.json (only you can read it). Fund the address from the faucet.
+
+$ node seal.mjs init recovery
+recovery created: qor1vrzkvy7a2e07g3vh5t2xm35d93ddusmq8xkur3
+keys saved in ~/.config/qday-w3/recovery.json (only you can read it). Fund the address from the faucet.
+
+$ node seal.mjs fund alice candidate 1
+sent 1 QOR to qor13s3hhj…2lvjm5  https://dashboard.qorechain.io/explorer/tx/5253403C7D61BA91CFBB290194A5DAE34DCE4FAD4A9F8AEF676A4F86F8413FB4
+
+$ node seal.mjs fund alice recovery 1
+sent 1 QOR to qor1vrzkvy…8xkur3  https://dashboard.qorechain.io/explorer/tx/EA10F80D228642CF125F7CC7C68DF5CA403808F0BBC2C246BD17B53EE3C3EC64
+
+$ node seal.mjs register candidate
+1/2 registering the ML-DSA-87 signing key (with proof of possession)...
+    done  https://dashboard.qorechain.io/explorer/tx/27C3AAAB6EFAF09FCEC58712B871F4BF7D7B3BE6BF4C1A5C0592D8D43CE2C5B2
+2/2 registering the ML-KEM-1024 encryption key #0 (1568 bytes), signed with both keys...
+    done  https://dashboard.qorechain.io/explorer/tx/9F0422191D25667940C5E1252A1034693CE8D2F3964B3FDC85990A7244723CBB
+recipient card signed and published to cards/candidate.json
+
+$ node seal.mjs register recovery
+1/2 registering the ML-DSA-87 signing key (with proof of possession)...
+    done  https://dashboard.qorechain.io/explorer/tx/7AC59EE682802D2D59478924A2E6BC54F9645CB349272AFE7F17E40395D5BFB3
+2/2 registering the ML-KEM-1024 encryption key #0 (1568 bytes), signed with both keys...
+    done  https://dashboard.qorechain.io/explorer/tx/7794F3C0884BC9A3E9C8E93F3C99099ACBEF5A7866ACAD5D04A00BCEF2D97849
+recipient card signed and published to cards/recovery.json
+
+$ node recoseal.mjs seal alice bob samples/letter.txt --also candidate --recovery recovery
+sealed to office qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d, reader qor13s3hhjkx2fklvzt8kmu98uqnnukzrmmt2lvjm5, recovery qor1vrzkvy7a2e07g3vh5t2xm35d93ddusmq8xkur3 with purpose recoseal-letter-v1
+commitment  v2 salted  sha256(salt || letter)  0a293e915e0b6f1817a7b9d6e452cb9e1a3e3517d06da77c1212ff3dab7bed9d
+salt is inside the envelope only. It is not in this log and not on chain.
+commit  on chain  https://dashboard.qorechain.io/explorer/tx/A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE
+record  letters/1796319488113.json
+
+$ node recoseal.mjs open bob
+opened by bob as office (salted v2):
+  "To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet only.
+"
+salt (not on chain)  4900b18800ba9dde1d89d949194ef1de6258499ad263f557a4b7284c8f083055
+sha256 of letter   1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565
+commitment         0a293e915e0b6f1817a7b9d6e452cb9e1a3e3517d06da77c1212ff3dab7bed9d
+sha256 on chain    0a293e915e0b6f1817a7b9d6e452cb9e1a3e3517d06da77c1212ff3dab7bed9d  (block 11218377)
+committed by       qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv -> office qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d, hybrid-signed
+MATCH: this is the letter qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv committed (salted v2)
+
+$ node recoseal.mjs open candidate
+opened by candidate as reader (salted v2):
+  "To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet only.
+"
+salt (not on chain)  4900b18800ba9dde1d89d949194ef1de6258499ad263f557a4b7284c8f083055
+sha256 of letter   1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565
+commitment         0a293e915e0b6f1817a7b9d6e452cb9e1a3e3517d06da77c1212ff3dab7bed9d
+sha256 on chain    0a293e915e0b6f1817a7b9d6e452cb9e1a3e3517d06da77c1212ff3dab7bed9d  (block 11218377)
+committed by       qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv -> office qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d, hybrid-signed  (candidate is a reader, not that office)
+MATCH: this is the letter qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv committed (salted v2)
+
+$ node recoseal.mjs open recovery
+opened by recovery as recovery (salted v2):
+  "To the Admissions Office: I recommend A. Student for the internship. Demo letter, testnet only.
+"
+salt (not on chain)  4900b18800ba9dde1d89d949194ef1de6258499ad263f557a4b7284c8f083055
+sha256 of letter   1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565
+commitment         0a293e915e0b6f1817a7b9d6e452cb9e1a3e3517d06da77c1212ff3dab7bed9d
+sha256 on chain    0a293e915e0b6f1817a7b9d6e452cb9e1a3e3517d06da77c1212ff3dab7bed9d  (block 11218377)
+committed by       qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv -> office qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d, hybrid-signed  (recovery is a reader, not that office)
+MATCH: this is the letter qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv committed (salted v2)
+
+$ node recoseal.mjs open eve
+CANNOT OPEN: eve holds none of the keys this letter was sealed to
+
+$ node recoseal.mjs swap alice bob samples/swapped.txt --also candidate --recovery recovery
+swapped letter sealed to bob, reusing commit A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE
+record  letters/1796319491594.json   (now run: node recoseal.mjs open bob)
+
+$ node recoseal.mjs open bob
+opened by bob as office (salted v2):
+  "To the Admissions Office: I do NOT recommend A. Student. Demo swapped letter, testnet only.
+"
+salt (not on chain)  1682c9beaae61349b5b99578959cac45ddcc7ef3f135a2ed42a93a1f077880d7
+sha256 of letter   390e210e8c8c1a494f71f164420ef8807fcd68c26037120474b76bf429d99fe3
+commitment         cee6ccc58294a1c2c2ce36644d23c3af11c9273e5e8eb98fd016dbd1f40d231c
+sha256 on chain    0a293e915e0b6f1817a7b9d6e452cb9e1a3e3517d06da77c1212ff3dab7bed9d  (block 11218377)
+committed by       qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv -> office qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d, hybrid-signed
+REFUSED: letter does not match the writer's on-chain commit
+
+$ node seal.mjs whoami
+alice  qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv  91.79 QOR  ML-DSA-87: yes  ML-KEM-1024: yes (key #1)
+bob    qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d  2.95 QOR  ML-DSA-87: yes  ML-KEM-1024: yes (key #0)
+candidate qor13s3hhjkx2fklvzt8kmu98uqnnukzrmmt2lvjm5  0.95 QOR  ML-DSA-87: yes  ML-KEM-1024: yes (key #0)
+eve    qor10lzrhx8x5eux8g26kdthpgz8zlua76q389n69w  3.00 QOR  ML-DSA-87: no  ML-KEM-1024: no
+recovery qor1vrzkvy7a2e07g3vh5t2xm35d93ddusmq8xkur3  0.95 QOR  ML-DSA-87: yes  ML-KEM-1024: yes (key #0)
+

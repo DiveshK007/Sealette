@@ -16,7 +16,7 @@ A recommendation letter has three parties who don't trust each other's systems. 
 | Client-side sealing with QoreSeal 0.1.0 (ML-KEM-1024 + X25519), purpose and chain bound | `apps/seal/recoseal.mjs`, `letter.test.mjs` |
 | Hash commit in a hybrid-signed (secp256k1 + ML-DSA-87) tx, writer → office | tx `0BC22963…`, block 11155919 (unsalted v1) |
 | Refusals: outsider can't open, one-bit tamper, wrong purpose, swapped letter | `evidence/m2-recoseal/run.txt` |
-| Salted v2 commitment so a short letter can't be guessed from the memo | CLI + tests; **chain run pending** (`scripts/demo.sh m3`) |
+| Salted v2 commitment so a short letter can't be guessed from the memo | tx `A4F28EEA…`, block 11218377, three readers (`PROOF.md` M3) |
 | One letter for the office, the candidate and a recovery key | `--also`, `--recovery`; home "Try it" |
 | Browser seal to on-chain keys and open with a decrypt-only key file | https://recoseal.vercel.app/use |
 | No-keys public verification | `apps/seal/verify-public.mjs`, `/judges` |
@@ -27,10 +27,9 @@ A recommendation letter has three parties who don't trust each other's systems. 
 Each milestone ends with a public, checkable result: a testnet tx, a tagged release, or a live page.
 
 **M1: complete on testnet (month 1)**
-- Broadcast the salted v2 commit with three readers; add it to `/proof` and `PROOF.md`.
 - Sign the commit from the browser with the QoreX wallet (its dApp guide documents hybrid `signAndBroadcast` and `signArbitrary` since extension 0.4.x), so `/use` no longer needs the CLI. Keep the CLI path.
-- Independent review of the key-file handling on `/use`.
-- Done when: a v2 tx sent from the browser, verified on `/proof`, and a written review with fixes merged.
+- Outside review of the key-file handling on `/use` (one internal review is done; its fixes are merged).
+- Done when: a v2 commit sent from the browser through QoreX, verified on `/proof`, and a second, outside review of the key handling.
 
 **M2: usable by a real office (months 2–3)**
 - Office onboarding guide: register keys, publish the card, rotate keys, hold a recovery key.

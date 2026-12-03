@@ -13,6 +13,6 @@ Links: fest page https://build.qorechain.io/p/sealette · live site https://reco
 
 Added after the deadline (3 Dec 2026, not part of the judged tag `submission-2026-12-02-locked`): `/use` seals to the office's real on-chain key in your browser, and **Load the recorded letter → Open as a stranger** shows `CANNOT OPEN` on the real testnet envelope. The home demo now seals one letter to the office, the candidate and a recovery key.
 
-What is not the workshop: [DIFF_FROM_WORKSHOP.md](DIFF_FROM_WORKSHOP.md). The salted commitment is `apps/seal/letter.mjs` (`commitV2`, `matchLetter`). It is not the hash in the recorded tx.
+What is not the workshop: [DIFF_FROM_WORKSHOP.md](DIFF_FROM_WORKSHOP.md). The salted commitment is `apps/seal/letter.mjs` (`commitV2`, `matchLetter`). The judged tx above is unsalted v1; a salted v2 commit with three readers was sent on 3 Dec, after the deadline: [`A4F28EEA…`](https://explore.qore.network/tx/A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE?network=testnet), block 11,218,377 (`PROOF.md` M3, `/proof`).
 
 Code to read: `apps/seal/recoseal.mjs`. Testnet only; test QOR has no value.

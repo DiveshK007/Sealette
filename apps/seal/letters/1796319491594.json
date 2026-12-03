@@ -1,0 +1,22 @@
+{
+  "purpose": "recoseal-letter-v1",
+  "version": 2,
+  "writer": "qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv",
+  "office": "qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d",
+  "recipients": [
+    {
+      "role": "office",
+      "address": "qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d"
+    },
+    {
+      "role": "reader",
+      "address": "qor13s3hhjkx2fklvzt8kmu98uqnnukzrmmt2lvjm5"
+    },
+    {
+      "role": "recovery",
+      "address": "qor1vrzkvy7a2e07g3vh5t2xm35d93ddusmq8xkur3"
+    }
+  ],
+  "envelope": "1796319491594.qoreseal",
+  "commitTx": "A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE"
+}
