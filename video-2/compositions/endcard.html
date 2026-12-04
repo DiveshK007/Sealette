@@ -22,7 +22,7 @@
       <div id="e-word"><span>S</span><span>e</span><span>a</span><span>l</span><span>e</span><span>t</span><span>t</span><span>e</span><span class="v">2.0</span></div>
       <div id="e-tag">Post-quantum letters, tracked on chain.</div>
       <div id="e-cta"><b>▶</b> recoseal.vercel.app/ledger</div>
-      <div id="e-claim">Every claim backed by a real testnet transaction</div>
+      <div id="e-claim">Every on-chain claim checks out against a real testnet transaction</div>
       <div id="e-fine">QoreChain testnet only · test QOR has no value<small>Music: Sascha Ende, ende.app (CC BY 4.0) · Voice: ElevenLabs</small></div>
     </div>
   </div>
@@ -35,7 +35,7 @@
       tl.fromTo(s, { opacity: 0, y: 70, rotation: 10 }, { opacity: 1, y: 0, rotation: 0, duration: 0.4, ease: "back.out(2)" }, 0.2 + i * 0.04));
     tl.fromTo("#e-tag", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 0.6);
     tl.fromTo("#e-cta", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2.4)" }, 0.8);
-    // "Testnet only" (VO 1.5 s), "with every claim backed by a real transaction" (VO 2.7 s)
+    // "Testnet only" (VO 1.5 s), "every on-chain claim checks out against a real transaction" (VO 2.7 s)
     tl.fromTo("#e-fine", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.4);
     tl.fromTo("#e-claim", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 2.7);
     tl.fromTo("#e-cta", { boxShadow: "0 0 0px 0px rgba(217,56,30,0)" }, { boxShadow: "0 0 46px 10px rgba(217,56,30,0.45)", duration: 0.6, yoyo: true, repeat: 3, ease: "sine.inOut" }, 3.4);

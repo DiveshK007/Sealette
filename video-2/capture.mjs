@@ -26,8 +26,16 @@ const rects = (sels) => js(`(${JSON.stringify(sels)}).reduce((o, s) => { const e
 // Screenshot the page region [y, y + h) at 2x; rects are stored relative to it.
 async function shot(file, { url, shows, y = 0, h = 900, fit, sels = [], ok = true, text = {} }) {
   if (fit) h = Math.max(900, (await js(`Math.round(document.querySelector(${JSON.stringify(fit)}).getBoundingClientRect().bottom + scrollY)`)) - y + 48);
+  // Make the window as tall as the region, let the layout settle, then measure and capture that same layout.
+  // (captureBeyondViewport re-lays a taller page during the capture, so rects measured before it could drift.)
+  await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: y + h, deviceScaleFactor: 2, mobile: false }, S);
+  await sleep(600);
   const r = await rects(sels), rel = Object.fromEntries(Object.entries(r).map(([k, [a, b, w, hh]]) => [k, [a, b - y, w, hh]]));
-  const { data } = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y, width: 1440, height: h, scale: 1 } }, S);
+  const { data } = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y, width: 1440, height: h, scale: 1 } }, S);
+  const again = await rects(sels);
+  const drift = Object.keys(r).filter((k) => Math.abs(r[k][1] - again[k][1]) > 1);
+  if (drift.length) { console.log(`FAIL ${file}  layout moved while capturing: ${drift.join(", ")}`); fails.push(file); }
+  await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false }, S);
   fs.writeFileSync(OUT + file, Buffer.from(data, "base64"));
   log.shots.push({ file, url, time: new Date().toISOString(), shows, clip: [0, y, 1440, h], ok, rects: rel, text });
   if (!ok) fails.push(file);
@@ -71,7 +79,7 @@ const ledSels = ["#lookup", "#results", "#res-h", "#liveTag", "#status", "#verdi
 await go("/ledger");
 const rows = await until(`document.getElementById("results")?.getAttribute("aria-busy") === "false" && document.querySelectorAll("#rows tr").length > 0`);
 await sleep(600);
-await shot("ledger-0.png", { url: `${B}/ledger`, shows: "bob's inbox: every Sealette letter commit, live from chain", y: 0, fit: "#results", sels: ledSels, ok: rows, text: { status: await js(`document.getElementById("status").textContent`), rows: await js(`[...document.querySelectorAll("#rows tr")].map((r) => r.textContent.replace(/\\s+/g, " ").trim())`) } });
+await shot("ledger-0.png", { url: `${B}/ledger`, shows: "bob's inbox: the Sealette letter commits read live from chain", y: 0, fit: "#results", sels: ledSels, ok: rows, text: { status: await js(`document.getElementById("status").textContent`), rows: await js(`[...document.querySelectorAll("#rows tr")].map((r) => r.textContent.replace(/\\s+/g, " ").trim())`) } });
 const statusUrl = `/ledger?office=${bob}&writer=${alice}`;
 await go(statusUrl);
 const vd = await until(`document.getElementById("verdict").textContent.length > 0 && document.getElementById("results").getAttribute("aria-busy") === "false"`);
