@@ -1,0 +1,40 @@
+{
+  "about": "On-chain facts this repo states, re-read from the public QoreChain testnet REST by scripts/verify-claims.mjs (CI). Values come from evidence/*/run.txt and apps/web/proof.json. Every full tx hash cited in the docs, pages and evidence is also checked to exist with code 0.",
+  "chainId": "qorechain-diana",
+  "commits": [
+    {
+      "name": "v1 commit, the judged run (unsalted sha256 of apps/seal/samples/letter.txt)",
+      "tx": "0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0",
+      "height": 11155919,
+      "memo": "recoseal-letter-v1:1225bf084296eda983ea02ba0ead8d320e8a0f3cd5a5ae926bd41a663f59f565",
+      "from": "qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv",
+      "to": "qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d",
+      "amount": "1uqor"
+    },
+    {
+      "name": "salted v2 commit, three readers (3 Dec 2026, after the deadline)",
+      "tx": "A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE",
+      "height": 11218377,
+      "memo": "recoseal-letter-v1:0a293e915e0b6f1817a7b9d6e452cb9e1a3e3517d06da77c1212ff3dab7bed9d",
+      "from": "qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv",
+      "to": "qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d",
+      "amount": "1uqor"
+    }
+  ],
+  "kemKeys": [
+    { "who": "office (bob)", "address": "qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d", "height": 11155906 },
+    { "who": "writer (alice), current key after the M1 rotation", "address": "qor1eqyqrsettaa7pqtlef72wnqmkpq9mzvy0t5zfv", "height": 11155912 },
+    { "who": "candidate", "address": "qor13s3hhjkx2fklvzt8kmu98uqnnukzrmmt2lvjm5" },
+    { "who": "recovery key", "address": "qor1vrzkvy7a2e07g3vh5t2xm35d93ddusmq8xkur3" }
+  ],
+  "noKemKey": [
+    { "who": "outsider (eve)", "address": "qor10lzrhx8x5eux8g26kdthpgz8zlua76q389n69w" }
+  ],
+  "pqcParams": {
+    "hybrid_signature_mode_name": "required",
+    "allow_classical_fallback": false,
+    "pqc_primary": true,
+    "min_security_level": 5,
+    "default_signature_algo_name": "dilithium5"
+  }
+}
