@@ -6,7 +6,7 @@ One source of truth for what Sealette says about itself: the repo and the testne
 
 1. **On-chain claims are re-read from the chain on every push and pull request.** `scripts/verify-claims.mjs` (CI step "verify-claims") asks the public testnet REST (`api-testnet.qore.host`, falling back to `api-testnet-2`) and checks:
    - the node answers for `qorechain-diana`;
-   - every full tx hash cited in the docs, the site (`apps/web`) and the raw logs (`evidence/`) exists there with code 0 — 17 txs on 4 Dec;
+   - every full tx hash cited in the docs, the site (`apps/web`) and the raw logs (`evidence/`) exists there with code 0 — 16 txs in the CI run of PR #12;
    - each recorded step sent the message types its command sends (key registration, funding, rotation, letter commit);
    - the facts in [`docs/claims.json`](claims.json): both letter commits (block, memo, writer → office, 1 uqor, ML-DSA-87 hybrid layer), the registered ML-KEM-1024 keys (office at block 11155906, writer's current key at 11155912, candidate, recovery key), that the outsider has no key, and the chain's PQC policy values shown on `/proof`.
 
