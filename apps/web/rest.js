@@ -34,20 +34,39 @@ export async function restGet(path) {
 export const searchTxs = (query, page = 1, limit = 50) =>
   restGet(`/cosmos/tx/v1beta1/txs?query=${encodeURIComponent(query)}&order_by=ORDER_BY_DESC&page=${page}&limit=${limit}`);
 
-// Every Sealette commit to an office or from a writer (one of the two required), newest first.
-// Reads up to maxPages pages; `more` is true when there may be older ones left.
+// One page of a tx search on one node, newest first: {ok, body}. The node honours page= and limit= (not pagination.*).
+async function searchOn(base, query, page, limit) {
+  const r = await fetch(`${base}/cosmos/tx/v1beta1/txs?query=${encodeURIComponent(query)}&order_by=ORDER_BY_DESC&page=${page}&limit=${limit}`,
+    { signal: AbortSignal.timeout(8000) });
+  return { ok: r.ok, body: await r.json().catch(() => ({})) };
+}
+
+// Every Sealette commit to an office or from a writer (one of the two required), newest first, each tx once.
+// Reads up to maxPages pages, all from the same node (pages from two nodes could skip or repeat rows); on failure
+// it starts again on the other node. `more`: older transactions may be left unread. `prunedBelow`: the public nodes
+// no longer serve blocks below this height, so the read covers only blocks from there up.
 export async function listCommits({ office, writer, maxPages = 4, limit = 50 } = {}) {
-  const query = office ? `transfer.recipient='${office}'` : `message.sender='${writer}'`;
-  const rows = [];
-  let more = false;
-  for (let page = 1; page <= maxPages; page++) {
-    const res = await searchTxs(query, page, limit);
-    const got = res.tx_responses ?? [];
-    rows.push(...got.map(commitFromResponse));
-    // A page past the end makes the node answer HTTP 500, so stop at total, not only on a short page.
-    more = got.length === limit && page * limit < Number(res.total ?? Infinity);
-    if (!more) break;
+  const base = office ? `transfer.recipient='${office}'` : `message.sender='${writer}'`;
+  let last;
+  for (const node of NODES) {
+    try {
+      let query = base, prunedBelow = null;
+      const rows = new Map();
+      let more = false;
+      for (let page = 1; page <= maxPages; page++) {
+        const { ok, body } = await searchOn(node, query, page, limit);
+        const low = !ok && prunedBelow === null && /lowest height is (\d+)/.exec(body.message ?? "")?.[1];
+        if (low) { prunedBelow = Number(low); query = `${base} AND tx.height>=${low}`; rows.clear(); page = 0; continue; }
+        if (!ok) throw new Error(body.message ?? "tx search failed");
+        const got = body.tx_responses ?? [];
+        for (const r of got) if (!rows.has(r.txhash)) rows.set(r.txhash, commitFromResponse(r)); // pages shift as txs land
+        // A page past the end makes the node answer HTTP 500, so stop at total, not only on a short page.
+        more = got.length === limit && page * limit < Number(body.total ?? Infinity);
+        if (!more) break;
+      }
+      const commits = [...rows.values()].filter(isCommit).filter((c) => (!office || c.to === office) && (!writer || c.from === writer));
+      return { commits, more, prunedBelow };
+    } catch (e) { last = e; }
   }
-  const commits = rows.filter(isCommit).filter((c) => (!office || c.to === office) && (!writer || c.from === writer));
-  return { commits, more };
+  throw last;
 }

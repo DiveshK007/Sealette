@@ -53,17 +53,29 @@ if (proof.commitV2) addTx(proof.commitV2.tx, proof.commitV2, "11218377", true, "
 // Copied from the live /qorechain/pqc/v1/params answer on 4 Dec 2026.
 const PQC_PARAMS = { params: { pqc_primary: true, allow_classical_fallback: false, min_security_level: 5, default_migration_blocks: "1000000", default_signature_algo: 1, default_signature_algo_name: "dilithium5", hybrid_signature_mode: 2, hybrid_signature_mode_name: "required" } };
 const routes = []; // extra stub routes from e2e/*.mjs plugins: (url: URL) => [status, body] | null
-// GET /cosmos/tx/v1beta1/txs?query=transfer.recipient='…' | message.sender='…' with page=, limit= (pagination.* is ignored live).
+// GET /cosmos/tx/v1beta1/txs?query=transfer.recipient='…' | message.sender='…' [AND tx.height>=N] with page=, limit=,
+// shaped like the live node (checked 4 Dec 2026): pagination.* ignored; no order_by = oldest first; within a block,
+// later txs first when newest first; a page past the end answers 500; pruned history (pruned.below) answers 500
+// "lowest height is N" unless the query has a tx.height>= filter at or above it.
+const pruned = { below: null };
 function search(u) {
   const q = u.searchParams.get("query") ?? "";
-  const m = /^(transfer\.recipient|message\.sender)='(qor1[0-9a-z]+)'$/.exec(q);
+  const m = /^(transfer\.recipient|message\.sender)='(qor1[0-9a-z]+)'(?: AND tx\.height>=(\d+))?$/.exec(q);
   if (!m) return [400, { code: 3, message: "bad query" }];
-  const hit = Object.values(txs).filter((t) => {
+  const from = m[3] ? Number(m[3]) : 0;
+  const all = Object.values(txs).map((t, i) => ({ t, i })).filter(({ t }) => {
     const msg = t.tx.body.messages[0];
     return m[1] === "message.sender" ? msg.from_address === m[2] : msg.to_address === m[2];
-  }).sort((a, b) => Number(b.tx_response.height) - Number(a.tx_response.height));
-  if (u.searchParams.get("order_by") === "ORDER_BY_ASC") hit.reverse();
+  });
+  if (pruned.below && from < pruned.below && all.some(({ t }) => Number(t.tx_response.height) < pruned.below)) {
+    return [500, { code: 13, message: `height ${pruned.below - 1} is not available, lowest height is ${pruned.below}`, details: [] }];
+  }
+  const asc = all.filter(({ t }) => Number(t.tx_response.height) >= from)
+    .sort((a, b) => Number(a.t.tx_response.height) - Number(b.t.tx_response.height) || a.i - b.i).map(({ t }) => t);
+  const hit = u.searchParams.get("order_by") === "ORDER_BY_DESC" ? asc.reverse() : asc;
   const limit = Number(u.searchParams.get("limit") ?? 100), page = Number(u.searchParams.get("page") ?? 1);
+  const pages = Math.max(1, Math.ceil(hit.length / limit));
+  if (page > pages) return [500, { code: 13, message: `failed to search for txs: page should be within [1, ${pages}] range, given ${page}`, details: [] }];
   const slice = hit.slice((page - 1) * limit, page * limit);
   return [200, { txs: slice.map((t) => t.tx), tx_responses: slice.map((t) => ({ ...t.tx_response, tx: t.tx })), total: String(hit.length) }];
 }
@@ -296,11 +308,15 @@ try {
 
   // Feature tests in e2e/*.mjs: each default-exports async (t) => { ... } and uses the helpers below.
   const t = { BASE, CHAIN, PURPOSE, proof, tmp, office, acct, reader, accounts, account, keyFile, openKeyPath, readerKeyPath, readerCardPath,
-    txs, addTx, routes, extra, go, click, js, text, until, logHas, setFile, pageClean, check, sleep, cdp,
+    txs, addTx, routes, extra, pruned, go, click, js, text, until, logHas, setFile, pageClean, check, sleep, cdp,
     setApiUp: (v) => { apiUp = v; } };
   const dir = new URL("./e2e/", import.meta.url);
   // E2E_ONLY=20-ledger.mjs runs one feature file (the core flow above always runs).
-  for (const f of fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith(".mjs") && (!process.env.E2E_ONLY || x === process.env.E2E_ONLY)).sort() : []) {
+  const features = fs.existsSync(dir) ? fs.readdirSync(dir).filter((x) => x.endsWith(".mjs") && (!process.env.E2E_ONLY || x === process.env.E2E_ONLY)).sort() : [];
+  if (process.env.E2E_ONLY && process.env.E2E_ONLY !== "none" && !features.length) check(false, `E2E_ONLY=${process.env.E2E_ONLY} matched no file in e2e/`);
+  for (const f of features) {
+    console.log(`---- e2e/${f}`);
+    pruned.below = null;
     try { await (await import(new URL(f, dir))).default(t); } catch (e) { check(false, `e2e/${f} crashed: ${e.stack}`); }
     apiUp = true;
   }

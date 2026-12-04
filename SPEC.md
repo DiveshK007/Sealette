@@ -44,6 +44,15 @@ The judged code is the tag `submission-2026-12-02-locked`. These came from the r
 - **`/use` on the site:** the browser reads each recipient's ML-KEM-1024 key from chain, checks every card (published or brought as a file) against the chain, and seals. The page never holds a signing key: the commit goes through the QoreX wallet (experimental) or `recoseal.mjs commit <writer> <record.json> --yes`. Opening takes a decrypt-only key file from `recoseal.mjs export-key <name>` (QoreSeal seeds, not the mnemonic). A MATCH names who signed the commit and to which office.
 - **Browser test in CI:** `apps/seal/e2e-web.mjs` drives the site in headless Chrome under the production CSP with the testnet API stubbed.
 
+## Sealette 2.0 (4 Dec 2026, on `main`)
+
+The owner asked to take the product to the next level. The flow above is unchanged (same memo, same commit, v1 still verifies). 2.0 adds read-only views and tools on top of the commits that already exist:
+
+- **Ledger** (`/ledger`, `recoseal.mjs inbox|history`): every Sealette commit to an office or from a writer, read with the chain's tx search (`transfer.recipient` / `message.sender`). Only one hybrid-signed `MsgSend` with our memo counts. If a hash appears in more than one tx, the earliest block (then the earliest position in it) is the commit; later ones are copies.
+- **Open with just the envelope** (`/use`, `recoseal.mjs open <name> <envelope>`): the record file is optional; the commit is found in the office's inbox by the letter's commitment.
+- **Status links** for candidates (`/ledger?office=…&writer=…`): who committed to which office and when, never the letter.
+- **Guide** (`/guide`, `docs/GUIDE.md`) and **security page** (`/security`). **Trusted Types** in the CSP.
+
 ## Non-goals
 
 Invoices, payroll, chat, auctions, exam papers, medical referrals, KYC, abstract accounts, a new Native contract, an EVM `LetterCommit` contract, mainnet.
@@ -83,6 +92,8 @@ Explorer links need `?network=testnet`. Without it, explore.qore.network opens m
 | Hash commit and swapped-letter refusal | Real for unsalted v1. Commit tx above. Refusal log: `evidence/m2-recoseal/run.txt`. |
 | Salted v2 | Real on testnet since 3 Dec 2026 (after the deadline): commit `A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE`, block 11218377, office + candidate + recovery key each MATCH, Eve CANNOT OPEN, swapped letter REFUSED (`evidence/m3-salted/run.txt`). The judged run is v1. |
 | More readers, recovery key | Real in the CLI and the browser, unit- and browser-tested. Chain run: see the salted v2 row. |
+| Ledger and status links | Real: live tx search on testnet. Copy detection covers the transactions read (one office's inbox, and in writer mode each office that writer sent to); the page says when older transactions were not read. A commit proves who signed which hash to whom and when, not that the letter is good. |
+| Open with just the envelope | Real: the commitment is searched in the office's inbox; the earliest commit counts; copies are listed. |
 | `/use` real-key seal and open | Real: reads keys and cards from testnet REST, seals and opens in the browser. The commit is signed by the CLI, not the page. |
 | Public website host | `https://recoseal.vercel.app` = deployment `dpl_6TNAYi9zr5LuERjJFVDc4ADTWb7C` (3 Dec 2026, with the additions above and the salted v2 run). The judged state is `dpl_9xdP68DNRZvh94WkdVByN9KBRjvY` (2 Dec ~23:35 IST). Deploys are deliberate `vercel deploy --prod` only (see `docs/SUBMISSION.md`). |
 | Video file | GitHub release `v1.0` asset, 61 s, titled Sealette (formerly RecoSeal) in picture and voice, re-rendered 2 Dec 2026. It shows the recorded v1 run, not the 3 Dec additions. |

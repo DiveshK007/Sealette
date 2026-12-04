@@ -39,3 +39,21 @@ export const commitFromResponse = (r) => ({ tx: r?.txhash ?? null, time: r?.time
 export const isCommit = (c) => c.ok && c.msgSend && c.hybrid && !!c.hash;
 // The same hash can be copied into a later tx by anyone: the earliest block is the real commit.
 export const earliestFirst = (rows) => [...rows].sort((a, b) => Number(a.height) - Number(b.height));
+
+// qor1 address check: lower-case bech32 with the "qor" prefix and a valid checksum (BIP-173), no dependency.
+const BECH32 = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+const GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+const polymod = (values) => {
+  let chk = 1;
+  for (const v of values) {
+    const top = chk >>> 25;
+    chk = ((chk & 0x1ffffff) << 5) ^ v;
+    for (let i = 0; i < 5; i++) if ((top >>> i) & 1) chk ^= GEN[i];
+  }
+  return chk;
+};
+export const isQor1 = (a) => {
+  if (typeof a !== "string" || !/^qor1[02-9ac-hj-np-z]{38,58}$/.test(a)) return false;
+  const hrp = [..."qor"].map((c) => c.charCodeAt(0));
+  return polymod([...hrp.map((c) => c >> 5), 0, ...hrp.map((c) => c & 31), ...[...a.slice(4)].map((c) => BECH32.indexOf(c))]) === 1;
+};

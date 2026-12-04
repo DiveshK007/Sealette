@@ -20,7 +20,10 @@ A recommendation letter has three parties who don't trust each other's systems. 
 | One letter for the office, the candidate and a recovery key | `--also`, `--recovery`; home "Try it" |
 | Browser seal to on-chain keys and open with a decrypt-only key file | https://recoseal.vercel.app/use |
 | No-keys public verification | `apps/seal/verify-public.mjs`, `/judges` |
-| Browser test under the production CSP in CI | `apps/seal/e2e-web.mjs`, GitHub Actions |
+| Letter ledger: every commit an office received or a writer sent, live; candidate status links; letters-owed checklist | https://recoseal.vercel.app/ledger, `recoseal.mjs inbox / history` |
+| Open with just the envelope (commit found on chain by hash; earliest commit wins) | `/use`, `recoseal.mjs open <name> <envelope>` |
+| Get-started guide per role, public security page, Trusted Types | `/guide`, `/security`, `vercel.json` |
+| Browser test under the production CSP in CI (200+ checks) and browser/CLI parity tests | `apps/seal/e2e-web.mjs`, `apps/seal/e2e/`, `parity.test.mjs`, GitHub Actions |
 
 ## Milestones
 
@@ -32,9 +35,9 @@ Each milestone ends with a public, checkable result: a testnet tx, a tagged rele
 - Done when: a v2 commit sent from the browser through QoreX, verified on `/proof`, and a second, outside review of the key handling.
 
 **M2: usable by a real office (months 2–3)**
-- Office onboarding guide: register keys, publish the card, rotate keys, hold a recovery key.
+- Office onboarding without the CLI (today's guide at `/guide` still uses it for keys and cards).
 - Recipient cards signed in the wallet (`assembleRecipientCard` + wallet `signArbitrary`), so an office never runs the CLI.
-- Batch: one writer, many letters, one page listing each letter's commit and status.
+- Batch: one writer, many letters to many offices in one sitting (the ledger already lists each commit and its status).
 - Done when: a new testnet office can be set up from the browser alone, end to end, by someone outside the team.
 
 **M3: mainnet readiness (months 3–4)**

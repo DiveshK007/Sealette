@@ -10,9 +10,9 @@ Formerly RecoSeal. The memo prefix on chain is still `recoseal-letter-v1`. Produ
 
 QoreChain *Build Before Q-Day* · **Encrypted Apps** · **testnet `qorechain-diana` only. Test QOR has no value.**
 
-**Fest page:** https://build.qorechain.io/p/sealette · **Live:** https://recoseal.vercel.app · **Use it:** https://recoseal.vercel.app/use · **Proof:** https://recoseal.vercel.app/proof
+**Fest page:** https://build.qorechain.io/p/sealette · **Live:** https://recoseal.vercel.app · **Use it:** [/use](https://recoseal.vercel.app/use) · **Ledger:** [/ledger](https://recoseal.vercel.app/ledger) · **Get started:** [/guide](https://recoseal.vercel.app/guide) · **Proof:** [/proof](https://recoseal.vercel.app/proof) · **Security:** [/security](https://recoseal.vercel.app/security)
 
-Judged code: tag [`submission-2026-12-02-locked`](https://github.com/DiveshK007/Sealette/tree/submission-2026-12-02-locked). `main` has the 3 Dec additions below (more readers, recovery key, `/use`, browser test).
+Judged code: tag [`submission-2026-12-02-locked`](https://github.com/DiveshK007/Sealette/tree/submission-2026-12-02-locked). `main` is **Sealette 2.0** (3–4 Dec, after the deadline): more readers and a recovery key, sealing and opening with real keys in the browser, a live letter ledger, a get-started guide, a security page, Trusted Types, and a CLI with the same powers. See [CHANGELOG.md](CHANGELOG.md).
 
 Built on the official [Workshop 3 QoreSeal demo](https://github.com/qorechain/build-before-qday/tree/main/workshop-3/01-qoreseal) (Apache-2.0, credited in [`apps/seal/NOTICE.md`](apps/seal/NOTICE.md)).
 Kits: `@qorechain/qoreseal` 0.1.0, `@qorechain/qoresign` 0.1.0.
@@ -25,7 +25,8 @@ Kits: `@qorechain/qoreseal` 0.1.0, `@qorechain/qoresign` 0.1.0.
 4. The office opens the envelope, recovers the salt and the letter, and compares the commitment with the on-chain memo → **MATCH**.
 5. Refusals: an outsider (Eve) cannot open it; a one-bit tamper does not open; a letter opened with the wrong purpose does not open; a **swapped letter** fails the hash check → **REFUSED**. Without the salt, hashing a short letter does not find a v2 commit.
 6. More readers (3 Dec): the same envelope can also go to the candidate and to an institution **recovery key**, so a lost office key doesn't lose the letter. Each opens it and gets the same MATCH.
-7. In the browser (3 Dec, [`/use`](https://recoseal.vercel.app/use)): seal to an office's real on-chain key, and open with a decrypt-only key file. The page never holds a signing key: the commit goes through the QoreX wallet (experimental) or `recoseal.mjs commit … --yes`.
+7. In the browser (3 Dec, [`/use`](https://recoseal.vercel.app/use)): seal to an office's real on-chain key, and open with a decrypt-only key file. The page never holds a signing key: the commit goes through the QoreX wallet (experimental) or `recoseal.mjs commit … --yes`. Since 4 Dec the envelope and a key are enough: the page finds the commit on chain by its hash (the earliest commit of that hash counts; later copies are flagged).
+8. Tracking (4 Dec, [`/ledger`](https://recoseal.vercel.app/ledger)): every Sealette commit an office has received, or a writer has sent, read live from the chain. A status link (`/ledger?office=…&writer=…`) lets a candidate check that their letter was committed without ever seeing it. Offices can paste the writers they expect and see who has committed.
 
 The chain never sees the letter or the envelope. It holds public keys and one hash. Details: [ARCHITECTURE.md](ARCHITECTURE.md) · [docs/THREAT.md](docs/THREAT.md) · proof: [PROOF.md](PROOF.md) · judges: [JUDGE.md](JUDGE.md).
 
@@ -73,6 +74,14 @@ node recoseal.mjs commit alice ~/Downloads/<id>.json --yes   # shows the memo, t
 node recoseal.mjs export-key bob                       # decrypt-only key file for /use → "Open with your key"
 ```
 
+Track letters from the CLI (read-only, no keys):
+
+```sh
+node recoseal.mjs inbox bob                            # every Sealette commit the office received; copies flagged
+node recoseal.mjs history alice                        # every commit the writer sent
+node recoseal.mjs open bob letters/<id>.qoreseal       # open with just the envelope: the commit is found on chain by hash
+```
+
 `export-key` writes `~/.config/qday-w3/open-keys/<name>.json`: QoreSeal seeds, not the mnemonic. It opens letters, it cannot sign or move funds. Keep it secret anyway.
 
 A run like that, with three readers, is recorded as M3 in [PROOF.md](PROOF.md) (3 Dec, `scripts/demo.sh m3`). Each run makes a new tx and spends a little test QOR.
@@ -92,7 +101,7 @@ Tx hashes: [PROOF.md](PROOF.md). The judged commit `0BC22963…` is unsalted v1;
 ## Site and video
 
 - **Site:** **https://recoseal.vercel.app** ([/use](https://recoseal.vercel.app/use), [/proof](https://recoseal.vercel.app/proof), [/judges](https://recoseal.vercel.app/judges)). `/` explains the flow, runs QoreSeal in the browser with throwaway keys (labelled not on chain; office, candidate and recovery key as readers), and verifies a letter against the live chain. `/use` seals to real on-chain keys and opens with your key file. `/proof` re-reads the recorded runs. `/judges` is the two-minute path. Static files in `apps/web`; root `vercel.json` serves them with a strict CSP. Git-triggered deploys are **off** during judging: deploy on purpose with `vercel deploy --prod` from the repo root. `npm run build:web` in `apps/seal` rebuilds the browser bundle.
-- **Browser test:** `cd apps/seal && node e2e-web.mjs` (Node 22, Chrome) drives every page in headless Chrome under the production CSP, with the testnet API stubbed. CI runs it on every push.
+- **Browser test:** `cd apps/seal && node e2e-web.mjs` (Node 22, Chrome) drives every page in headless Chrome under the production CSP (Trusted Types included), with the testnet API stubbed: 200+ checks across the core flows and one file per feature in `apps/seal/e2e/`. CI runs it on every push. `npm test` adds unit tests and browser/CLI parity tests.
 - **Video:** 61 s motion-graphics cut ([docs/briefs/VIDEO.md](docs/briefs/VIDEO.md)), titled Sealette (formerly RecoSeal). It shows the recorded v1 run. Earlier cuts are in `docs/media/v1`–`v3`.
 - **Add-on video (3 Dec):** 25 s "New since the fest" ([1080p](https://github.com/DiveshK007/Sealette/releases/download/v1.1-whatsnew/sealette-whatsnew-1080p.mp4), [vertical](https://github.com/DiveshK007/Sealette/releases/download/v1.1-whatsnew/sealette-whatsnew-vertical.mp4)): more readers and `/use`, from live captures of the site.
 - **Cover:** [`docs/media/cover.png`](docs/media/cover.png) (1920×1080, says Sealette, formerly RecoSeal).
