@@ -104,6 +104,7 @@ Tx hashes: [PROOF.md](PROOF.md). The judged commit `0BC22963…` is unsalted v1;
 - **Browser test:** `cd apps/seal && node e2e-web.mjs` (Node 22, Chrome) drives every page in headless Chrome under the production CSP (Trusted Types included), with the testnet API stubbed: 200+ checks across the core flows and one file per feature in `apps/seal/e2e/`. CI runs it on every push to `main` and on every pull request. `npm test` adds unit tests and browser/CLI parity tests.
 - **Video:** 61 s motion-graphics cut ([docs/briefs/VIDEO.md](docs/briefs/VIDEO.md)), titled Sealette (formerly RecoSeal). It shows the recorded v1 run. Earlier cuts are in `docs/media/v1`–`v3`.
 - **Add-on video (3 Dec):** 25 s "New since the fest" ([1080p](https://github.com/DiveshK007/Sealette/releases/download/v1.1-whatsnew/sealette-whatsnew-1080p.mp4), [vertical](https://github.com/DiveshK007/Sealette/releases/download/v1.1-whatsnew/sealette-whatsnew-vertical.mp4)): more readers and `/use`, from live captures of the site.
+- **Sealette 2.0 film (4 Dec):** 57 s ([1080p](https://github.com/DiveshK007/Sealette/releases/download/v2.0-film/sealette-2-1080p.mp4)): `/use`, `/ledger`, opening with an envelope and a key, the live PQC policy and `/security`, from live captures. Source in `video-2/`.
 - **Cover:** [`docs/media/cover.png`](docs/media/cover.png) (1920×1080, says Sealette, formerly RecoSeal).
 
 ## Repo

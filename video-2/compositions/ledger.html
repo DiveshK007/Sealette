@@ -27,7 +27,7 @@
   <div id="root" data-composition-id="ledger">
     <div id="l-wrap" class="clip" data-start="0" data-duration="11.1">
       <div id="l-kick">02 · LETTER LEDGER</div>
-      <div id="l-head">Every letter an office received.</div>
+      <div id="l-head">The letters an office received.</div>
       <div id="l-chips">
         <!-- l-c1 text is set from the capture's own status line -->
         <div class="l-chip" id="l-c1">Bob's inbox<small id="l-c1s">2 letter commits</small></div>
@@ -77,7 +77,7 @@
     tl.set("#l-cam", vAll, 0);
     tl.fromTo("#l-wrap", { x: 260, opacity: 0, filter: "blur(14px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0);
     tl.fromTo("#l-c1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 0.6);
-    // "lists every letter an office has received": the two rows, oldest is #1, then pan across to commitment, signature, tx.
+    // "lists the letters an office has received": the two rows, oldest is #1, then pan across to commitment, signature, tx.
     tl.to("#l-cam", { ...vLeft, duration: 0.8, ease: "power3.inOut" }, 1.0);
     tl.fromTo("#l-h1", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.6);
     tl.to("#l-cam", { ...vRight, duration: 1.9, ease: "sine.inOut" }, 2.0);
