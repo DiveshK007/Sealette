@@ -118,6 +118,17 @@ export function pickCommit(rows, hash) {
   const [commit = null, ...copies] = earliestFirst(rows.filter((c) => isCommit(c) && c.hash === hash));
   return { commit, copies };
 }
+// A tx search only means something on the right chain: a REST node for another network (QORE_REST pointed at mainnet,
+// say) would list that network's transactions. Every read starts by asking the node which network it serves.
+export const CHAIN = "qorechain-diana";
+export const NODE_INFO = "/cosmos/base/tendermint/v1beta1/node_info";
+export async function assertNetwork(get) {
+  const { ok, body } = await get(NODE_INFO);
+  if (!ok) throw new Error(`could not confirm the node's network${body?.message ? `: ${body.message}` : ""}`);
+  const net = body?.default_node_info?.network;
+  if (net !== CHAIN) throw new Error(`wrong network: the REST node answers for ${net ?? "an unknown network"}, not ${CHAIN}`);
+}
+
 // One page of a tx search, newest first. The node honours page= and limit= (pagination.* is ignored).
 export const searchPath = (query, page = 1, limit = 50) =>
   `/cosmos/tx/v1beta1/txs?query=${encodeURIComponent(query)}&order_by=ORDER_BY_DESC&page=${page}&limit=${limit}`;
@@ -127,6 +138,7 @@ export const searchPath = (query, page = 1, limit = 50) =>
 // tests pass fixtures). more: older transactions may be unread. prunedBelow: the node does not serve blocks below it,
 // so the read was redone with tx.height>=N and older commits are not seen.
 export async function listCommitsWith(get, { office, writer }, maxPages = 1, limit = 50) {
+  await assertNetwork(get);
   const base = office ? `transfer.recipient='${office}'` : `message.sender='${writer}'`;
   let query = base, prunedBelow = null, more = false;
   const rows = new Map();

@@ -4,7 +4,7 @@
     {
       "title": "Anyone, no keys, no faucet (fresh clone, Node.js 20.19+)",
       "rows": [
-        { "check": "Install and run the tests", "command": "cd apps/seal && npm ci && npm test", "tx": null, "expected": "SUCCESS", "detail": "35 pass; one test reads the recorded commits from public testnet REST", "where": "your terminal / CI" },
+        { "check": "Install and run the tests", "command": "cd apps/seal && npm ci && npm test", "tx": null, "expected": "SUCCESS", "detail": "all pass; the live tests read public testnet REST and are skipped, with the reason, if your network cannot reach it", "where": "your terminal / CI" },
         { "check": "The recorded letter matches the judged commit", "command": "node verify-public.mjs samples/letter.txt", "tx": "0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0", "expected": "MATCH", "detail": "unsalted v1, exit 0", "where": "your terminal" },
         { "check": "A swapped letter fails the same commit", "command": "node verify-public.mjs samples/swapped.txt", "tx": "0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0", "expected": "REFUSED", "detail": "exit 1", "where": "your terminal" },
         { "check": "The salted v2 commit matches the sample letter", "command": "node verify-public.mjs --salt 4900b18800ba9dde1d89d949194ef1de6258499ad263f557a4b7284c8f083055 samples/letter.txt", "tx": "A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE", "expected": "MATCH", "detail": "salted v2, exit 0; the salt is public only because the sample letter is", "where": "your terminal" },

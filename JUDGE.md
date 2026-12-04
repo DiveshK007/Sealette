@@ -26,7 +26,7 @@ The same table is on [/judges](https://recoseal.vercel.app/judges) and [/proof](
 
 | Check | Command | Tx | Expected | Where |
 | --- | --- | --- | --- | --- |
-| Install and run the tests | `cd apps/seal && npm ci && npm test` | — | **SUCCESS** — 35 pass; one test reads the recorded commits from public testnet REST | your terminal / CI |
+| Install and run the tests | `cd apps/seal && npm ci && npm test` | — | **SUCCESS** — all pass; the live tests read public testnet REST and are skipped, with the reason, if your network cannot reach it | your terminal / CI |
 | The recorded letter matches the judged commit | `node verify-public.mjs samples/letter.txt` | [`0BC229633F…`](https://explore.qore.network/tx/0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0?network=testnet) | **MATCH** — unsalted v1, exit 0 | your terminal |
 | A swapped letter fails the same commit | `node verify-public.mjs samples/swapped.txt` | [`0BC229633F…`](https://explore.qore.network/tx/0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0?network=testnet) | **REFUSED** — exit 1 | your terminal |
 | The salted v2 commit matches the sample letter | `node verify-public.mjs --salt 4900b18800ba9dde1d89d949194ef1de6258499ad263f557a4b7284c8f083055 samples/letter.txt` | [`A4F28EEAF8…`](https://explore.qore.network/tx/A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE?network=testnet) | **MATCH** — salted v2, exit 0; the salt is public only because the sample letter is | your terminal |
