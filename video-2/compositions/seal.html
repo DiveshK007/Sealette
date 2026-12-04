@@ -1,0 +1,107 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #111418; overflow: hidden; }
+    #s-wrap { position: absolute; inset: 0; }
+    #s-kick { position: absolute; left: 120px; top: 140px; font: 600 28px "JetBrains Mono", monospace; letter-spacing: .12em; color: #D9381E; }
+    #s-head { position: absolute; left: 116px; top: 190px; width: 580px; font: 700 76px/1.04 "Space Grotesk", sans-serif; letter-spacing: -.02em; }
+    #s-chips { position: absolute; left: 120px; top: 480px; width: 560px; display: flex; flex-direction: column; gap: 18px; }
+    .s-chip { opacity: 0; padding: 16px 22px; border-radius: 14px; background: #FFFFFF; border: 2px solid #E3E5E8; border-left: 10px solid #1F5FBF; font: 700 30px/1.3 Inter, sans-serif; color: #111418; }
+    .s-chip small { display: block; font: 500 28px/1.35 Inter, sans-serif; color: #5B6270; }
+    #s-c2 { border-left-color: #0F7B45; color: #0F7B45; }
+    #s-c3 { border: 3px solid #0F7B45; border-left: 10px solid #0F7B45; background: #E7F4EC; }
+    #s-win { position: absolute; left: 720px; top: 110px; width: 1100px; height: 880px; border-radius: 18px; overflow: hidden; background: #FAFAF8; border: 2px solid #111418; box-shadow: 14px 14px 0 #111418; }
+    #s-bar { position: absolute; left: 0; right: 0; top: 0; height: 60px; padding: 0 22px; display: flex; align-items: center; gap: 12px; background: #FFFFFF; border-bottom: 2px solid #E3E5E8; font: 500 28px "JetBrains Mono", monospace; color: #3B414B; white-space: nowrap; z-index: 2; }
+    #s-bar i { width: 14px; height: 14px; border-radius: 50%; background: #D9381E; flex: none; }
+    #s-bar span { color: #5B6270; }
+    #s-view { position: absolute; left: 0; right: 0; top: 60px; bottom: 0; overflow: hidden; }
+    #s-cam { position: absolute; left: 0; top: 0; width: 2880px; height: 4000px; transform-origin: 0 0; }
+    #s-cam img { position: absolute; left: 0; top: 0; width: 2880px; opacity: 0; }
+    #s-cam #s-p0 { opacity: 1; }
+    .s-hl { position: absolute; border-radius: 18px; border: 10px solid #1F5FBF; opacity: 0; }
+    #s-ring { position: absolute; left: 0; top: 0; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; border: 5px solid #D9381E; opacity: 0; }
+    #s-cur { position: absolute; left: 0; top: 0; width: 56px; height: 56px; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="seal">
+    <div id="s-wrap" class="clip" data-start="0" data-duration="9.4">
+      <div id="s-kick">01 · SEAL IN YOUR BROWSER</div>
+      <div id="s-head">Seal to an office's real key.</div>
+      <div id="s-chips">
+        <div class="s-chip" id="s-c1">Keys read from QoreChain<small>ML-KEM-1024 + X25519, client-side</small></div>
+        <div class="s-chip" id="s-c2">3 recipient cards checked on chain ✓</div>
+        <div class="s-chip" id="s-c3">Sealed hybrid to 3 readers ✓</div>
+      </div>
+      <div id="s-win">
+        <div id="s-bar"><i></i>recoseal.vercel.app/use <span>· live testnet</span></div>
+        <div id="s-view">
+          <!-- Real captures of the live /use page: before, after typing (readiness lines), after sealing (assets/cap/captured.json) -->
+          <div id="s-cam" data-layout-allow-overflow>
+            <img id="s-p0" src="assets/cap/use-seal-0.png" alt="">
+            <img id="s-p1" src="assets/cap/use-seal-1.png" alt="">
+            <img id="s-p2" src="assets/cap/use-seal-2.png" alt="">
+            <div class="s-hl" id="s-h1"></div>
+            <div class="s-hl" id="s-h2"></div>
+            <div class="s-hl" id="s-h3"></div>
+          </div>
+          <div id="s-ring"></div>
+          <svg id="s-cur" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="#fff" stroke="#15161b" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Rects (CSS px, relative to each capture) come from capture.mjs via assets/cap/cap.js; captures are 2x.
+    const C = window.CAP.shots, S0 = C["use-seal-0.png"], S1 = C["use-seal-1.png"], S2 = C["use-seal-2.png"];
+    const VW = 1100, VH = 820;
+    const union = (...rs) => { const x0 = Math.min(...rs.map((r) => r[0])), y0 = Math.min(...rs.map((r) => r[1])); return [x0, y0, Math.max(...rs.map((r) => r[0] + r[2])) - x0, Math.max(...rs.map((r) => r[1] + r[3])) - y0]; };
+    const view = (shot, r, pad = 30, maxS = 1) => {
+      const [x, y, w, h] = r.map((v) => v * 2), p = pad * 2, s = Math.min(maxS, VW / (w + 2 * p), VH / (h + 2 * p));
+      return { x: Math.min(0, Math.max(VW - 2880 * s, VW / 2 - (x + w / 2) * s)), y: Math.min(0, Math.max(VH - shot.clip[3] * 2 * s, VH / 2 - (y + h / 2) * s)), scale: s };
+    };
+    const box = (sel, r, v, color, pad = 8) => tl.set(sel, { left: (r[0] - pad) * 2, top: (r[1] - pad) * 2, width: (r[2] + 2 * pad) * 2, height: (r[3] + 2 * pad) * 2, borderColor: color, borderWidth: 5 / v.scale }, 0);
+    const pt = (r, v) => ({ x: (r[0] + r[2] / 2) * 2 * v.scale + v.x, y: (r[1] + r[3] / 2) * 2 * v.scale + v.y });
+    const click = (t, p) => {
+      tl.to("#s-cur", { x: p.x - 6, y: p.y - 4, opacity: 1, duration: 0.35, ease: "power2.inOut" }, t - 0.37);
+      tl.fromTo("#s-ring", { x: p.x, y: p.y, scale: 0.4, opacity: 1 }, { x: p.x, y: p.y, scale: 4.5, opacity: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, t);
+    };
+    const R1 = S1.rects, R2 = S2.rects;
+    const vForm = view(S0, union(S0.rects["#rOffice"], S0.rects["#rRecovery"]), 16, 0.82);
+    const vOffice = view(S1, R1["#rOffice"], 60, 0.95);
+    const vReady = view(S1, R1["#rReady"], 26, 0.95);
+    const vPress = view(S1, union(R1["#rReady"], R1["#rSeal"]), 24, 0.95);
+    const vSealed = view(S2, R2["#cap-sealed"], 40, 0.95);
+    box("#s-h1", R1["#rOffice"], vOffice, "#1F5FBF");
+    box("#s-h2", R1["#rReady"], vReady, "#0F7B45");
+    box("#s-h3", R2["#cap-sealed"], vSealed, "#0F7B45");
+
+    tl.set("#s-cam", vForm, 0);
+    tl.fromTo("#s-wrap", { x: 260, opacity: 0, filter: "blur(14px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0);
+    // The candidate and the recovery key go in: the real page after typing, readiness lines included.
+    tl.set("#s-cur", { x: VW * 0.85, y: VH * 0.9 }, 0);
+    click(1.2, pt(S0.rects["#rAlso"], vForm));
+    tl.set("#s-p1", { opacity: 1 }, 1.3); tl.set("#s-p0", { opacity: 0 }, 1.3);
+    tl.to("#s-cur", { opacity: 0, duration: 0.25 }, 1.7);
+    // "straight to an office's key on QoreChain"
+    tl.to("#s-cam", { ...vOffice, duration: 0.7, ease: "power3.inOut" }, 2.2);
+    tl.fromTo("#s-c1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 2.4);
+    tl.fromTo("#s-h1", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 2.9);
+    tl.to("#s-h1", { opacity: 0, duration: 0.25 }, 4.85);
+    // "Every recipient card is checked against the chain first"
+    tl.to("#s-cam", { ...vReady, duration: 0.7, ease: "power3.inOut" }, 4.95);
+    tl.fromTo("#s-h2", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 5.4);
+    tl.to("#s-cam", { x: vReady.x - 10, duration: 0.5, ease: "none" }, 5.65);
+    tl.fromTo("#s-c2", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 5.35);
+    // Then "Read keys from chain and seal": sealed in this tab, no transaction.
+    tl.to("#s-cam", { ...vPress, duration: 0.45, ease: "power3.inOut" }, 6.15);
+    tl.set("#s-cur", { x: VW * 0.9, y: VH * 0.95 }, 6.3);
+    click(6.75, pt(R1["#rSeal"], vPress));
+    tl.set("#s-p2", { opacity: 1 }, 6.85); tl.set("#s-p1", { opacity: 0 }, 6.85);
+    tl.to("#s-h2", { opacity: 0, duration: 0.2 }, 6.8);
+    tl.to("#s-cur", { opacity: 0, duration: 0.2 }, 6.95);
+    tl.to("#s-cam", { ...vSealed, duration: 0.45, ease: "power3.inOut" }, 6.85);
+    tl.fromTo("#s-h3", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.25, ease: "power2.out" }, 7.0);
+    tl.fromTo("#s-c3", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 7.0);
+    tl.to("#s-wrap", { x: -260, opacity: 0, filter: "blur(14px)", duration: 0.3, ease: "power3.in" }, 9.08);
+    window.__timelines["seal"] = tl;
+  </script>
+</template>

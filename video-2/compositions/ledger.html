@@ -1,0 +1,107 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #111418; overflow: hidden; }
+    #l-wrap { position: absolute; inset: 0; }
+    #l-kick { position: absolute; left: 120px; top: 140px; font: 600 28px "JetBrains Mono", monospace; letter-spacing: .12em; color: #D9381E; }
+    #l-head { position: absolute; left: 116px; top: 190px; width: 580px; font: 700 76px/1.04 "Space Grotesk", sans-serif; letter-spacing: -.02em; }
+    #l-chips { position: absolute; left: 120px; top: 480px; width: 560px; display: flex; flex-direction: column; gap: 18px; }
+    .l-chip { opacity: 0; padding: 16px 22px; border-radius: 14px; background: #FFFFFF; border: 2px solid #E3E5E8; border-left: 10px solid #1F5FBF; font: 700 30px/1.3 Inter, sans-serif; color: #111418; }
+    .l-chip small { display: block; font: 500 28px/1.35 Inter, sans-serif; color: #5B6270; }
+    #l-c2 { border-left-color: #0F7B45; }
+    #l-c3 { border: 3px solid #0F7B45; border-left: 10px solid #0F7B45; background: #E7F4EC; color: #0F7B45; }
+    #l-c4 { border-left-color: #D9381E; }
+    #l-win { position: absolute; left: 720px; top: 110px; width: 1100px; height: 880px; border-radius: 18px; overflow: hidden; background: #FAFAF8; border: 2px solid #111418; box-shadow: 14px 14px 0 #111418; }
+    #l-bar { position: absolute; left: 0; right: 0; top: 0; height: 60px; padding: 0 22px; display: flex; align-items: center; gap: 12px; background: #FFFFFF; border-bottom: 2px solid #E3E5E8; font: 500 28px "JetBrains Mono", monospace; color: #3B414B; white-space: nowrap; z-index: 2; }
+    #l-bar i { width: 14px; height: 14px; border-radius: 50%; background: #D9381E; flex: none; }
+    #l-url { position: relative; flex: 1; height: 40px; }
+    #l-url span { position: absolute; left: 0; top: 0; line-height: 40px; }
+    #l-u1 { opacity: 0; }
+    #l-view { position: absolute; left: 0; right: 0; top: 60px; bottom: 0; overflow: hidden; }
+    #l-cam { position: absolute; left: 0; top: 0; width: 2880px; height: 4000px; transform-origin: 0 0; }
+    #l-cam img { position: absolute; left: 0; top: 0; width: 2880px; opacity: 0; }
+    #l-cam #l-p0 { opacity: 1; }
+    .l-hl { position: absolute; border-radius: 18px; border: 10px solid #1F5FBF; opacity: 0; }
+    #l-ring { position: absolute; left: 0; top: 0; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; border: 5px solid #D9381E; opacity: 0; z-index: 3; }
+    #l-cur { position: absolute; left: 0; top: 0; width: 56px; height: 56px; opacity: 0; z-index: 3; }
+  </style>
+  <div id="root" data-composition-id="ledger">
+    <div id="l-wrap" class="clip" data-start="0" data-duration="11.1">
+      <div id="l-kick">02 · LETTER LEDGER</div>
+      <div id="l-head">Every letter an office received.</div>
+      <div id="l-chips">
+        <!-- l-c1 text is set from the capture's own status line -->
+        <div class="l-chip" id="l-c1">Bob's inbox<small id="l-c1s">2 letter commits</small></div>
+        <div class="l-chip" id="l-c2">Live from QoreChain testnet</div>
+        <div class="l-chip" id="l-c3">Candidate link: “Yes — committed” ✓</div>
+        <div class="l-chip" id="l-c4">The letter itself stays sealed</div>
+      </div>
+      <div id="l-win">
+        <div id="l-bar"><i></i><div id="l-url"><span id="l-u0">recoseal.vercel.app/ledger</span><span id="l-u1">recoseal.vercel.app/ledger?office=qor1lcq…&amp;writer=qor1eqy…</span></div></div>
+        <div id="l-view">
+          <!-- Real captures of the live /ledger: bob's inbox, then the candidate status link (assets/cap/captured.json) -->
+          <div id="l-cam" data-layout-allow-overflow>
+            <img id="l-p0" src="assets/cap/ledger-0.png" alt="">
+            <img id="l-p1" src="assets/cap/ledger-1.png" alt="">
+            <div class="l-hl" id="l-h1"></div>
+            <div class="l-hl" id="l-h2"></div>
+            <div class="l-hl" id="l-h3"></div>
+          </div>
+        </div>
+        <div id="l-ring"></div>
+        <svg id="l-cur" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="#fff" stroke="#15161b" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const C = window.CAP.shots, L0 = C["ledger-0.png"], L1 = C["ledger-1.png"];
+    const VW = 1100, VH = 820;
+    const union = (...rs) => { const x0 = Math.min(...rs.map((r) => r[0])), y0 = Math.min(...rs.map((r) => r[1])); return [x0, y0, Math.max(...rs.map((r) => r[0] + r[2])) - x0, Math.max(...rs.map((r) => r[1] + r[3])) - y0]; };
+    const view = (shot, r, pad = 30, maxS = 1) => {
+      const [x, y, w, h] = r.map((v) => v * 2), p = pad * 2, s = Math.min(maxS, VW / (w + 2 * p), VH / (h + 2 * p));
+      return { x: Math.min(0, Math.max(VW - 2880 * s, VW / 2 - (x + w / 2) * s)), y: Math.min(0, Math.max(VH - shot.clip[3] * 2 * s, VH / 2 - (y + h / 2) * s)), scale: s };
+    };
+    const box = (sel, r, v, color, pad = 8) => tl.set(sel, { left: (r[0] - pad) * 2, top: (r[1] - pad) * 2, width: (r[2] + 2 * pad) * 2, height: (r[3] + 2 * pad) * 2, borderColor: color, borderWidth: 5 / v.scale }, 0);
+    // The chip says what the page's own status line says ("2 letter commits from 1 writer, …").
+    document.getElementById("l-c1s").textContent = String(L0.text.status).split(",")[0];
+    const A = L0.rects, rows = A["#rows"], tbl = A["#ledgerTable"];
+    const vAll = view(L0, union(A["#res-h"], tbl), 24, 0.8);
+    const vLeft = view(L0, [tbl[0], tbl[1], 680, tbl[3]], 16, 0.85); // #, time, block, committed by
+    const vRight = view(L0, [tbl[0] + tbl[2] - 680, tbl[1], 680, tbl[3]], 16, 0.85); // commitment, signature, tx
+    const vLive = view(L0, union(A["#res-h"], A["#status"]), 24, 0.85);
+    const vVerdict = view(L1, L1.rects["#verdict"], 30, 0.9);
+    box("#l-h1", rows, vLeft, "#1F5FBF", 4);
+    box("#l-h2", A["#liveTag"], vLive, "#0F7B45", 6);
+    box("#l-h3", L1.rects["#verdict"], vVerdict, "#0F7B45");
+
+    tl.set("#l-cam", vAll, 0);
+    tl.fromTo("#l-wrap", { x: 260, opacity: 0, filter: "blur(14px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0);
+    tl.fromTo("#l-c1", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 0.6);
+    // "lists every letter an office has received": the two rows, oldest is #1, then pan across to commitment, signature, tx.
+    tl.to("#l-cam", { ...vLeft, duration: 0.8, ease: "power3.inOut" }, 1.0);
+    tl.fromTo("#l-h1", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.6);
+    tl.to("#l-cam", { ...vRight, duration: 1.9, ease: "sine.inOut" }, 2.0);
+    tl.to("#l-h1", { opacity: 0, duration: 0.25 }, 3.7);
+    // "live from the chain"
+    tl.to("#l-cam", { ...vLive, duration: 0.6, ease: "power3.inOut" }, 3.75);
+    tl.fromTo("#l-h2", { opacity: 0, scale: 1.1 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 4.1);
+    tl.fromTo("#l-c2", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 4.1);
+    tl.to("#l-h2", { opacity: 0, duration: 0.25 }, 5.6);
+    // "A candidate gets a link": the status link opens, then its verdict.
+    tl.set("#l-cur", { x: 700, y: -20 }, 5.2);
+    tl.to("#l-cur", { x: 500, y: 26, opacity: 1, duration: 0.4, ease: "power2.inOut" }, 5.5);
+    tl.fromTo("#l-ring", { x: 506, y: 30, scale: 0.4, opacity: 1 }, { x: 506, y: 30, scale: 4.5, opacity: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, 5.9);
+    tl.set("#l-u0", { opacity: 0 }, 6.0); tl.set("#l-u1", { opacity: 1 }, 6.0);
+    tl.set("#l-p1", { opacity: 1 }, 6.0); tl.set("#l-p0", { opacity: 0 }, 6.0);
+    tl.set("#l-cam", { ...vVerdict, scale: vVerdict.scale * 0.97 }, 6.0);
+    tl.to("#l-cam", { ...vVerdict, duration: 0.6, ease: "power2.out" }, 6.0);
+    tl.to("#l-cur", { opacity: 0, duration: 0.25 }, 6.3);
+    tl.fromTo("#l-h3", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 6.8);
+    tl.fromTo("#l-c3", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 6.8);
+    // "without ever seeing it"
+    tl.fromTo("#l-c4", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 9.35);
+    tl.to("#l-cam", { x: vVerdict.x - 14, duration: 2.8, ease: "none" }, 7.3);
+    tl.to("#l-wrap", { x: -260, opacity: 0, filter: "blur(14px)", duration: 0.3, ease: "power3.in" }, 10.78);
+    window.__timelines["ledger"] = tl;
+  </script>
+</template>

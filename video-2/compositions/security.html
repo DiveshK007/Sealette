@@ -1,0 +1,94 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #111418; overflow: hidden; }
+    #p-wrap { position: absolute; inset: 0; }
+    #p-kick { position: absolute; left: 120px; top: 140px; font: 600 28px "JetBrains Mono", monospace; letter-spacing: .12em; color: #D9381E; }
+    #p-head { position: absolute; left: 116px; top: 190px; width: 580px; font: 700 72px/1.04 "Space Grotesk", sans-serif; letter-spacing: -.02em; }
+    #p-chips { position: absolute; left: 120px; top: 450px; width: 560px; display: flex; flex-direction: column; gap: 16px; }
+    .p-chip { opacity: 0; padding: 12px 20px; border-radius: 14px; background: #FFFFFF; border: 2px solid #E3E5E8; border-left: 10px solid #0F7B45; font: 700 28px/1.3 "JetBrains Mono", monospace; color: #111418; }
+    .p-chip small { display: block; font: 700 30px/1.3 "JetBrains Mono", monospace; color: #0F7B45; }
+    .p-chip.b { border-left-color: #1F5FBF; font: 700 30px/1.3 Inter, sans-serif; }
+    .p-chip.b small { font: 500 28px/1.35 Inter, sans-serif; color: #5B6270; }
+    #p-win { position: absolute; left: 720px; top: 110px; width: 1100px; height: 880px; border-radius: 18px; overflow: hidden; background: #FAFAF8; border: 2px solid #111418; box-shadow: 14px 14px 0 #111418; }
+    #p-bar { position: absolute; left: 0; right: 0; top: 0; height: 60px; padding: 0 22px; display: flex; align-items: center; gap: 12px; background: #FFFFFF; border-bottom: 2px solid #E3E5E8; font: 500 28px "JetBrains Mono", monospace; color: #3B414B; white-space: nowrap; z-index: 2; }
+    #p-bar i { width: 14px; height: 14px; border-radius: 50%; background: #D9381E; flex: none; }
+    #p-url { position: relative; flex: 1; height: 40px; }
+    #p-url span { position: absolute; left: 0; top: 0; line-height: 40px; opacity: 0; }
+    #p-url #p-u0 { opacity: 1; }
+    #p-view { position: absolute; left: 0; right: 0; top: 60px; bottom: 0; overflow: hidden; }
+    .p-cam { position: absolute; left: 0; top: 0; width: 2880px; height: 3000px; transform-origin: 0 0; opacity: 0; }
+    .p-cam img { position: absolute; left: 0; top: 0; width: 2880px; }
+    #p-cam0 { opacity: 1; }
+    .p-hl { position: absolute; border-radius: 18px; border: 10px solid #0F7B45; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="security">
+    <div id="p-wrap" class="clip" data-start="0" data-duration="9.8">
+      <div id="p-kick">04 · POLICY, READ LIVE</div>
+      <div id="p-head">Hybrid signatures: required.</div>
+      <div id="p-chips">
+        <!-- values set from the live read in the capture (captured.json proof-policy.png text.policy) -->
+        <div class="p-chip" id="p-c1">hybrid_signature_mode_name<small id="p-v1">required</small></div>
+        <div class="p-chip" id="p-c2">allow_classical_fallback<small id="p-v2">false</small></div>
+        <div class="p-chip b" id="p-c3">Strict content policy<small>this site + 2 testnet API nodes</small></div>
+        <div class="p-chip b" id="p-c4">Trusted Types<small>no string becomes HTML or code</small></div>
+      </div>
+      <div id="p-win">
+        <div id="p-bar"><i></i><div id="p-url"><span id="p-u0">recoseal.vercel.app/proof#policy</span><span id="p-u1">recoseal.vercel.app/security</span></div></div>
+        <div id="p-view">
+          <!-- Real captures of the live site: /proof#policy (values read from the chain), the top of /security, its browser section -->
+          <div class="p-cam" id="p-cam0" data-layout-allow-overflow><img src="assets/cap/proof-policy.png" alt=""><div class="p-hl" id="p-h1"></div><div class="p-hl" id="p-h2"></div></div>
+          <div class="p-cam" id="p-cam1" data-layout-allow-overflow><img src="assets/cap/security-top.png" alt=""></div>
+          <div class="p-cam" id="p-cam2" data-layout-allow-overflow><img src="assets/cap/security-browser.png" alt=""><div class="p-hl" id="p-h3"></div><div class="p-hl" id="p-h4"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const C = window.CAP.shots, PP = C["proof-policy.png"], ST = C["security-top.png"], SB = C["security-browser.png"];
+    const VW = 1100, VH = 820;
+    const union = (...rs) => { const x0 = Math.min(...rs.map((r) => r[0])), y0 = Math.min(...rs.map((r) => r[1])); return [x0, y0, Math.max(...rs.map((r) => r[0] + r[2])) - x0, Math.max(...rs.map((r) => r[1] + r[3])) - y0]; };
+    const view = (shot, r, pad = 30, maxS = 1) => {
+      const [x, y, w, h] = r.map((v) => v * 2), p = pad * 2, s = Math.min(maxS, VW / (w + 2 * p), VH / (h + 2 * p));
+      return { x: Math.min(0, Math.max(VW - 2880 * s, VW / 2 - (x + w / 2) * s)), y: Math.min(0, Math.max(VH - shot.clip[3] * 2 * s, VH / 2 - (y + h / 2) * s)), scale: s };
+    };
+    const box = (sel, r, v, color, pad = 8) => tl.set(sel, { left: (r[0] - pad) * 2, top: (r[1] - pad) * 2, width: (r[2] + 2 * pad) * 2, height: (r[3] + 2 * pad) * 2, borderColor: color, borderWidth: 5 / v.scale }, 0);
+    // The chips carry the values exactly as the live read showed them.
+    document.getElementById("p-v1").textContent = PP.text.policy.hybrid_signature_mode_name;
+    document.getElementById("p-v2").textContent = PP.text.policy.allow_classical_fallback;
+    const A = PP.rects, B = SB.rects, cap = (k) => B[`[data-cap="${k}"]`];
+    const pol = union(A["#policy-h"], A["#cap-p-fb"]), vPol = view(PP, [pol[0], pol[1], 760, pol[3]], 20, 0.85); // name + value columns
+    const vTop = view(ST, [0, 0, 1440, 900], 0, 1);
+    const vCsp = view(SB, union(B["#browser-h"], cap("csp"), cap("tt")), 16, 0.9);
+    const vTT = view(SB, cap("tt"), 30, 0.9);
+    const cut = (r) => [r[0], r[1], 744, r[3]]; // boxes end at the framed edge
+    box("#p-h1", cut(A["#cap-p-hyb"]), vPol, "#0F7B45", 6);
+    box("#p-h2", cut(A["#cap-p-fb"]), vPol, "#0F7B45", 6);
+    box("#p-h3", cap("csp"), vCsp, "#1F5FBF");
+    box("#p-h4", cap("tt"), vTT, "#1F5FBF");
+
+    tl.set("#p-cam0", vPol, 0); tl.set("#p-cam1", vTop, 0); tl.set("#p-cam2", vCsp, 0);
+    tl.fromTo("#p-wrap", { x: 260, opacity: 0, filter: "blur(14px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0);
+    tl.to("#p-cam0", { scale: vPol.scale * 1.025, duration: 4, ease: "none" }, 0.3);
+    // "The chain's own policy says hybrid signatures are required."
+    tl.fromTo("#p-h1", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 1.4);
+    tl.fromTo("#p-c1", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 1.5);
+    tl.fromTo("#p-h2", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 2.5);
+    tl.fromTo("#p-c2", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 2.6);
+    // "And the site runs under a strict content policy": /security, then its browser trust model.
+    tl.set("#p-u0", { opacity: 0 }, 4.35); tl.set("#p-u1", { opacity: 1 }, 4.35);
+    tl.set("#p-cam0", { opacity: 0 }, 4.35); tl.set("#p-cam1", { opacity: 1 }, 4.35);
+    tl.fromTo("#p-cam1", { y: 0 }, { y: -40, duration: 1.0, ease: "none" }, 4.35);
+    tl.set("#p-cam1", { opacity: 0 }, 5.35); tl.set("#p-cam2", { opacity: 1 }, 5.35);
+    tl.fromTo("#p-cam2", { y: vCsp.y + 60 }, { y: vCsp.y, duration: 0.45, ease: "power3.out" }, 5.35);
+    tl.fromTo("#p-h3", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 5.7);
+    tl.fromTo("#p-c3", { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: "power2.out" }, 5.6);
+    // "with Trusted Types."
+    tl.to("#p-h3", { opacity: 0, duration: 0.2 }, 7.1);
+    tl.to("#p-cam2", { ...vTT, duration: 0.5, ease: "power3.inOut" }, 7.1);
+    tl.fromTo("#p-h4", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, 7.45);
+    tl.fromTo("#p-c4", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 7.3);
+    tl.to("#p-wrap", { x: -260, opacity: 0, filter: "blur(14px)", duration: 0.3, ease: "power3.in" }, 9.48);
+    window.__timelines["security"] = tl;
+  </script>
+</template>

@@ -25,3 +25,7 @@ video-whatsnew/renders/
 video-whatsnew/vertical/.hyperframes/
 video-whatsnew/vertical/renders/
 docs/media/whatsnew/*.mp4
+video-2/.hyperframes/
+video-2/renders/
+docs/media/sealette-2/*.mp4
+video-2/assets/cap/
