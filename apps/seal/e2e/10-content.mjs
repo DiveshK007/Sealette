@@ -97,7 +97,17 @@ export default async (t) => {
 
   // /judges: both commits, the ledger and the live policy, six steps at most.
   await t.go("/judges");
-  t.check(await t.js(hasLink(".jsteps a", explorer(v1.tx))) && await t.js(hasLink(".jsteps a", explorer(v2.tx))), "content /judges: step 01 links both commits on testnet");
+  t.check(await t.js(hasLink("#proof-table a", explorer(v1.tx))) && await t.js(hasLink("#proof-table a", explorer(v2.tx))), "content /judges: the proof table links both commits on testnet");
+  // One proof table: /judges and /proof render the same rows, keyless rows first, each with a verdict pill.
+  const ptRows = `JSON.stringify([...document.querySelectorAll("#proof-table tbody tr:not(.pt-group)")].map((r) => [...r.cells].map((c) => c.textContent.trim())))`;
+  const judgesRows = JSON.parse(await t.js(ptRows));
+  t.check(judgesRows.length === 17 && judgesRows[0][1] === "cd apps/seal && npm ci && npm test" && judgesRows[1][3].startsWith("MATCH") && judgesRows[2][3].startsWith("REFUSED"),
+    `content /judges: proof table has 17 rows, keyless path first (${judgesRows.length})`);
+  t.check(await t.js(`[...document.querySelectorAll("#proof-table tbody tr:not(.pt-group)")].every((r) => /^res-(MATCH|REFUSED|SUCCESS)$/.test(r.cells[3].querySelector("span")?.className ?? ""))`),
+    "content /judges: every proof-table row ends in MATCH, REFUSED or SUCCESS");
+  await t.go("/proof");
+  t.check(JSON.stringify(JSON.parse(await t.js(ptRows))) === JSON.stringify(judgesRows), "content /proof: shows the same proof table as /judges");
+  await t.go("/judges");
   t.check(await t.js(hasLink("a", ledger)), "content /judges: links the office's letter ledger");
   t.check(await t.js(hasLink("a", `${t.BASE}/proof#policy`)), "content /judges: points to the live network policy");
   t.check(await t.js(`document.querySelectorAll(".jsteps > li").length`) <= 6, "content /judges: still six steps at most");
