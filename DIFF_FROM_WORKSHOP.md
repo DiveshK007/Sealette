@@ -9,7 +9,7 @@ The public name of this project is Sealette. It was formerly called RecoSeal. Th
 | File | Change |
 | --- | --- |
 | `apps/seal/seal.mjs` | Two lines at the bottom: export the account helpers, and run the CLI only when the file is executed. Marked in the file. |
-| `apps/seal/package.json` | Name, description, and scripts (`test`, `recoseal`, `verify`, `build:web`). Dependencies are the workshop pins. |
+| `apps/seal/package.json` | Name, description, and scripts (`test`, `recoseal`, `verify`, `build:web`, `e2e`). Dependencies are the workshop pins. |
 | `apps/seal/README.md` | The workshop readme, kept. |
 
 `package-lock.json` is the install of those pins.
@@ -24,12 +24,12 @@ The public name of this project is Sealette. It was formerly called RecoSeal. Th
 | `apps/seal/verify-public.mjs` | No-key re-check of the recorded tx and keys on public REST. v1 letter matches. `--salt` checks a v2 commitment. |
 | `apps/seal/verify-public.test.mjs` | The public REST path against the recorded unsalted commit, plus a swapped-letter refusal. |
 | `apps/seal/web-entry.mjs` | Browser bundle entry for the same QoreSeal package. |
-| `apps/web/` | `/`, `/use`, `/proof`, `/judges`. Local salted demo labelled not on chain. Live verify of the v1 tx. `/use` seals to on-chain keys and opens with a key file. |
+| `apps/web/` | `/`, `/use`, `/ledger`, `/guide`, `/proof`, `/security`, `/judges`. Local salted demo labelled not on chain. Live verify of the v1 tx, and of the salted v2 tx with its published salt. `/use` seals to on-chain keys and opens with a key file; `/ledger` lists commits read live from testnet. |
 | `apps/seal/e2e-web.mjs` | Headless-Chrome test of the site under the production CSP, testnet API stubbed. Runs in CI. |
 | `scripts/build-proof.mjs` | Run logs → `PROOF.md` table and `apps/web/proof.json`. Hashes are taken from the logs. |
 | `scripts/check-kits.mjs` | CI stand-in that the two kit names are in `package.json`. Not the fest checker. |
 | `scripts/demo.sh` | The workshop command list, then the letter hook. |
-| `evidence/` | The real diana run. M2 is unsalted v1. |
+| `evidence/` | The real diana runs. M1 is the workshop path, M2 is unsalted v1 (2 Dec, judged), M3 is salted v2 with three readers (3 Dec, after the deadline). |
 | `PROOF.md`, `JUDGE.md`, `SPEC.md`, `docs/THREAT.md` | What was run, how to re-check, what the hash does and does not hide. |
 
 ## Behavior the workshop does not have
@@ -37,7 +37,7 @@ The public name of this project is Sealette. It was formerly called RecoSeal. Th
 1. A named letter (writer, office) instead of a free-form note.
 2. A public hash commit in a transfer memo, writer → office, prefix `recoseal-letter-v1`.
 3. Refusal when a second letter is opened against that commit.
-4. A salted commitment so the public hash is not the letter, with the salt only in the ciphertext. The recorded chain tx does not use this yet.
+4. A salted commitment so the public hash is not the letter, with the salt only in the ciphertext. The judged chain tx (M2, 2 Dec) is unsalted v1. A salted v2 tx with three readers was sent on 3 Dec, after the deadline (M3, `A4F28EEA…`, `PROOF.md`).
 5. A verifier that still accepts the unsalted recording.
 6. (3 Dec) One letter to several readers with roles (office, candidate, recovery key), a `commit` step for letters sealed on the website, and a decrypt-only key export for opening in the browser.
 

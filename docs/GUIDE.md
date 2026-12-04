@@ -12,7 +12,7 @@ Jump to: [Office](#office) · [Writer](#writer) · [Candidate](#candidate) · [V
 
 You publish a key. Writers seal letters to it. Only you (and readers the writer adds) can open them.
 
-1. **Install the CLI.** Needs Node.js 20 or newer.
+1. **Install the CLI.** Needs Node.js 20.19 or newer (the pinned crypto packages require it).
    ```sh
    git clone https://github.com/DiveshK007/Sealette
    cd Sealette/apps/seal
@@ -23,7 +23,7 @@ You publish a key. Writers seal letters to it. Only you (and readers the writer 
    node seal.mjs init <name>
    node seal.mjs whoami
    ```
-   Copy your `qor1` address. Open the [QoreChain faucet](https://dashboard.qorechain.io/faucet), sign in and paste the `qor1` (not an `0x` address). It sends 100 test QOR once per account per 24 hours. Test QOR has no value. Your keys stay in `~/.config/qday-w3/` and are never printed.
+   Copy your `qor1` address. Open the [QoreChain faucet](https://dashboard.qorechain.io/faucet), sign in and paste the `qor1` (not an `0x` address). The recorded run started from 100 test QOR from it. Test QOR has no value. Your keys stay in `~/.config/qday-w3/` and are never printed.
 3. **Register your keys.**
    ```sh
    node seal.mjs register <name>
@@ -32,7 +32,7 @@ You publish a key. Writers seal letters to it. Only you (and readers the writer 
    <!-- verify: use-readiness --> Or type your `qor1` in the *Office* field of [Seal to a real office](https://recoseal.vercel.app/use#seal-real) and leave the field: a line shows whether your keys are on chain. Choose your card under *Recipient cards* and the line checks it too.
 4. **Publish your card.** Send `apps/seal/cards/<name>.json` to writers, or put it on your website. It is public: public keys and signatures, no secrets. Writers check it against the chain before they seal, and a card that does not match is refused.
 5. **Give writers your `qor1`.** Writers seal to this address and commit to it. Put it next to your card.
-6. **Watch for letters.** <!-- verify: ledger --> Open `/ledger?office=<your qor1>`: it lists every Sealette commit to your address. Example: [the demo office](https://recoseal.vercel.app/ledger?office=qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d).
+6. **Watch for letters.** <!-- verify: ledger --> Open `/ledger?office=<your qor1>`: it lists the Sealette commits to your address, newest first, and says if older history was not read. Example: [the demo office](https://recoseal.vercel.app/ledger?office=qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d).
    ```sh
    node recoseal.mjs inbox <name>         # oldest is #1; add --all for older ones
    ```
@@ -65,7 +65,7 @@ You publish a key. Writers seal letters to it. Only you (and readers the writer 
 
 You seal a letter to the office and commit its hash on chain. You can do it in the browser or with the CLI. The browser never holds a signing key.
 
-1. **Install the CLI.** Needs Node.js 20 or newer. You need it to seal or commit with the CLI. Sealing in the browser needs no account. If you also commit with QoreX (step 6), the wallet's own account signs: skip steps 1 and 2.
+1. **Install the CLI.** Needs Node.js 20.19 or newer (the pinned crypto packages require it). You need it to seal or commit with the CLI. Sealing in the browser needs no account. If you also commit with QoreX (step 6), the wallet's own account signs: skip steps 1 and 2.
    ```sh
    git clone https://github.com/DiveshK007/Sealette
    cd Sealette/apps/seal
@@ -149,7 +149,7 @@ Anyone. The commit is a public transaction: writer address, office address, time
 No. Testnet `qorechain-diana` only.
 
 **What does it cost?**
-Only test QOR, which has no value; the faucet gives 100 per account per day. A commit is a 1 uqor transfer plus a fee: the two recorded commits paid 17,404 and 17,397 uqor (about 0.017 test QOR). Registering keys is two more transactions, one per key; each key rotation is one more.
+Only test QOR, which has no value; the recorded run started from 100 test QOR from the faucet. A commit is a 1 uqor transfer plus a network fee. Registering keys is two more transactions, one per key; each key rotation is one more.
 
 **Should I open letters in the browser?**
 [Use it](https://recoseal.vercel.app/use) reads your key file in the tab and never sends it. But trusting the page means trusting whoever deploys it. For letters that matter, open with the CLI. More in [THREAT.md](THREAT.md) <!-- verify: security --> and on [Security](https://recoseal.vercel.app/security).

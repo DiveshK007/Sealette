@@ -9,11 +9,11 @@ Writer (alice, CLI)                     Chain: qorechain-diana                Of
   read office KEM key + card  <-------  GET /qorechain/pqc/v1/kem/<qor1>
   verify card (ML-DSA-87 + secp256k1)   MsgRegisterKEMKey / PQ key (office)
   seal(letter) purpose=recoseal-letter-v1
-  h = sha256(letter)
+  h = sha256(salt || letter)   (v1 judged tx: sha256(letter))
   MsgSend 1 uqor -> office  ---------->  tx memo "recoseal-letter-v1:<h>"
   envelope (.qoreseal, off chain) ------------------------------------------>  open(envelope)
                                          GET /cosmos/tx/v1beta1/txs/<hash> <-- read memo, check writer->office
-                                                                               sha256(plaintext) == h ? MATCH : REFUSED
+                                                                               sha256(salt || letter) == h ? MATCH : REFUSED   (v1: sha256(letter))
 ```
 
 | On chain | Off chain |

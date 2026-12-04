@@ -62,7 +62,7 @@ fetch("/proof.json").then((r) => (r.ok ? r.json() : Promise.reject())).then((p) 
 const loadSample = (f, c = proof.commit, salt = "") => {
   if (c) $("vtx").value = c.tx;
   $("vsalt").value = salt;
-  return fetch(`/samples/${f}`).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => ($("vletter").value = t)).catch(() => say("vlog", "bad", "sample not published yet"));
+  return fetch(`/samples/${f}`).then((r) => (r.ok ? r.text() : Promise.reject())).then((t) => ($("vletter").value = t)).catch(() => say("vlog", "bad", "could not load the sample letter — click again to retry"));
 };
 $("loadSample").onclick = () => loadSample("letter.txt");
 $("loadSwapped").onclick = () => loadSample("swapped.txt");

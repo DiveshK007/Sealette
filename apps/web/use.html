@@ -34,7 +34,7 @@
   <section class="page-head">
     <p class="eyebrow">Real keys · QoreChain testnet</p>
     <h1>Use it with real keys.</h1>
-    <p class="lede">Seal a letter to an office's key on chain, then open it with your own key file. Both happen in this tab. The page can only talk to the testnet API, and signing the commit stays in the CLI.</p>
+    <p class="lede">Seal a letter to an office's key on chain, then open it with your own key file. Both happen in this tab. The page can only talk to this site and the testnet API, and it never signs: the commit is signed by the CLI or, experimentally, by the QoreX wallet.</p>
   </section>
 
   <section id="seal-real" class="split">
@@ -43,7 +43,7 @@
       <h2>Seal to a real office</h2>
       <p>Your browser reads each recipient's ML-KEM-1024 key from <code>/qorechain/pqc/v1/kem</code> and checks their recipient card against the ML-DSA-87 key on chain. Cards come from this site or from a file the office sent you (<code>cards/&lt;name&gt;.json</code> from <code>seal.mjs register</code>); a card that doesn't match the chain is refused. If every recipient has a card it seals hybrid (ML-KEM-1024 + X25519). Otherwise it seals with ML-KEM-1024 only and says so.</p>
       <p>Add the candidate as a reader, and an institution recovery key so a lost office key doesn't lose the letter. Every reader opens the same envelope. When you leave a field, each address gets a line: its keys on chain and its card, so you know before sealing.</p>
-      <p>Then commit the hash. With the <strong>QoreX</strong> wallet switched to testnet (diana), press <em>Commit with QoreX</em>: the wallet shows the transfer and memo, adds the ML-DSA-87 signature itself and sends it. The page never holds a key. Experimental: built from the QoreX dApp guide (extension 0.4.6), not yet tried with a real wallet. Or commit from the CLI:</p>
+      <p>Then commit the hash. With the <strong>QoreX</strong> wallet switched to testnet (diana), press <em>Commit with QoreX</em>: the wallet shows the transfer and memo, adds the ML-DSA-87 signature itself and sends it. The page never holds a signing key. Experimental: built from the QoreX dApp guide (extension 0.4.6), not yet tried with a real wallet. Or commit from the CLI:</p>
       <pre class="term">node recoseal.mjs commit &lt;writer&gt; &lt;record.json&gt;</pre>
     </div>
     <div class="card panel">
@@ -95,7 +95,7 @@
     </div>
   </section>
 </main>
-<footer class="site-foot"><div class="wrap"><span>Testnet qorechain-diana only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo. MIT.</span><span>Sealette, formerly RecoSeal</span></div></footer>
+<footer class="site-foot"><div class="wrap"><span>Testnet qorechain-diana only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo (Apache-2.0). Sealette code: MIT.</span><span>Sealette, formerly RecoSeal</span></div></footer>
 <noscript><p class="wrap lede">This page needs JavaScript. The CLI does the same: see apps/seal in the GitHub repo.</p></noscript>
 <script type="module" src="/use.js"></script>
 </body>

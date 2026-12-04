@@ -15,12 +15,12 @@ A recommendation letter has three parties who don't trust each other's systems. 
 | Office keys on chain: ML-DSA-87 + ML-KEM-1024, bound by a signed recipient card | `PROOF.md` M1, `/proof` live rows |
 | Client-side sealing with QoreSeal 0.1.0 (ML-KEM-1024 + X25519), purpose and chain bound | `apps/seal/recoseal.mjs`, `letter.test.mjs` |
 | Hash commit in a hybrid-signed (secp256k1 + ML-DSA-87) tx, writer → office | tx `0BC22963…`, block 11155919 (unsalted v1) |
-| Refusals: outsider can't open, one-bit tamper, wrong purpose, swapped letter | `evidence/m2-recoseal/run.txt` |
+| Refusals: outsider can't open, one-bit tamper, wrong purpose, swapped letter | `evidence/m2-recoseal/run.txt` (outsider, swapped letter, and wrong purpose: the `seal.mjs open bob` step, purpose `qday-note` ≠ `recoseal-letter-v1`, see `PROOF.md`); one-bit tamper: `evidence/m1-workshop/run.txt` (workshop note envelope) |
 | Salted v2 commitment so a short letter can't be guessed from the memo | tx `A4F28EEA…`, block 11218377, three readers (`PROOF.md` M3) |
 | One letter for the office, the candidate and a recovery key | `--also`, `--recovery`; home "Try it" |
 | Browser seal to on-chain keys and open with a decrypt-only key file | https://recoseal.vercel.app/use |
 | No-keys public verification | `apps/seal/verify-public.mjs`, `/judges` |
-| Letter ledger: every commit an office received or a writer sent, live; candidate status links; letters-owed checklist | https://recoseal.vercel.app/ledger, `recoseal.mjs inbox / history` |
+| Letter ledger: the Sealette commits an office received or a writer sent, read live, newest first (it says when older history was not read); candidate status links; letters-owed checklist | https://recoseal.vercel.app/ledger, `recoseal.mjs inbox / history` |
 | Open with just the envelope (commit found on chain by hash; earliest commit wins) | `/use`, `recoseal.mjs open <name> <envelope>` |
 | Get-started guide per role, public security page, Trusted Types | `/guide`, `/security`, `vercel.json` |
 | Browser test under the production CSP in CI (200+ checks) and browser/CLI parity tests | `apps/seal/e2e-web.mjs`, `apps/seal/e2e/`, `parity.test.mjs`, GitHub Actions |
@@ -30,8 +30,8 @@ A recommendation letter has three parties who don't trust each other's systems. 
 Each milestone ends with a public, checkable result: a testnet tx, a tagged release, or a live page.
 
 **M1: complete on testnet (month 1)**
-- Sign the commit from the browser with the QoreX wallet (its dApp guide documents hybrid `signAndBroadcast` and `signArbitrary` since extension 0.4.x), so `/use` no longer needs the CLI. Keep the CLI path.
-- Outside review of the key-file handling on `/use` (one internal review is done; its fixes are merged).
+- Sign the commit from the browser with the QoreX wallet (its dApp guide, qorechain-docs `docs/qorex/dapp-integration.md`, lists hybrid `signAndBroadcast` from extension 0.3.5 and `signArbitrary` with an ML-DSA-87 half from 0.4.0), so `/use` no longer needs the CLI. Keep the CLI path.
+- Outside review of the key-file handling on `/use` (internal agent reviews are done: the 3 Dec `/use` review and the 4 Dec 2.0 review round; their fixes are merged, see `docs/decisions.md`).
 - Done when: a v2 commit sent from the browser through QoreX, verified on `/proof`, and a second, outside review of the key handling.
 
 **M2: usable by a real office (months 2–3)**

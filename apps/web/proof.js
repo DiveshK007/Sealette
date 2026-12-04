@@ -5,12 +5,12 @@ const $ = (id) => document.getElementById(id);
 const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
 const txLink = (hash) => h("a", { href: `https://explore.qore.network/tx/${hash}?network=testnet`, className: "mono", textContent: `${hash.slice(0, 12)}…` });
 const getJson = (p) => restGet(p).catch(() => { $("apiwarn").hidden = false; return null; });
-const pending = (msg, tag = "Not live yet") => h("p", {}, h("span", { className: "tag pending", textContent: tag }), ` ${msg}`);
+const pending = (msg, tag = "Not loaded") => h("p", {}, h("span", { className: "tag pending", textContent: tag }), ` ${msg}`);
 const reading = () => h("p", { className: "muted", textContent: "Reading the commit from testnet…" });
 $("commit").append(reading()); $("commitV2").append(reading());
 
 function stepsTable(steps) {
-  if (!steps.length) return pending("This run has not been recorded yet.");
+  if (!steps.length) return pending("Could not load this run from proof.json — reload, or read the run log in evidence/ in the repo.");
   return h("table", {},
     h("thead", {}, h("tr", {}, h("th", { textContent: "Step" }), h("th", { textContent: "Tx" }), h("th", { textContent: "Result" }))),
     h("tbody", {}, ...steps.map((s) => h("tr", {},
@@ -56,19 +56,19 @@ async function renderCommit(el, c, v2) {
       : "Commit matches the recorded unsalted v1 run: hybrid-signed writer → office, sha256(letter) in the memo." }));
 }
 // Commit reads start before the address reads below, not after them.
-if (!p.commit) $("commit").replaceChildren(pending("No letter commit recorded yet."));
+if (!p.commit) $("commit").replaceChildren(pending("Could not load the letter commit from proof.json — reload, or see evidence/m2-recoseal/run.txt in the repo."));
 else renderCommit($("commit"), p.commit, false);
 $("v2-card").hidden = !p.commitV2;
 if (p.commitV2) renderCommit($("commitV2"), p.commitV2, true);
 
 const roles = { alice: "writer (alice)", bob: "office (bob)", eve: "outsider (eve)", candidate: "candidate (reader)", recovery: "recovery key" };
 const entries = Object.entries(p.addresses ?? {});
-if (!entries.length) $("addrs").append(h("tr", {}, h("td", { colSpan: 4 }, pending("Addresses appear after the first recorded run."))));
+if (!entries.length) $("addrs").append(h("tr", {}, h("td", { colSpan: 4 }, pending("Could not load the addresses from proof.json — reload to try again."))));
 for (const [name, addr] of entries) {
   const yes = (ok, extra = "") => h("span", { className: ok ? "res-SUCCESS" : "res-OK", textContent: ok ? `yes${extra}` : "none" });
   const row = h("tr", {}, h("td", { textContent: roles[name] ?? name }), h("td", { className: "mono", textContent: addr }), h("td", { textContent: "…" }), h("td", { textContent: "…" }));
   $("addrs").append(row);
   const [pq, kem] = await Promise.all([getJson(`/qorechain/pqc/v1/account/${addr}`), getJson(`/qorechain/pqc/v1/kem/${addr}`)]);
-  row.cells[2].replaceChildren(yes(!!pq?.account?.public_key));
-  row.cells[3].replaceChildren(yes(kem?.found === true, kem?.key?.registered_height ? ` · block ${kem.key.registered_height}` : ""));
+  row.cells[2].replaceChildren(pq ? yes(!!pq.account?.public_key) : "?");
+  row.cells[3].replaceChildren(kem ? yes(kem.found === true, kem.key?.registered_height ? ` · block ${kem.key.registered_height}` : "") : "?");
 }
