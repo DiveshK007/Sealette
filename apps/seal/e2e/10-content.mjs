@@ -25,6 +25,9 @@ export default async (t) => {
   t.check(await t.js(`[...document.querySelectorAll(".record .readers li")].map((li) => li.textContent).join("|")`) === "Office MATCH|Candidate MATCH|Recovery key MATCH",
     "content /: hero lists office, candidate and recovery key, each MATCH");
   t.check(await t.js(`[...document.querySelectorAll('a[href*="explore.qore.network"]')].every((a) => a.search === "?network=testnet")`), "content /: every explorer link opens testnet");
+  t.check(await t.js(`(() => { const dd = [...document.querySelectorAll(".record dt")].find((d) => d.textContent === "Purpose")?.nextElementSibling;
+    return dd?.querySelector(".mono")?.textContent === "recoseal-letter-v1" && !!dd.querySelector(".kv-note")?.textContent.includes("salted v2"); })()`),
+    "content /: hero Purpose keeps recoseal-letter-v1 and notes that this commit is salted v2");
   const band = await t.js(`document.querySelector(".ledger").textContent`);
   t.check(band.includes("salted v2") && band.includes("3 readers") && band.includes("11,218,377"), "content /: proof band has the salted v2 row");
   t.check(await t.js(hasLink(".ledger a", ledger)), "content /: proof band links the letter ledger");
@@ -47,7 +50,20 @@ export default async (t) => {
   }
   t.routes.splice(t.routes.indexOf(fake), 1);
 
+  // Record the order of API reads, and every text the v1 card shows, from the first moment of the page.
+  const seen = [], rec = (u) => { seen.push(u.pathname); return null; };
+  t.routes.unshift(rec);
+  const { identifier } = await t.cdp("Page.addScriptToEvaluateOnNewDocument", { source:
+    `window.__commitText=[];new MutationObserver(()=>{const s=document.getElementById("commit")?.textContent;if(s&&__commitText.at(-1)!==s)__commitText.push(s)}).observe(document,{childList:true,subtree:true,characterData:true})` });
   await t.go("/proof");
+  await t.cdp("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+  if (await t.until(`document.querySelectorAll(".commit-body .verdict").length === 2 && ![...document.querySelectorAll("#addrs td")].some((td) => td.textContent === "…")`, "proof commits and addresses read")) {
+    t.check(await t.js(`document.querySelectorAll("#commit .verdict.ok, #commitV2 .verdict.ok").length === 2`), "content /proof (API up): both commit cards are green");
+    const firstTx = seen.findIndex((x) => x.startsWith("/cosmos/tx/v1beta1/txs/")), lastAddr = seen.findLastIndex((x) => /^\/qorechain\/pqc\/v1\/(account|kem)\//.test(x));
+    t.check(firstTx >= 0 && firstTx < lastAddr, `content /proof: commit reads start before the address reads finish (tx read #${firstTx}, last address read #${lastAddr})`);
+    t.check((await t.js("window.__commitText"))?.[0] === "Reading the commit from testnet…", "content /proof: the v1 card says it is reading the commit before the verdict");
+  }
+  t.routes.splice(t.routes.indexOf(rec), 1);
   if (await t.until(`document.querySelector('#policy [data-k="height"]').textContent === "11218800"`, "policy read")) {
     const v = await t.js(policyValues);
     t.check(v.hybrid_signature_mode_name === "required" && v.allow_classical_fallback === "false" && v.pqc_primary === "true" && v.min_security_level === "5"
@@ -71,6 +87,9 @@ export default async (t) => {
     t.check(await t.js(`!document.getElementById("apiwarn").hidden`), "content /proof (API down): the API banner shows");
     t.check(Object.values(await t.js(policyValues)).every((x) => x === "?"), "content /proof (API down): every policy value reads ?");
   }
+  if (await t.until(`["commit", "commitV2"].every((id) => document.getElementById(id).textContent.includes("Could not read this tx from the testnet API just now"))`, "commit pending notes (API down)"))
+    t.check(await t.js(`!document.querySelector(".commit-body .verdict.bad") && ![...document.querySelectorAll(".commit-body")].some((e) => e.textContent.includes("does not match"))`),
+      "content /proof (API down): neither commit card turns red; each shows the could-not-read note");
   t.setApiUp(true);
 
   // /judges: both commits, the ledger and the live policy, six steps at most.

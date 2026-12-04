@@ -11,15 +11,15 @@ import { sealToAddresses } from "@qorechain/qoreseal/network";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { load, sendTx, readCard, getJson, REST, CHAIN_ID, EXPLORER, c } from "./seal.mjs";
-import { PURPOSE, sha256hex, memoFor, frameLetter, parsePayload, commitmentFor, newSalt, parseSealArgs, openKeyJson, commitFacts, QOR1, earliestFirst, pickCommit, listCommitsWith } from "./letter.mjs";
+import { load, sendTx, readCard, REST, CHAIN_ID, EXPLORER, c } from "./seal.mjs";
+import { PURPOSE, sha256hex, memoFor, frameLetter, parsePayload, commitmentFor, newSalt, parseSealArgs, openKeyJson, commitFacts, isQor1, earliestFirst, pickCommit, listCommitsWith, printable, printableLines, parsePrintable } from "./letter.mjs";
 
 const LETTERS = path.join(path.dirname(new URL(import.meta.url).pathname), "letters");
 
 const CARDS = path.join(path.dirname(new URL(import.meta.url).pathname), "cards");
 // A recipient is a local account name or a qor1 address. Its card comes from cards/ (by name, or by matching address).
 function recipient(role, who) {
-  const address = who.startsWith("qor1") ? who : load(who).address;
+  const address = addressOf(who);
   let card = who.startsWith("qor1") ? null : readCard(who);
   if (!card && fs.existsSync(CARDS)) {
     for (const f of fs.readdirSync(CARDS).filter((x) => x.endsWith(".json"))) {
@@ -57,23 +57,45 @@ async function sealLetter(writer, office, letterFile, commitTx, extra = []) {
   return { hash, record, recFile };
 }
 
+// Public REST answer as {ok, body}; the body is kept on errors (pruned history says "lowest height is N" in a 500).
+// Every string in it is made printable: chain data is printed and must not carry terminal codes.
+async function rest(p) {
+  const r = await fetch(`${REST}${p}`);
+  const text = await r.text();
+  let body = {};
+  try { body = parsePrintable(text); } catch { /* not JSON: keep {} */ }
+  return { ok: r.ok, body };
+}
+
 // Read the commit from public REST: one hybrid-signed MsgSend writer -> office with the hash in the memo.
 async function readCommit(record) {
-  const f = commitFacts(await getJson(`/cosmos/tx/v1beta1/txs/${record.commitTx}`));
+  if (!/^[0-9A-F]{64}$/i.test(record.commitTx)) throw new Error(`record commitTx is not a tx hash: ${record.commitTx}`);
+  checkAddress("record writer", record.writer);
+  const { ok, body } = await rest(`/cosmos/tx/v1beta1/txs/${record.commitTx}`);
+  const f = commitFacts(ok ? body : null);
   if (!f.ok) throw new Error(`commit tx ${record.commitTx} not found or failed`);
   if (!f.msgSend) throw new Error("commit tx is not a single MsgSend");
   if (!f.hybrid) throw new Error("commit tx has no ML-DSA-87 hybrid signature layer");
   if (f.from !== record.writer || f.to !== record.office) throw new Error(`commit tx is ${f.from} -> ${f.to}, not the record's writer -> office`);
   if (!f.hash) throw new Error(`commit memo is not ${PURPOSE}:<sha256>`);
-  return f;
+  return { ...f, tx: record.commitTx.toUpperCase() };
 }
 
-// A local account name or a qor1 address (checked: it goes into the search query).
-const addressOf = (who) => (QOR1.test(who ?? "") ? who : load(who).address);
+// Typed or read from a file: lower-case qor1 bech32 with a valid checksum (it goes into the search query).
+function checkAddress(what, a) {
+  if (!isQor1(a)) throw new Error(`${what} ${a}: not a valid qor1 address (checksum fails — check for a typo)`);
+  return a;
+}
+// A local account name or a qor1 address.
+const addressOf = (who) => (who?.startsWith("qor1") ? checkAddress("address", who) : load(who).address);
 
 const PAGES = 10, LIMIT = 50;
 // Every Sealette commit to an office or from a writer, oldest first (page loop in letter.mjs, tested offline).
-const listCommits = (who, maxPages = 1) => listCommitsWith(getJson, who, maxPages, LIMIT);
+const listCommits = (who, maxPages = 1) => listCommitsWith(rest, who, maxPages, LIMIT);
+// Rule 4, a partial read: what was not read, and where the read looked. Never call a partial result complete.
+const partial = (r) => r.more || r.prunedBelow != null;
+const unread = (r) => [r.more && "older transfers were not read", r.prunedBelow != null && `blocks below ${r.prunedBelow} are not served`].filter(Boolean).join(" and ");
+const within = (r, n) => [r.more && `among the newest ${n} transfers`, r.prunedBelow != null && `in blocks from ${r.prunedBelow} up`].filter(Boolean).join(" ");
 
 const utc = (t) => (t ? t.replace("T", " ").replace(/(\.\d+)?Z$/, " UTC") : "time unknown");
 
@@ -82,16 +104,28 @@ async function ledger(side, argv) {
   const who = argv.find((a) => a !== "--all");
   if (!who) throw new Error(`usage: node recoseal.mjs ${side === "office" ? "inbox <office" : "history <writer"} name|qor1> [--all]`);
   const address = addressOf(who);
-  const { commits, more } = await listCommits({ [side]: address }, all ? PAGES : 1);
-  const rows = earliestFirst(commits);
+  const pages = all ? PAGES : 1;
+  const res = await listCommits({ [side]: address }, pages);
+  // Copies are judged against office inboxes: for a writer, also read the inbox of each office it sent to (as
+  // apps/web/ledger.js does), so re-sending someone else's hash shows as a copy.
+  // shortcut: one inbox read per office the writer sent to; fine for a handful, batch it if writers send to dozens.
+  const inboxes = side === "writer" ? await Promise.all([...new Set(res.commits.map((r) => r.to))].map((o) => listCommits({ office: o }, pages))) : [];
+  const reads = [...inboxes, res];
+  const merged = earliestFirst([...new Map(reads.flatMap((r) => r.commits).map((r) => [r.tx, r])).values()]);
+  const rows = side === "writer" ? merged.filter((r) => r.from === address) : merged;
+  const lows = reads.map((r) => r.prunedBelow).filter((n) => n != null);
+  const read = { more: reads.some((r) => r.more), prunedBelow: lows.length ? Math.max(...lows) : null };
   console.log(`${side === "office" ? "to office" : "from writer"} ${address}: ${rows.length} Sealette commit${rows.length === 1 ? "" : "s"}, oldest first`);
-  if (!rows.length) console.log(c.d("  none found"));
+  if (!rows.length) console.log(c.d(`  none found${partial(read) ? ` ${within(read, pages * LIMIT)}` : ""}`));
   rows.forEach((r, i) => {
-    const k = rows.indexOf(pickCommit(rows, r.hash).commit) + 1;
+    const first = pickCommit(merged.filter((m) => m.to === r.to), r.hash).commit, k = rows.indexOf(first) + 1; // rule 1: per office
     const party = side === "office" ? `committed by ${r.from}` : `to office ${r.to}`;
-    console.log(`#${i + 1}  ${utc(r.time)}  block ${r.height}  ${party}  ${r.hash.slice(0, 16)}…  tx ${r.tx}${k === i + 1 ? "" : `  ${c.r(`copy of #${k}`)}`}`);
+    const flag = first === r ? "" : `  ${c.r(k ? `copy of #${k}` : `copy of block ${first.height} by ${first.from}`)}`;
+    console.log(`#${i + 1}  ${utc(r.time)}  block ${r.height}  ${party}  ${r.hash.slice(0, 16)}…  tx ${r.tx}${flag}`);
   });
-  if (more) console.log(c.d(all ? `stopped at ${PAGES} pages: older commits may exist` : "older transactions not read: add --all"));
+  if (partial(read)) {
+    console.log(c.d(`${unread(read)}${read.more && !all ? ` (add --all to read up to ${PAGES} pages)` : ""}: older commits may exist, and a row not marked as a copy may copy one of them`));
+  }
 }
 
 const latest = () => {
@@ -100,7 +134,7 @@ const latest = () => {
   return path.join(LETTERS, f.at(-1));
 };
 
-const readRecord = (recFile) => { const f = recFile ?? latest(); return { f, record: JSON.parse(fs.readFileSync(f, "utf8")) }; };
+const readRecord = (recFile) => { const f = recFile ?? latest(); return { f, record: parsePrintable(fs.readFileSync(f, "utf8")) }; };
 const extraRecipients = (also, recovery) => [...also.map((x) => recipient("reader", x)), ...(recovery ? [recipient("recovery", recovery)] : [])];
 
 const cmds = {
@@ -131,7 +165,8 @@ const cmds = {
     if (!recFile) throw new Error("usage: node recoseal.mjs commit <writer> <record.json> [--yes]");
     const { record } = readRecord(recFile);
     if (record.commitTx) throw new Error(`already committed: ${record.commitTx}`);
-    if (record.purpose !== PURPOSE || !/^[0-9a-f]{64}$/.test(record.hash ?? "") || !QOR1.test(record.office ?? "")) throw new Error("not a Sealette record from the website");
+    if (record.purpose !== PURPOSE || !/^[0-9a-f]{64}$/.test(record.hash ?? "") || !record.office) throw new Error("not a Sealette record from the website");
+    checkAddress("record office", record.office);
     if (record.recipients && record.recipients[0]?.address !== record.office) throw new Error("record's first recipient is not its office");
     const w = load(writer);
     console.log(`from     ${writer} ${w.address}`);
@@ -148,8 +183,9 @@ const cmds = {
     console.log(`record  ${recFile} (send it with the envelope to the office)`);
   },
 
-  // With a record that has commitTx: read that tx. With an envelope alone (or a record with no commitTx): find the
-  // commit by its hash in the office's inbox, earliest block wins.
+  // With a record that has commitTx: read that tx, then look in the office's inbox for an earlier commit of the same
+  // hash (the earliest counts). With an envelope alone (or a record with no commitTx): find the commit by its hash in
+  // the office's inbox, earliest block wins. Office: --office, else the record's office, else the opener's own address.
   async open(name, ...argv) {
     const o = argv.indexOf("--office");
     const officeArg = o < 0 ? null : argv.splice(o, 2)[1];
@@ -157,6 +193,13 @@ const cmds = {
     const file = argv[0];
     const bare = file?.endsWith(".qoreseal");
     const { f, record } = bare ? { f: file, record: {} } : readRecord(file);
+    if (record.office != null) checkAddress("record office", record.office);
+    const typed = officeArg ? addressOf(officeArg) : null;
+    if (typed && record.office && typed !== record.office) {
+      console.log(`${c.r("REFUSED")}: record names office ${record.office}, you asked for ${typed}`);
+      process.exitCode = 1;
+      return;
+    }
     const acc = load(name);
     // basename: a record from elsewhere names its envelope; it may not point outside the record's folder.
     const envelope = envelopeFromText(fs.readFileSync(bare ? f : path.join(path.dirname(f), path.basename(String(record.envelope))), "utf8").trim());
@@ -167,40 +210,54 @@ const cmds = {
     if (!pt) { console.log(`${c.r("CANNOT OPEN")}: ${name} holds none of the keys this letter was sealed to`); process.exitCode = 1; return; }
     const parsed = parsePayload(pt);
     const got = commitmentFor(parsed);
-    const known = record.office ?? (officeArg ? addressOf(officeArg) : null);
+    const known = typed ?? record.office ?? null;
     const office = known ?? acc.address;
-    let commit, copies = [], more = false;
-    if (record.commitTx) commit = await readCommit(record);
-    else {
-      if (!QOR1.test(office)) throw new Error(`record office is not a qor1 address: ${office}`);
-      const inbox = await listCommits({ office }, PAGES);
-      ({ commit, copies } = pickCommit(inbox.commits, got));
-      more = inbox.more;
+    // commit: the tx the verdict rests on. earliest: the earliest commit of this hash found in the inbox read.
+    let commit, earliest = null, copies = [], read = { more: false, prunedBelow: null }, checkFailed = null;
+    if (record.commitTx) {
+      commit = await readCommit(record);
+      if (got === commit.hash) {
+        try {
+          read = await listCommits({ office }, PAGES);
+          // The record's tx may be older than the rows read: count it too (before rows of its block: it was not read).
+          const rows = read.commits.some((r) => r.tx === commit.tx) ? read.commits : [commit, ...read.commits];
+          earliest = pickCommit(rows, got).commit;
+        } catch (e) { checkFailed = e.message; }
+      }
+    } else {
+      read = await listCommits({ office }, PAGES);
+      ({ commit, copies } = pickCommit(read.commits, got));
+      earliest = commit;
     }
     const kind = parsed.version === 2 ? "salted v2" : "unsalted v1";
     // Office not given: we searched the opener's own inbox, so "office" would only echo that guess.
     const role = record.recipients?.find((r) => r.address === acc.address)?.role ?? (!known ? "recipient" : acc.address === known ? "office" : "reader");
-    console.log(`opened by ${name} as ${role} (${kind}):\n  "${new TextDecoder().decode(parsed.letter)}"`);
+    console.log(`opened by ${name} as ${role} (${kind}):\n  "${printableLines(new TextDecoder().decode(parsed.letter))}"`);
     if (parsed.version === 2) console.log(`salt (not on chain)  ${Buffer.from(parsed.salt).toString("hex")}`);
     console.log(`sha256 of letter   ${sha256hex(parsed.letter)}`);
     console.log(`commitment         ${got}`);
     if (!known) console.log(c.d(`office assumed: ${name}'s own address ${office}. If ${name} is a reader, add --office <qor1>.`));
     if (!commit) {
-      if (more) console.log(`${c.r("NOT FOUND")}: no Sealette commit of this letter among the newest ${PAGES * LIMIT} transfers to office ${office}`);
+      if (partial(read)) console.log(`${c.r("NOT FOUND")}: no Sealette commit of this letter to office ${office} ${within(read, PAGES * LIMIT)} (${unread(read)}, so it may still be committed)`);
       else console.log(`${c.r("NOT COMMITTED YET")}: no hybrid-signed Sealette commit of this letter to office ${office}`);
-      if (record.hash) console.log(c.d(`to commit it as the writer:  node recoseal.mjs commit <writer> ${f}`));
+      if (record.hash) console.log(c.d(`to commit it as the writer:  node recoseal.mjs commit <writer> ${printable(f)}`));
       process.exitCode = 1;
       return;
     }
     if (!record.commitTx) {
-      console.log(`commit tx          ${commit.tx}  (${more ? "earliest of the transfers read" : "earliest block with this hash in the office's inbox"})`);
+      console.log(`commit tx          ${commit.tx}  (${partial(read) ? "earliest of the transfers read" : "earliest block with this hash in the office's inbox"})`);
       for (const k of copies) console.log(`copy               ${k.tx}  (block ${k.height}, sent by ${k.from}; later, not the commit)`);
-      if (more) console.log(c.r(`warning            searched only the newest ${PAGES * LIMIT} transfers to this office: an older commit of this hash would not be seen`));
     }
     console.log(`sha256 on chain    ${commit.hash}  (block ${commit.height})`);
     console.log(`committed by       ${commit.from} -> office ${commit.to}, hybrid-signed${acc.address === commit.to ? "" : `  (${name} is a reader, not that office)`}`);
-    if (got === commit.hash) console.log(`${c.g("MATCH")}: this is the letter ${commit.from} committed (${kind})`);
-    else { console.log(`${c.r("REFUSED")}: letter does not match the writer's on-chain commit`); process.exitCode = 1; }
+    if (earliest && earliest.tx !== commit.tx) console.log(`earlier commit     ${earliest.tx}  (block ${earliest.height}, sent by ${earliest.from}): the record's tx is a later copy; the earliest commit counts`);
+    if (checkFailed) console.log(c.r(`copy check         could not run (${checkFailed}): an earlier commit of this letter in the office's inbox was not looked for`));
+    const caveat = partial(read) ? `; earliest among the transactions read: ${unread(read)}, so an earlier commit could exist` : "";
+    if (got !== commit.hash) { console.log(`${c.r("REFUSED")}: letter does not match the writer's on-chain commit`); process.exitCode = 1; }
+    else if (record.commitTx && earliest && earliest.from !== record.writer) {
+      console.log(`${c.r("REFUSED")}: the earliest commit of this letter was sent by ${earliest.from}, not by the record's writer`);
+      process.exitCode = 1;
+    } else console.log(`${c.g("MATCH")}: this is the letter ${(earliest ?? commit).from} committed (${kind})${caveat}${record.commitTx ? "" : ". Check that this is the writer you expect."}`);
   },
 
   // Read-only ledgers from public REST. "committed by" is whoever sent the tx, not a verified writer.
@@ -231,11 +288,14 @@ The salt stays inside the envelope. The recorded run (PROOF.md) is unsalted v1.
   node recoseal.mjs seal <writer> <office> <letter.txt> [--also a,b] [--recovery name]
                                                              seal to the office (+ readers, + a recovery key), commit the blinded hash
   node recoseal.mjs open <name> [letters/<id>.json]          open as any recipient, compare the commitment with the chain
+                                                             (an earlier commit of the same hash in the office's inbox counts)
   node recoseal.mjs open <name> <file.qoreseal> [--office qor1]
                                                              envelope only: find its commit in the office's inbox (earliest block
-                                                             wins; later txs with the same hash are copies). Office defaults to <name>
+                                                             wins; later txs with the same hash are copies). Office defaults to
+                                                             <name>; with a record, --office must match its office
   node recoseal.mjs inbox <office> [--all]                   every Sealette commit to an office, oldest is #1 (--all: up to 10 pages)
-  node recoseal.mjs history <writer> [--all]                 every Sealette commit from a writer, oldest is #1
+  node recoseal.mjs history <writer> [--all]                 every Sealette commit from a writer, oldest is #1; copies are judged
+                                                             against each office's inbox
   node recoseal.mjs swap <writer> <office> <other.txt> [rec] different letter, same old commit -> REFUSED
   node recoseal.mjs commit <writer> <record.json> [--yes]    commit a letter sealed on the website (shows it first; signing stays here)
   node recoseal.mjs export-key <name>                        decrypt-only key file for the website's "Open with your key"
@@ -248,6 +308,6 @@ if (!cmd || !cmds[cmd]) { console.log(HELP); process.exit(cmd && cmd !== "help" 
 try {
   await cmds[cmd](...args);
 } catch (e) {
-  console.error(c.r(`error: ${e.message}`));
+  console.error(c.r(`error: ${printable(e.message)}`));
   process.exit(1);
 }

@@ -1,0 +1,108 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: Inter, sans-serif; color: #111418; overflow: hidden; }
+    #r-wrap { position: absolute; inset: 0; }
+    #r-kick { position: absolute; left: 120px; top: 140px; font: 600 28px "JetBrains Mono", monospace; letter-spacing: .12em; color: #D9381E; }
+    #r-head { position: absolute; left: 116px; top: 190px; width: 580px; font: 700 84px/1.02 "Space Grotesk", sans-serif; letter-spacing: -.02em; }
+    #r-chip { position: absolute; left: 120px; top: 400px; padding: 14px 22px; border: 3px solid #1F5FBF; border-radius: 12px; color: #1F5FBF; background: #F1F5FC; font: 700 30px/1.3 Inter, sans-serif; }
+    #r-chip small { display: block; font: 600 28px/1.3 Inter, sans-serif; }
+    #r-roles { position: absolute; left: 120px; top: 570px; width: 560px; display: flex; flex-direction: column; gap: 14px; }
+    .r-role { position: relative; height: 84px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px 0 22px; border-radius: 14px; background: #FFFFFF; border: 2px solid #E3E5E8; }
+    .r-name { font: 600 36px Inter, sans-serif; color: #111418; }
+    .r-pill { padding: 8px 16px; border-radius: 10px; font: 700 30px Inter, sans-serif; }
+    .r-pill.ok { background: #E7F4EC; color: #0F7B45; }
+    .r-pill.bad { background: #FDF0EE; color: #B42318; }
+    #r-win { position: absolute; left: 720px; top: 110px; width: 1100px; height: 880px; border-radius: 18px; overflow: hidden; background: #FAFAF8; border: 2px solid #111418; box-shadow: 14px 14px 0 #111418; }
+    #r-bar { position: absolute; left: 0; right: 0; top: 0; height: 60px; padding: 0 22px; display: flex; align-items: center; gap: 12px; background: #FFFFFF; border-bottom: 2px solid #E3E5E8; font: 500 28px "JetBrains Mono", monospace; color: #3B414B; white-space: nowrap; }
+    #r-bar i { width: 14px; height: 14px; border-radius: 50%; background: #D9381E; flex: none; }
+    #r-view { position: absolute; left: 0; right: 0; top: 60px; bottom: 0; overflow: hidden; }
+    #r-pan { position: absolute; left: 0; top: 0; width: 1184px; height: 1860px; transform-origin: 0 0; }
+    #r-pan img { position: absolute; left: 0; top: 0; width: 1184px; opacity: 0; }
+    #r-pan #r-p0 { opacity: 1; }
+    #r-hl { position: absolute; left: 76px; top: 923px; width: 1032px; height: 170px; border-radius: 12px; border: 6px solid #0F7B45; opacity: 0; }
+    #r-ring { position: absolute; left: 0; top: 0; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; border: 5px solid #D9381E; opacity: 0; }
+    #r-cur { position: absolute; left: 0; top: 0; width: 56px; height: 56px; opacity: 0; }
+    @media (orientation: portrait) {
+      #r-kick { left: 140px; top: 300px; }
+      #r-head { left: 136px; top: 340px; width: 740px; font-size: 76px; }
+      #r-chip { left: 140px; top: 515px; padding: 10px 18px; font-size: 28px; }
+      #r-roles { left: 140px; top: 625px; width: 730px; gap: 10px; }
+      .r-role { height: 64px; padding: 0 12px 0 20px; }
+      .r-name { font-size: 32px; }
+      .r-pill { font-size: 28px; padding: 5px 14px; }
+      #r-win { left: 100px; top: 940px; width: 880px; height: 700px; }
+    }
+  </style>
+  <div id="root" data-composition-id="readers">
+    <div id="r-wrap" class="clip" data-start="0" data-duration="9.05">
+      <div id="r-kick">01 · SEVERAL READERS</div>
+      <div id="r-head">One letter.<br>Three readers.</div>
+      <div id="r-chip">Runs in your browser<small>throwaway keys · not on chain</small></div>
+      <div id="r-roles">
+        <div class="r-role" id="r-o"><span class="r-name">Office</span><span class="r-pill ok">MATCH ✓</span></div>
+        <div class="r-role" id="r-c"><span class="r-name">Candidate</span><span class="r-pill ok">MATCH ✓</span></div>
+        <div class="r-role" id="r-k"><span class="r-name">Recovery key</span><span class="r-pill ok">MATCH ✓</span></div>
+        <div class="r-role" id="r-e"><span class="r-name">Eve (outsider)</span><span class="r-pill bad">CANNOT OPEN</span></div>
+      </div>
+      <div id="r-win">
+        <div id="r-bar"><i></i>recoseal.vercel.app · Try it</div>
+        <div id="r-view">
+          <!-- Real captures of the live Try-it panel after each real click (assets/cap/captured.json) -->
+          <div id="r-pan" data-layout-allow-overflow>
+            <img id="r-p0" src="assets/cap/home-panel-0.png" alt="">
+            <img id="r-p1" src="assets/cap/home-panel-1.png" alt="">
+            <img id="r-p2" src="assets/cap/home-panel-2.png" alt="">
+            <img id="r-p3" src="assets/cap/home-panel-3.png" alt="">
+            <img id="r-p4" src="assets/cap/home-panel-4.png" alt="">
+            <img id="r-p5" src="assets/cap/home-panel-5.png" alt="">
+            <div id="r-hl"></div>
+          </div>
+          <div id="r-ring"></div>
+          <svg id="r-cur" viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="#fff" stroke="#15161b" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const P = matchMedia("(orientation: portrait)").matches;
+    // Panel images are 2x captures (1184 px wide); show x 36..1148, inside the card border.
+    const VW = P ? 960 : 1100, s = VW / 1112, cropX = 36; // crop the captured card border
+    const Y0 = 330, Y1 = 440; // before / after the first open: scroll so the newest log line stays in view
+    const pan = (y) => ({ x: -cropX * s, y: -y * s, scale: s });
+    // Button centres in the capture (rec.home.layout0.buttons)
+    const B = { seal: [174, 518], office: [455, 518], cand: [824, 518], rec: [256, 634], eve: [586, 634] };
+    const at = ([x, y], cy) => ({ x: (x - cropX) * s, y: (y - cy) * s });
+    tl.set("#r-pan", pan(Y0), 0);
+    tl.fromTo("#r-wrap", { x: 260, opacity: 0, filter: "blur(14px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.35, ease: "power3.out" }, 0);
+    tl.fromTo("#r-chip", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2)" }, 0.3);
+    tl.fromTo(".r-role", { opacity: 0, x: -30 }, { opacity: 0.45, x: 0, duration: 0.3, stagger: 0.06, ease: "power2.out" }, 0.35);
+    tl.set(".r-pill", { opacity: 0 }, 0);
+    // A click on a real button, then the real panel state that click produced.
+    const click = (t, pt, cy, img) => {
+      const p = at(pt, cy);
+      tl.to("#r-cur", { x: p.x - 6, y: p.y - 4, opacity: 1, duration: 0.3, ease: "power2.inOut" }, t - 0.32);
+      tl.fromTo("#r-ring", { x: p.x, y: p.y, scale: 0.4, opacity: 1 }, { x: p.x, y: p.y, scale: 4.5, opacity: 0, duration: 0.4, ease: "power2.out", immediateRender: false }, t);
+      tl.set("#r-pan img", { opacity: 0 }, t + 0.1); tl.set(img, { opacity: 1 }, t + 0.1);
+    };
+    const hl = (t, h, color) => {
+      tl.set("#r-hl", { height: h + 12, borderColor: color }, t);
+      tl.fromTo("#r-hl", { opacity: 1, scale: 1.03 }, { opacity: 0, scale: 1, duration: 0.8, ease: "power2.in", immediateRender: false }, t);
+    };
+    const role = (t, id) => {
+      tl.to(id, { opacity: 1, duration: 0.15 }, t);
+      tl.fromTo(`${id} .r-pill`, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.25, ease: "back.out(2.5)" }, t);
+    };
+    tl.set("#r-cur", { x: VW * 0.8, y: 700 }, 0);
+    click(0.5, B.seal, Y0, "#r-p1"); hl(0.6, 196, "#1F5FBF");
+    click(3.85, B.office, Y0, "#r-p2"); hl(3.95, 157, "#0F7B45"); role(3.95, "#r-o");
+    tl.to("#r-pan", { ...pan(Y1), duration: 0.45, ease: "power2.inOut" }, 4.1);
+    click(4.75, B.cand, Y1, "#r-p3"); hl(4.85, 157, "#0F7B45"); role(4.85, "#r-c");
+    click(6.0, B.rec, Y1, "#r-p4"); hl(6.1, 157, "#0F7B45"); role(6.1, "#r-k");
+    click(7.6, B.eve, Y1, "#r-p5"); hl(7.7, 118, "#B42318"); role(7.7, "#r-e");
+    tl.fromTo("#r-e", { x: 0 }, { x: 12, duration: 0.045, yoyo: true, repeat: 5, ease: "none" }, 7.72);
+    tl.to("#r-cur", { opacity: 0, duration: 0.3 }, 8.3);
+    tl.to("#r-wrap", { x: -260, opacity: 0, filter: "blur(14px)", duration: 0.3, ease: "power3.in" }, 8.72);
+    window.__timelines["readers"] = tl;
+  </script>
+</template>

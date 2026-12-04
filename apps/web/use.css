@@ -4,3 +4,5 @@
 .status-link .chip-code { background: var(--white); }
 #rQxHint { font-size: 14px; }
 .row:has(> [hidden]:only-child) { display: none; }
+/* A MATCH from a partial read, or with the copy check not run: not complete, so not green. */
+.verdict.warn { padding: 16px 18px; border-radius: 10px; background: #FFF6E5; color: var(--pending); }

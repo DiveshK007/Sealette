@@ -5,7 +5,9 @@ const $ = (id) => document.getElementById(id);
 const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter((k) => k != null)); return e; };
 const txLink = (hash) => h("a", { href: `https://explore.qore.network/tx/${hash}?network=testnet`, className: "mono", textContent: `${hash.slice(0, 12)}…` });
 const getJson = (p) => restGet(p).catch(() => { $("apiwarn").hidden = false; return null; });
-const pending = (msg) => h("p", {}, h("span", { className: "tag pending", textContent: "Not live yet" }), ` ${msg}`);
+const pending = (msg, tag = "Not live yet") => h("p", {}, h("span", { className: "tag pending", textContent: tag }), ` ${msg}`);
+const reading = () => h("p", { className: "muted", textContent: "Reading the commit from testnet…" });
+$("commit").append(reading()); $("commitV2").append(reading());
 
 function stepsTable(steps) {
   if (!steps.length) return pending("This run has not been recorded yet.");
@@ -34,6 +36,31 @@ $("m1").append(stepsTable(p.m1 ?? []));
 $("m2").append(stepsTable(p.m2 ?? []));
 if (p.m3?.length) { $("m3").append(stepsTable(p.m3)); $("m3-sec").hidden = false; }
 
+// Live re-read of a commit tx: memo, writer -> office, and the hash the run log recorded.
+async function renderCommit(el, c, v2) {
+  const tx = await getJson(`/cosmos/tx/v1beta1/txs/${c.tx}`);
+  // Unreadable is not a mismatch: the API being down says nothing about the recorded run.
+  if (!tx) return el.replaceChildren(h("p", {}, "Tx ", txLink(c.tx)),
+    pending("Could not read this tx from the testnet API just now; the recorded run is unchanged — reload to try again.", "Not read"));
+  const memo = tx.tx?.body?.memo ?? "(could not read)";
+  const m = tx.tx?.body?.messages?.[0] ?? {};
+  const f = commitFacts(tx);
+  const ok = f.ok && f.msgSend && f.hybrid && f.hash === c.sha256 && f.from === c.writer && f.to === c.office;
+  el.replaceChildren(
+    h("p", {}, "Tx ", txLink(c.tx), ` · block ${tx.tx_response?.height ?? "?"}`),
+    h("p", {}, "Memo on chain: ", h("code", { textContent: memo })),
+    h("p", {}, "From ", h("code", { textContent: m.from_address ?? "?" }), " to ", h("code", { textContent: m.to_address ?? "?" })),
+    v2 && c.salt ? h("p", {}, "Salt of the public sample letter, printed when the office opened it: ", h("code", { textContent: c.salt }), ". A real letter's salt stays in its envelope.") : "",
+    h("p", { className: `verdict ${ok ? "ok" : "bad"}`, textContent: !ok ? "Commit does not match the recorded run."
+      : v2 ? "Commit matches the salted v2 run: hybrid-signed writer → office, sha256(salt ‖ letter) in the memo. Office, candidate and recovery key each opened the same envelope."
+      : "Commit matches the recorded unsalted v1 run: hybrid-signed writer → office, sha256(letter) in the memo." }));
+}
+// Commit reads start before the address reads below, not after them.
+if (!p.commit) $("commit").replaceChildren(pending("No letter commit recorded yet."));
+else renderCommit($("commit"), p.commit, false);
+$("v2-card").hidden = !p.commitV2;
+if (p.commitV2) renderCommit($("commitV2"), p.commitV2, true);
+
 const roles = { alice: "writer (alice)", bob: "office (bob)", eve: "outsider (eve)", candidate: "candidate (reader)", recovery: "recovery key" };
 const entries = Object.entries(p.addresses ?? {});
 if (!entries.length) $("addrs").append(h("tr", {}, h("td", { colSpan: 4 }, pending("Addresses appear after the first recorded run."))));
@@ -45,24 +72,3 @@ for (const [name, addr] of entries) {
   row.cells[2].replaceChildren(yes(!!pq?.account?.public_key));
   row.cells[3].replaceChildren(yes(kem?.found === true, kem?.key?.registered_height ? ` · block ${kem.key.registered_height}` : ""));
 }
-
-// Live re-read of a commit tx: memo, writer -> office, and the hash the run log recorded.
-async function renderCommit(el, c, v2) {
-  const tx = await getJson(`/cosmos/tx/v1beta1/txs/${c.tx}`);
-  const memo = tx?.tx?.body?.memo ?? "(could not read)";
-  const m = tx?.tx?.body?.messages?.[0] ?? {};
-  const f = commitFacts(tx);
-  const ok = f.ok && f.msgSend && f.hybrid && f.hash === c.sha256 && f.from === c.writer && f.to === c.office;
-  el.append(
-    h("p", {}, "Tx ", txLink(c.tx), ` · block ${tx?.tx_response?.height ?? "?"}`),
-    h("p", {}, "Memo on chain: ", h("code", { textContent: memo })),
-    h("p", {}, "From ", h("code", { textContent: m.from_address ?? "?" }), " to ", h("code", { textContent: m.to_address ?? "?" })),
-    v2 && c.salt ? h("p", {}, "Salt of the public sample letter, printed when the office opened it: ", h("code", { textContent: c.salt }), ". A real letter's salt stays in its envelope.") : "",
-    h("p", { className: `verdict ${ok ? "ok" : "bad"}`, textContent: !ok ? "Commit does not match the recorded run."
-      : v2 ? "Commit matches the salted v2 run: hybrid-signed writer → office, sha256(salt ‖ letter) in the memo. Office, candidate and recovery key each opened the same envelope."
-      : "Commit matches the recorded unsalted v1 run: hybrid-signed writer → office, sha256(letter) in the memo." }));
-}
-if (!p.commit) $("commit").append(pending("No letter commit recorded yet."));
-else await renderCommit($("commit"), p.commit, false);
-$("v2-card").hidden = !p.commitV2;
-if (p.commitV2) await renderCommit($("commitV2"), p.commitV2, true);

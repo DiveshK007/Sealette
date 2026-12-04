@@ -147,9 +147,10 @@ listeners.push(async (msg) => {
   if (msg.method === "Runtime.exceptionThrown") errors.push(msg.params.exceptionDetails.exception?.description ?? msg.params.exceptionDetails.text);
   if (msg.method === "Fetch.requestPaused") {
     const { requestId, request } = msg.params;
-    if (!apiUp) return cdp("Fetch.failRequest", { requestId, errorReason: "ConnectionRefused" });
+    // A navigation can cancel a paused request before we answer it: ignore "invalid InterceptionId".
+    if (!apiUp) return cdp("Fetch.failRequest", { requestId, errorReason: "ConnectionRefused" }).catch(() => {});
     const [status, body] = api(request.url);
-    cdp("Fetch.fulfillRequest", { requestId, responseCode: status, responseHeaders: [{ name: "content-type", value: "application/json" }, { name: "access-control-allow-origin", value: "*" }], body: b64(JSON.stringify(body)) });
+    cdp("Fetch.fulfillRequest", { requestId, responseCode: status, responseHeaders: [{ name: "content-type", value: "application/json" }, { name: "access-control-allow-origin", value: "*" }], body: b64(JSON.stringify(body)) }).catch(() => {});
   }
 });
 await cdp("Page.enable");

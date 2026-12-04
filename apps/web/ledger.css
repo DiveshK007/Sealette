@@ -15,6 +15,14 @@ input[readonly] { color: var(--body); background: var(--tint); font-size: 13px; 
 .results[aria-busy="true"] .summary { color: var(--muted); }
 .results[aria-busy="true"] .scroll { opacity: .5; }
 #ledgerTable { min-width: 1040px; }
+/* No breaks inside values: anywhere-breaks let the table squeeze the Tx column to 2 characters a line. */
+#ledgerTable td { overflow-wrap: normal; }
+#ledgerTable td:last-child { white-space: nowrap; }
+/* The table scrolls inside its box: ledger.js shows the hint while it is wider than the box; never without the table. */
+.scroll-hint { font-size: 14px; }
+.scroll-hint:has(+ #tableWrap[hidden]) { display: none; }
+/* One "open it on /use" line: the one under a Yes verdict stands in for the one at the bottom. */
+#verdictNext:not([hidden]) ~ .next #useNext { display: none; }
 td.num { font: 600 15px var(--mono); color: var(--seal-text); }
 td.block, #rows time { white-space: nowrap; }
 @media (max-width: 560px) { .results .verdict { font-size: 18px; } }
@@ -27,7 +35,7 @@ td.block, #rows time { white-space: nowrap; }
 .short > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .short > span:last-child { flex: none; }
 tr.copy td { color: var(--muted); }
-.copy-note { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--pending); }
+.copy-note { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--pending); overflow-wrap: anywhere; }
 
 .split.owed-sec { padding-top: 72px; padding-bottom: 0; }
 #owed { min-height: 130px; }

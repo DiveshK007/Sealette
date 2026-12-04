@@ -92,7 +92,6 @@ export function seedsFromOpenKey(obj, chainId) {
 // What a commit tx must be: one MsgSend, hybrid-signed (QoreSign puts the ML-DSA-87 layer in body
 // extension_options with this type), memo recoseal-letter-v1:<hash>. Callers compare from/to with who they expect.
 export const PQC_HYBRID_TYPE = "/qorechain.pqc.v1.PQCHybridSignature";
-export const QOR1 = /^qor1[02-9ac-hj-np-z]{38,58}$/;
 export function commitFacts(tx) {
   const body = tx?.tx?.body ?? {};
   const msgs = body.messages ?? [];
@@ -123,28 +122,39 @@ export function pickCommit(rows, hash) {
 export const searchPath = (query, page = 1, limit = 50) =>
   `/cosmos/tx/v1beta1/txs?query=${encodeURIComponent(query)}&order_by=ORDER_BY_DESC&page=${page}&limit=${limit}`;
 
-// Every Sealette commit to an office or from a writer, oldest first. get(path) returns the parsed JSON or null
-// (recoseal.mjs passes getJson; tests pass fixtures). more: older transactions were not read.
+// Every Sealette commit to an office or from a writer, oldest first, each tx once. Same reading rules as listCommits in
+// apps/web/rest.js (parity.test.mjs), which returns newest first. get(path) -> {ok, body} (recoseal.mjs fetches;
+// tests pass fixtures). more: older transactions may be unread. prunedBelow: the node does not serve blocks below it,
+// so the read was redone with tx.height>=N and older commits are not seen.
 export async function listCommitsWith(get, { office, writer }, maxPages = 1, limit = 50) {
-  const query = office ? `transfer.recipient='${office}'` : `message.sender='${writer}'`;
-  const rows = [];
-  let more = false;
+  const base = office ? `transfer.recipient='${office}'` : `message.sender='${writer}'`;
+  let query = base, prunedBelow = null, more = false;
+  const rows = new Map();
   for (let page = 1; page <= maxPages; page++) {
-    const res = await get(searchPath(query, page, limit));
-    if (!res) throw new Error(`tx search failed (page ${page})`);
-    const got = res.tx_responses ?? [];
-    rows.push(...got.map(commitFromResponse));
-    // A page past the end is an error on this node, so stop at total.
-    more = got.length === limit && page * limit !== Number(res.total);
+    const { ok, body } = await get(searchPath(query, page, limit));
+    const low = !ok && prunedBelow === null && /lowest height is (\d+)/.exec(body?.message ?? "")?.[1];
+    if (low) { prunedBelow = Number(low); query = `${base} AND tx.height>=${low}`; rows.clear(); page = 0; continue; }
+    if (!ok) throw new Error(`tx search failed (page ${page})${body?.message ? `: ${body.message}` : ""}`);
+    const got = body.tx_responses ?? [];
+    for (const r of got) if (!rows.has(r.txhash)) rows.set(r.txhash, commitFromResponse(r)); // pages shift as txs land
+    // A page past the end makes the node answer HTTP 500, so stop at total, not only on a short page.
+    more = got.length === limit && page * limit < Number(body.total ?? Infinity);
     if (!more) break;
   }
-  // Newest first (by block, then position in block): reversed, a same-block tie keeps chain order. A tx that lands
-  // while paging shifts the pages and can be read twice: keep one, or it would show as a copy of itself.
-  const seen = new Set();
-  const commits = rows.reverse().filter((c) => isCommit(c) && !seen.has(c.tx) && seen.add(c.tx))
-    .filter((c) => (!office || c.to === office) && (!writer || c.from === writer));
-  return { commits, more };
+  // Read newest first (block desc, then later in the block first): reversed, a same-block tie keeps chain order.
+  const commits = [...rows.values()].filter(isCommit).filter((c) => (!office || c.to === office) && (!writer || c.from === writer)).reverse();
+  return { commits, more, prunedBelow };
 }
+
+// Terminal-safe text: C0 controls, DEL and C1 (incl. \x9b CSI) become a visible \xNN, so text from a letter, a record
+// file or the chain cannot carry ANSI codes, move the cursor or rewrite a verdict line. A field stays on one line
+// (\n and \t escaped too); only a letter keeps its line breaks and tabs (printableLines; CRLF is read as LF, as a \r
+// right before \n overwrites nothing).
+const hex = (ch) => `\\x${ch.charCodeAt(0).toString(16).padStart(2, "0")}`;
+export const printable = (s) => String(s).replace(/[\x00-\x1f\x7f-\x9f]/g, hex);
+export const printableLines = (s) => String(s).replace(/\r\n/g, "\n").replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f]/g, hex);
+// JSON from a file or the chain with every string made printable (valid addresses, hashes and heights are unchanged).
+export const parsePrintable = (text) => JSON.parse(text, (_, v) => (typeof v === "string" ? printable(v) : v));
 
 // qor1 address check: lower-case bech32 with the "qor" prefix and a valid checksum (BIP-173), no dependency.
 const BECH32 = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";

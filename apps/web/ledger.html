@@ -63,10 +63,11 @@
   <section id="results" class="sectioned results" aria-labelledby="res-h" aria-busy="false">
     <div class="table-head"><h2 id="res-h">Office inbox</h2><span id="liveTag" class="note tag live">Live read</span></div>
     <p id="demoNote" class="tag local demo-note" hidden>Demo office: bob, from the recorded runs. Real chain data, read now.</p>
-    <p id="status" class="summary" role="status"></p>
-    <p id="verdict" class="verdict" aria-live="polite"></p>
-    <p id="verdictNext" class="next" hidden>Got the envelope and its record? <a href="/use#open-real">Open and check it on /use</a>.</p>
+    <p id="status" class="summary" role="status" tabindex="-1"></p>
+    <p id="verdict" class="verdict" aria-live="polite" tabindex="-1"></p>
+    <p id="verdictNext" class="next" hidden>Have the envelope? <a href="/use#open-real">Open and check it on /use</a> (the record is optional).</p>
     <div id="errRow" class="row" hidden><button id="retryBtn" type="button" class="dark">Retry</button></div>
+    <p id="scrollHint" class="muted scroll-hint" hidden>Scroll sideways for more columns.</p>
     <div id="tableWrap" class="scroll" hidden>
       <table id="ledgerTable">
         <caption class="sr-only">Letter commits, newest first. Number 1 is the oldest.</caption>
@@ -76,7 +77,7 @@
     </div>
     <p id="basis" class="muted basis"></p>
     <div class="row"><button id="olderBtn" type="button" hidden>Load older</button></div>
-    <p class="next">Have the envelope and its record? <a href="/use#open-real">Open and check it on /use</a>. The recorded testnet runs are on <a href="/proof">/proof</a>.</p>
+    <p class="next"><span id="useNext">Have the envelope? <a href="/use#open-real">Open and check it on /use</a> (the record is optional). </span>The recorded testnet runs are on <a href="/proof">/proof</a>.</p>
   </section>
 
   <section class="split owed-sec" aria-labelledby="owed-h">
@@ -100,7 +101,7 @@
       <ul>
         <li>Who signed which hash, to whom, and when: a transfer (1 uqor from Sealette) from the writer to the office with the hash in its memo.</li>
         <li>It is hybrid-signed, secp256k1 + ML-DSA-87. This testnet requires both.</li>
-        <li>The earliest block with a hash is the commit. Later transactions with the same hash are copies. Copies are found within an office's inbox, so a hash first sent to another office is not caught here.</li>
+        <li>The earliest transaction with a hash is the commit: the earliest block, then the earlier position in that block. Later transactions with the same hash are copies. Copies are found within an office's inbox, so a hash first sent to another office is not caught here.</li>
       </ul>
     </div>
     <div class="card">

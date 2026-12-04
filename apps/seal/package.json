@@ -6,7 +6,7 @@
   "description": "Sealette (formerly RecoSeal): letters sealed to an office qor1 with QoreSeal (ML-KEM-1024), testnet only. Based on QoreChain Workshop 3.",
   "scripts": {
     "seal": "node seal.mjs",
-    "test": "node --test letter.test.mjs verify-public.test.mjs parity.test.mjs",
+    "test": "node --test letter.test.mjs verify-public.test.mjs parity.test.mjs cli.test.mjs",
     "recoseal": "node recoseal.mjs",
     "build:web": "npx -y esbuild@0.25.0 web-entry.mjs --bundle --format=esm --minify --platform=browser --outfile=../web/qoreseal.js",
     "verify": "node verify-public.mjs",

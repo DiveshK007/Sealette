@@ -7,12 +7,25 @@ const CSP = ["default-src 'self'", "script-src 'self'", "style-src 'self'", "img
   "connect-src 'self' https://api-testnet.qore.host https://api-testnet-2.qore.host", "frame-ancestors 'none'", "base-uri 'self'",
   "form-action 'none'", "object-src 'none'", "require-trusted-types-for 'script'", "trusted-types 'none'"];
 const directives = (h) => h.split(";").map((d) => d.trim().replace(/\s+/g, " ")).filter(Boolean).sort();
+// Pages that read the (stubbed) chain on load, and how each says it is done.
+const READY = {
+  "/ledger": `document.getElementById("results").getAttribute("aria-busy") === "false"`,
+  "/proof": `document.querySelector('#policy [data-k="time"]').textContent !== "…" && document.querySelectorAll(".commit-body .verdict").length === (document.getElementById("v2-card").hidden ? 1 : 2)
+    && ![...document.querySelectorAll("#addrs td")].some((td) => td.textContent === "…")`,
+};
 const SECTIONS = ["encrypted", "on-chain", "commitments", "match", "keys", "browser", "not-covered", "report"];
 
 export default async (t) => {
   // Every page in apps/web (new ones too), plus a 404.
   const pages = [...fs.readdirSync(WEB).filter((f) => f.endsWith(".html") && f !== "404.html").map((f) => (f === "index.html" ? "/" : `/${f.slice(0, -5)}`)), "/nope"];
   t.check(pages.includes("/security"), "security: apps/web/security.html exists");
+
+  // vercel.json: headers[0] covers every path, and no later block (Vercel lets a later match win) touches a security header.
+  const vercel = JSON.parse(fs.readFileSync(new URL("../../../vercel.json", import.meta.url), "utf8"));
+  t.check(vercel.headers[0].source === "/(.*)", `security: vercel.json headers[0] applies to every path (source ${vercel.headers[0].source})`);
+  const SEC = /^(content-security-policy|x-frame-options|cross-origin-.+|origin-agent-cluster|x-dns-prefetch-control)$/i;
+  const later = vercel.headers.slice(1).flatMap((b) => b.headers.filter((x) => SEC.test(x.key)).map((x) => `${b.source} ${x.key}`));
+  t.check(later.length === 0, `security: no other vercel.json block sets CSP, frame, Cross-Origin-*, Origin-Agent-Cluster or DNS prefetch headers${later.length ? ` (${later.join("; ")})` : ""}`);
 
   // Headers as served: the harness sends vercel.json headers[0], the same block Vercel sends on every path.
   for (const p of pages) {
@@ -42,7 +55,7 @@ export default async (t) => {
         if (await t.until(t.logHas("overdict", "CANNOT OPEN"), "security: /use stranger")) t.check(true, "security: /use Load the recorded letter, Open as a stranger ran");
       }
     }
-    await t.sleep(1200); // let pages that read the (stubbed) chain on load finish rendering
+    if (READY[p]) await t.until(READY[p], `security: ${p} finished its chain reads`);
     await t.pageClean(`security: ${p}`);
     const err = await t.js("window.__err");
     t.check(Array.isArray(err) && err.length === 0, `security: ${p}: no page errors${err?.length ? ` (${err.join("; ")})` : ""}`);
@@ -62,6 +75,13 @@ export default async (t) => {
   const tx = (h) => `https://explore.qore.network/tx/${h}?network=testnet`;
   t.check(s.hrefs.includes(tx(t.proof.commit.tx)) && (!t.proof.commitV2 || s.hrefs.includes(tx(t.proof.commitV2.tx))), "security: v1 and v2 explorer links are the recorded txs, on testnet");
   t.check(s.styled === 0 && s.inline === 0 && s.current === "/security", "security: no style attributes, no inline scripts, nav marks the page");
+  // MATCH copy follows the agreed rules: record / no record / partial read / home Verify; earliest commit everywhere; readers testable.
+  const c = await t.js(`({ h3: [...document.querySelectorAll("#match h3")].map((x) => x.textContent), m: document.getElementById("match").textContent.replace(/\\s+/g, " "), lede: document.querySelector("#match .sec-lede").textContent.replace(/\\s+/g, " "),
+    n: document.getElementById("not-covered").textContent.replace(/\\s+/g, " ") })`);
+  t.check(["The earliest commit counts", "With a record that names its commit", "Without a record, or one with no commit", "When the read is partial", "Verify on the home page"].every((x) => c.h3.includes(x))
+    && !c.m.includes("only when every check") && c.m.includes("Use it with or without a record, and the CLI's inbox, history and open"), "security: MATCH section states the record, no-record, partial-read and Verify rules, earliest commit on every path");
+  t.check(c.n.includes("Envelopes are not anonymous") && c.n.includes("is one of its readers"), "security: not-covered says whoever has the envelope can test a known address as a reader");
+  t.check(c.lede.includes("NOT COMMITTED YET when a full read finds no commit") && c.lede.includes("NOT FOUND when the read was partial"), "security: MATCH lede lists both no-commit verdicts (NOT COMMITTED YET after a full read, NOT FOUND after a partial one)");
 
   // Trusted Types are enforced, not just sent: an HTML sink and a new policy both throw, and a violation is reported.
   const tt = await t.js(`(() => { const o = {};

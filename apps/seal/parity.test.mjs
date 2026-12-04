@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import * as web from "../web/letter.js";
+import { listCommits } from "../web/rest.js";
 import * as cli from "./letter.mjs";
 
 const hexOf = (u) => Buffer.from(u).toString("hex");
@@ -153,7 +154,84 @@ test("earliest commit: pickCommit (CLI) picks what earliestFirst (browser) puts 
   assert.equal(cli.pickCommit(rows, B).commit.tx, "V2");
   assert.deepEqual(cli.pickCommit(rows, B).copies.map((r) => r.tx), ["SAMEBLOCK", "COPY_V2"]);
   // Same block: the input order decides on both sides. Search results are newest first, so a caller that does not
-  // reverse them first would take the later tx of that block as the commit. The CLI reverses in listCommitsWith
-  // (tested in letter.test.mjs); apps/web/use.js commitFromSearch does not (browser-side, reported to the web owner).
+  // reverse them first would take the later tx of that block as the commit. The CLI reverses in listCommitsWith;
+  // web callers reverse the rows of listCommits (newest first) before earliestFirst. Both checked below.
   assert.equal(cli.pickCommit([...rows].reverse(), B).commit.tx, "SAMEBLOCK");
+});
+
+// A test node shaped like the live one (and the e2e stub): query transfer.recipient|message.sender [AND tx.height>=N],
+// page= and limit=; ORDER_BY_DESC is newest first with the later txs of a block first; a page past the end answers 500;
+// pruned history (below) answers 500 "lowest height is N" until the query has tx.height>=N. chain: oldest first.
+const testNode = (chain, below = null) => (url) => {
+  const u = new URL(url, "http://node");
+  const m = /^(transfer\.recipient|message\.sender)='([^']+)'(?: AND tx\.height>=(\d+))?$/.exec(u.searchParams.get("query"));
+  const from = Number(m[3] ?? 0);
+  const all = chain.filter((r) => r.tx.body.messages[0][m[1] === "message.sender" ? "from_address" : "to_address"] === m[2]);
+  if (below && from < below && all.some((r) => Number(r.height) < below)) return [500, { code: 13, message: `height ${below - 1} is not available, lowest height is ${below}` }];
+  const hit = all.filter((r) => Number(r.height) >= from).sort((a, b) => Number(a.height) - Number(b.height)); // stable: chain order in a block
+  if (u.searchParams.get("order_by") === "ORDER_BY_DESC") hit.reverse();
+  const limit = Number(u.searchParams.get("limit")), page = Number(u.searchParams.get("page"));
+  if (page > Math.max(1, Math.ceil(hit.length / limit))) return [500, { code: 13, message: "failed to search for txs: page should be within range" }];
+  return [200, { tx_responses: hit.slice((page - 1) * limit, page * limit), total: String(hit.length) }];
+};
+// Run one read through both implementations, each on a fresh node from make(); record every answer's status.
+async function bothRead(make, who, maxPages, limit) {
+  const cliNode = make(), cliStatus = [];
+  const c = await cli.listCommitsWith(async (p) => { const [status, body] = cliNode(p); cliStatus.push(status); return { ok: status < 300, body }; }, who, maxPages, limit);
+  const webNode = make(), webStatus = [], saved = globalThis.fetch;
+  globalThis.fetch = async (url) => { const [status, body] = webNode(url); webStatus.push(status); return new Response(JSON.stringify(body), { status }); };
+  let w;
+  try { w = await listCommits({ ...who, maxPages, limit }); } finally { globalThis.fetch = saved; }
+  assert.deepEqual(c.commits, [...w.commits].reverse(), "CLI oldest first = web newest first, reversed");
+  assert.equal(c.more, w.more);
+  assert.equal(c.prunedBelow, w.prunedBelow);
+  assert.deepEqual(cliStatus, webStatus, "same answers from the node");
+  return { c, w, status: cliStatus };
+}
+
+test("listCommits (web, fetch stubbed) and listCommitsWith (CLI) read the same commits from the same node", async () => {
+  const O = proof.commitV2.office, W = proof.commitV2.writer, E = "qor1eve", H = proof.commitV2.sha256, G = proof.commit.sha256;
+  const tx = (txhash, height, { from = W, to = O, hash = H, ext = HYBRID } = {}) =>
+    response({ txhash, height, memo: `recoseal-letter-v1:${hash}`, ext, messages: [{ ...SEND, from_address: from, to_address: to }] });
+  // Same-block tie: A then eve's B in block 100. N is not hybrid; X goes to another office; F is eve's later copy.
+  const A = tx("A", "100"), B = tx("B", "100", { from: E }), N = tx("N", "90", { ext: [] }), C = tx("C", "150", { hash: G });
+  const X = tx("X", "150", { to: "qor1other", hash: G }), F = tx("F", "200", { from: E });
+  const chain = [N, A, B, C, X, F];
+  let { c, w, status } = await bothRead(() => testNode(chain), { office: O }, 10, 2);
+  assert.deepEqual(c.commits.map((r) => r.tx), ["A", "B", "C", "F"]);
+  assert.deepEqual(status, [200, 200, 200]); // 5 txs, 2 a page: stops after the short page 3
+  assert.equal(cli.pickCommit(c.commits, H).commit.tx, "A"); // same block: A came first on chain, not eve's B
+  assert.deepEqual(cli.pickCommit(c.commits, H).copies.map((r) => r.tx), ["B", "F"]);
+  assert.equal(web.earliestFirst([...w.commits].reverse().filter((r) => r.hash === H))[0].tx, "A");
+  ({ c } = await bothRead(() => testNode(chain), { writer: W }, 10, 2));
+  assert.deepEqual(c.commits.map((r) => r.tx), ["A", "C", "X"]); // the writer's only, any office
+
+  // Total a multiple of the limit: no request for the page past the end (it would answer 500 and fail the read).
+  ({ c, status } = await bothRead(() => testNode([N, A, B, C]), { office: O }, 10, 2));
+  assert.deepEqual(status, [200, 200]);
+  assert.equal(c.more, false);
+
+  // Page limit reached: more = true (page 1, newest first, is F and C).
+  ({ c } = await bothRead(() => testNode(chain), { office: O }, 1, 2));
+  assert.deepEqual([c.commits.map((r) => r.tx), c.more], [["C", "F"], true]);
+
+  // A tx lands between page 1 and page 2, so B is served again on page 2: both list it once.
+  const D = tx("D", "300");
+  const landing = () => { const live = [A, B, C], read = testNode(live); let n = 0; return (url) => { const out = read(url); if (++n === 1) live.push(D); return out; }; };
+  ({ c } = await bothRead(landing, { office: O }, 10, 2));
+  assert.deepEqual(c.commits.map((r) => r.tx), ["A", "B", "C"]); // page 1 [C, B], page 2 [B, A]
+  assert.equal(c.more, false);
+
+  // Pruned history: the first page answers 500 "lowest height is 120", the read is redone from block 120 up.
+  ({ c, status } = await bothRead(() => testNode(chain, 120), { office: O }, 10, 2));
+  assert.deepEqual(status, [500, 200]);
+  assert.equal(c.prunedBelow, 120);
+  assert.deepEqual(c.commits.map((r) => r.tx), ["C", "F"]);
+  assert.equal(cli.pickCommit(c.commits, H).commit.tx, "F"); // eve's copy looks first: why a pruned read is never complete
+
+  // Any other error fails the read on both sides (the web tries its second node, which is this stub too).
+  await assert.rejects(cli.listCommitsWith(async () => ({ ok: false, body: { message: "boom" } }), { office: O }), /boom/);
+  const saved = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ message: "boom" }), { status: 500 });
+  try { await assert.rejects(listCommits({ office: O }), /boom/); } finally { globalThis.fetch = saved; }
 });

@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateSealKeys, seal, open } from "@qorechain/qoreseal";
-import { PURPOSE, sha256hex, memoFor, hashFromMemo, commitV2, frameLetter, parsePayload, commitmentFor, matchLetter, pickCommit, searchPath, listCommitsWith } from "./letter.mjs";
+import { PURPOSE, sha256hex, memoFor, hashFromMemo, commitV2, frameLetter, parsePayload, commitmentFor, matchLetter, pickCommit, searchPath, listCommitsWith, printable, printableLines, parsePrintable } from "./letter.mjs";
 
 const chainId = "qorechain-diana";
 const letter = new TextEncoder().encode("Dear admissions office, I recommend A. Student.");
@@ -149,10 +149,14 @@ test("listCommitsWith: pages, oldest first, same-block tie, total, more, filters
     code: 0, height, timestamp: "2026-12-03T17:38:05Z", txhash,
     tx: { body: { memo: `${PURPOSE}:${hash}`, extension_options: ext, messages: [{ "@type": "/cosmos.bank.v1beta1.MsgSend", from_address: from, to_address: to }] } },
   });
-  // Served newest first, like the node: block desc, then position in block desc.
+  // Served newest first, like the node: block desc, then position in block desc. A page past the end is an error.
   const serve = (pages, total) => {
     const asked = [];
-    const get = async (p) => { asked.push(p); const page = Number(new URL(p, "http://node").searchParams.get("page")); return pages[page - 1] ? { tx_responses: pages[page - 1], total: String(total) } : null; };
+    const get = async (p) => {
+      asked.push(p);
+      const page = pages[Number(new URL(p, "http://node").searchParams.get("page")) - 1];
+      return page ? { ok: true, body: { tx_responses: page, total: String(total) } } : { ok: false, body: { message: "page past the end" } };
+    };
     return { get, asked };
   };
   const F = tx("F", "500", { from: "qor1eve" }), E = tx("E", "400", { ext: [] }), D = tx("D", "300", { to: "qor1other" });
@@ -184,5 +188,18 @@ test("listCommitsWith: pages, oldest first, same-block tie, total, more, filters
   r = await listCommitsWith(s.get, { writer: W }, 10, 50);
   assert.deepEqual(s.asked, [searchPath(`message.sender='${W}'`, 1, 50)]);
   assert.deepEqual(r.commits.map((c) => c.tx), ["C", "D"]); // from the writer only (eve's F dropped), any office
-  await assert.rejects(listCommitsWith(async () => null, { office: O }), /tx search failed/);
+  await assert.rejects(listCommitsWith(async () => ({ ok: false, body: { message: "boom" } }), { office: O }), /tx search failed \(page 1\): boom/);
+});
+
+test("printable: control codes become visible \\xNN; a field stays on one line, a letter keeps \\n and \\t", () => {
+  assert.equal(printableLines("Dear office,\n\tA. Student — Grüße ✓"), "Dear office,\n\tA. Student — Grüße ✓");
+  assert.equal(printable("Dear office,\n\tA."), "Dear office,\\x0a\\x09A."); // a field cannot start a fake line
+  assert.equal(printableLines("one\r\ntwo\r\n"), "one\ntwo\n"); // CRLF letters print clean
+  for (const f of [printable, printableLines]) {
+    assert.equal(f("\x1b[32mMATCH\x1b[0m\r\x00\x07\x08\x0b\x0c\x7f"), "\\x1b[32mMATCH\\x1b[0m\\x0d\\x00\\x07\\x08\\x0b\\x0c\\x7f"); // a lone \r is escaped
+    assert.equal(f("\u009b2J\u0080\u009f\u00a0"), "\\x9b2J\\x80\\x9f\u00a0"); // C1 incl. CSI; U+00A0 is text
+    assert.equal(f(null), "null");
+  }
+  const rec = parsePrintable(JSON.stringify({ office: "qor1abc\x1b[2K", n: 5, list: [{ role: "reader\u009b\nMATCH" }], ok: true }));
+  assert.deepEqual(rec, { office: "qor1abc\\x1b[2K", n: 5, list: [{ role: "reader\\x9b\\x0aMATCH" }], ok: true });
 });

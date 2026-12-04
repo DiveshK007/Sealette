@@ -74,8 +74,9 @@
       <span class="tag local">Runs in your browser</span>
       <h2>Open with your key</h2>
       <p>Choose the envelope and your key file from <code>node recoseal.mjs export-key &lt;name&gt;</code>. That file holds QoreSeal seeds, not your mnemonic: it opens letters but can't sign or move funds. It is read here and never sent anywhere.</p>
-      <p>With the record, your browser reads the commit tx it names and checks that it went writer → office: <strong>MATCH</strong> or <strong>REFUSED</strong>. Without it, your browser searches the office's commits for this letter's hash: type the office's qor1 if you are a reader, or it searches your key's own address. If the same hash is in more than one tx, the earliest block is the commit and the rest are copies.</p>
-      <p>After a MATCH you can save a plain-text copy with the commit details. It leaves the salt out.</p>
+      <p>Your browser searches the office's newest 500 transfers for this letter's hash. Anyone can copy a hash, so the earliest commit counts and later ones are copies. With no record, or a record without a commit tx, that search finds the commit. If the record names a commit tx, your browser also reads it and checks that it went writer → office with this letter's hash. A record that names a later copy gets <strong>MATCH</strong> only if the earliest commit is from the same writer, otherwise <strong>REFUSED</strong>.</p>
+      <p>Office: the one you type, else the record's, else your key's own address. Type it if you are a reader. If you type one and the record names another, it is refused. If older history could not be read, the verdict says so.</p>
+      <p>After a MATCH from a full read you can save a plain-text copy with the commit details. It leaves the salt out.</p>
       <p>No key? Load the recorded testnet letter and open it as a stranger.</p>
     </div>
     <div class="card panel">
@@ -86,7 +87,7 @@
       <label for="oKey">Your open key <span class="muted">— from export-key, stays in this tab</span></label>
       <input id="oKey" type="file" accept=".json,application/json">
       <label for="oOffice">Office qor1 <span class="muted">(if you are a reader)</span></label>
-      <input id="oOffice" placeholder="qor1… (only needed without a record)" autocomplete="off" spellcheck="false">
+      <input id="oOffice" placeholder="qor1… (the office you expect)" autocomplete="off" spellcheck="false">
       <div class="row"><button id="oOpen" class="dark">Open and check the chain</button><button id="oLoad">Load the recorded letter</button><button id="oStranger">Open as a stranger</button></div>
       <ul class="log" id="olog" aria-live="polite"></ul>
       <p class="verdict" id="overdict" aria-live="polite"></p>

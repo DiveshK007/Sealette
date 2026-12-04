@@ -120,21 +120,44 @@
 
   <section id="match" class="sec" aria-labelledby="match-h">
     <h2 id="match-h">What MATCH checks</h2>
-    <p class="sec-lede">On Use it, MATCH appears only when every check below passes. Verify on the home page has no key, so it checks the commit and the hash and prints who committed to whom. Otherwise you get <span class="bad-word">REFUSED</span>, <span class="bad-word">CANNOT OPEN</span>, or NOT COMMITTED YET / NOT FOUND when no commit of the letter is on chain.</p>
+    <p class="sec-lede">MATCH means the letter you hold was committed on chain, and it names who sent that commit. Which commit counts depends on what you bring: a record, no record, or (on the home page) just a tx hash. Otherwise you get <span class="bad-word">REFUSED</span>, <span class="bad-word">CANNOT OPEN</span>, or NOT COMMITTED YET when a full read finds no commit of the letter (NOT FOUND when the read was partial).</p>
     <ol class="jsteps">
-      <li><div class="num" aria-hidden="true">01</div><div class="body"><h3>Your key opens it</h3><p>Someone the letter was not sealed to gets CANNOT OPEN.</p></div></li>
+      <li><div class="num" aria-hidden="true">01</div><div class="body"><h3>Your key opens it</h3><p>On <a href="/use">Use it</a> and in the CLI. Someone the letter was not sealed to gets CANNOT OPEN.</p></div></li>
       <li><div class="num" aria-hidden="true">02</div><div class="body"><h3>One plain transfer that succeeded</h3><p>The tx succeeded and holds exactly one <code>MsgSend</code>.</p></div></li>
       <li><div class="num" aria-hidden="true">03</div><div class="body"><h3>Signed with both keys</h3><p>The tx carries the ML-DSA-87 layer (<code>/qorechain.pqc.v1.PQCHybridSignature</code>) next to the classical signature. The network's live rules are on <a href="/proof#policy">Proof</a>.</p></div></li>
-      <li><div class="num" aria-hidden="true">04</div><div class="body"><h3>Writer to office</h3><p>On <a href="/use">Use it</a>, the tx must go from the writer named in the record to the office named in the record.</p></div></li>
-      <li><div class="num" aria-hidden="true">05</div><div class="body"><h3>Same hash</h3><p>The hash in the memo equals the hash of the letter you opened: <code>sha256(salt || letter)</code> for v2, <code>sha256(letter)</code> for v1.</p></div></li>
+      <li><div class="num" aria-hidden="true">04</div><div class="body"><h3>Same hash</h3><p>The memo is <code>recoseal-letter-v1:</code> and the hash of the letter you opened: <code>sha256(salt || letter)</code> for v2, <code>sha256(letter)</code> for v1.</p></div></li>
+      <li><div class="num" aria-hidden="true">05</div><div class="body"><h3>The earliest commit counts</h3><p>If the same hash was committed to an office more than once, the earliest block counts, then the earlier place in that block. Later ones are copies.</p></div></li>
     </ol>
+    <div class="sec-grid quad">
+      <div class="card pad">
+        <h3>With a record that names its commit</h3>
+        <p>The commit tx must go from the record's writer to the record's office. Then the office's inbox is searched for the same hash (the newest 500 transfers, like the CLI). If an earlier commit is in another tx, that one counts: MATCH cites it only if the record's writer sent it. Otherwise REFUSED: the earliest commit was sent by someone else.</p>
+        <p>If that search fails, the record's verdict stands and the page says the copy check could not run.</p>
+      </div>
+      <div class="card pad">
+        <h3>Without a record, or one with no commit</h3>
+        <p>The office's inbox is searched for the earliest commit of this hash. The office is the one you type (Office on Use it, <code>--office</code> in the CLI); else the record's office; else your key's own address. If you typed one and the record names another: REFUSED.</p>
+        <p>MATCH names whoever sent the earliest commit. Check that this is the writer you expect.</p>
+      </div>
+      <div class="card pad">
+        <h3>When the read is partial</h3>
+        <p>The inbox is read newest first, and the public nodes do not serve the oldest blocks. If the read stopped early, a found commit is the earliest among the transactions read: an earlier one could exist, so Use it hides Save verified copy.</p>
+        <p>If none is found, it says NOT FOUND among the newest N transfers, or in blocks from N up. Never "not committed".</p>
+      </div>
+      <div class="card pad">
+        <h3>Verify on the home page</h3>
+        <p>No key and no inbox search. It reads the one tx you paste, checks it is a hybrid-signed commit whose hash matches your letter, and prints who committed to whom.</p>
+        <p>It does not look for an earlier copy. The office's <a href="/ledger">Ledger</a> does.</p>
+      </div>
+    </div>
     <div class="card pad warn">
       <h3>What MATCH does not mean</h3>
       <ul>
         <li>Anyone can send a memo with our prefix. So MATCH says "committed by <span class="mono">qor1…</span>", never "verified writer". Check that address is the person you expect.</li>
-        <li>Anyone can copy a hash into a later tx. If the same hash shows up more than once, the earliest block is the commit and later ones are copies.</li>
+        <li>Anyone can copy a hash into another tx. The earliest commit to the office counts everywhere: the Ledger, Use it with or without a record, and the CLI's <code>inbox</code>, <code>history</code> and <code>open</code>. Later ones are copies.</li>
+        <li>A copy can only come first if someone saw the hash before its block and got theirs in ahead. Then a record's check says REFUSED, and without a record MATCH names the copier. That is why you check the address.</li>
       </ul>
-      <p class="src">Source: <a href="https://github.com/DiveshK007/Sealette/blob/main/apps/web/letter.js">apps/web/letter.js</a> (<code>commitFacts</code>), <a href="https://github.com/DiveshK007/Sealette/blob/main/apps/web/use.js">apps/web/use.js</a>, <a href="https://github.com/DiveshK007/Sealette/blob/main/apps/seal/verify-public.mjs">apps/seal/verify-public.mjs</a></p>
+      <p class="src">Source: <a href="https://github.com/DiveshK007/Sealette/blob/main/apps/web/letter.js">apps/web/letter.js</a> (<code>commitFacts</code>), <a href="https://github.com/DiveshK007/Sealette/blob/main/apps/web/rest.js">apps/web/rest.js</a> (<code>listCommits</code>), <a href="https://github.com/DiveshK007/Sealette/blob/main/apps/web/use.js">apps/web/use.js</a>, <a href="https://github.com/DiveshK007/Sealette/blob/main/apps/seal/recoseal.mjs">apps/seal/recoseal.mjs</a>, <a href="https://github.com/DiveshK007/Sealette/blob/main/apps/seal/verify-public.mjs">apps/seal/verify-public.mjs</a></p>
     </div>
   </section>
 
@@ -196,6 +219,7 @@ git diff --stat ../web/qoreseal.js   # no output: same bytes</pre>
     <div class="card pad">
       <ul>
         <li><strong>Metadata.</strong> Writer and office addresses, timing, envelope size and recipient count are visible. The memo shows that a commit happened.</li>
+        <li><strong>Who the readers are, to whoever has the envelope.</strong> Envelopes are not anonymous: each holds a short tag per reader, made from that reader's public key. Anyone with the envelope can check whether an address they already know, with a key on chain, is one of its readers.</li>
         <li><strong>Who committed to whom.</strong> Anyone can list the commits an office received, or a writer sent. That is public by design: it shows who and when, never what.</li>
         <li><strong>A writer who commits a letter and never sends it.</strong></li>
         <li><strong>A compromised writer computer.</strong> The letter and its salt exist there in plain form.</li>
