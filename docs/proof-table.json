@@ -1,0 +1,32 @@
+{
+  "about": "The juror proof table. scripts/build-proof-table.mjs writes it into JUDGE.md, apps/web/judges.html and apps/web/proof.html (between proof-table markers); CI runs it with --check so the three stay identical. Every tx here is re-read from testnet by scripts/verify-claims.mjs.",
+  "groups": [
+    {
+      "title": "Anyone, no keys, no faucet (fresh clone, Node.js 20.19+)",
+      "rows": [
+        { "check": "Install and run the tests", "command": "cd apps/seal && npm ci && npm test", "tx": null, "expected": "SUCCESS", "detail": "35 pass; one test reads the recorded commits from public testnet REST", "where": "your terminal / CI" },
+        { "check": "The recorded letter matches the judged commit", "command": "node verify-public.mjs samples/letter.txt", "tx": "0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0", "expected": "MATCH", "detail": "unsalted v1, exit 0", "where": "your terminal" },
+        { "check": "A swapped letter fails the same commit", "command": "node verify-public.mjs samples/swapped.txt", "tx": "0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0", "expected": "REFUSED", "detail": "exit 1", "where": "your terminal" },
+        { "check": "The salted v2 commit matches the sample letter", "command": "node verify-public.mjs --salt 4900b18800ba9dde1d89d949194ef1de6258499ad263f557a4b7284c8f083055 samples/letter.txt", "tx": "A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE", "expected": "MATCH", "detail": "salted v2, exit 0; the salt is public only because the sample letter is", "where": "your terminal" },
+        { "check": "Every on-chain claim in the repo, re-read", "command": "node scripts/verify-claims.mjs", "tx": null, "expected": "SUCCESS", "detail": "run from the repo root; every cited tx, both commits, key heights, network policy", "where": "your terminal / CI" }
+      ]
+    },
+    {
+      "title": "Recorded runs (needs the original testnet keys; read the raw log instead)",
+      "rows": [
+        { "check": "Writer commits the letter hash, unsalted v1", "command": "node recoseal.mjs seal alice bob samples/letter.txt", "tx": "0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0", "expected": "SUCCESS", "detail": "hybrid-signed 1 uqor writer → office, block 11155919", "where": "evidence/m2-recoseal/run.txt" },
+        { "check": "Office opens it", "command": "node recoseal.mjs open bob", "tx": null, "expected": "MATCH", "detail": "reads the commit above", "where": "evidence/m2-recoseal/run.txt" },
+        { "check": "Outsider (Eve) tries to open it", "command": "node recoseal.mjs open eve", "tx": null, "expected": "REFUSED", "detail": "CANNOT OPEN", "where": "evidence/m2-recoseal/run.txt" },
+        { "check": "One bit of an envelope flipped", "command": "node seal.mjs tamper alice", "tx": null, "expected": "REFUSED", "detail": "the envelope no longer opens", "where": "evidence/m1-workshop/run.txt" },
+        { "check": "Opened under the wrong purpose", "command": "node --test letter.test.mjs", "tx": null, "expected": "REFUSED", "detail": "test 'framed payload opens only for the office and only with the right purpose'", "where": "apps/seal/letter.test.mjs" },
+        { "check": "Different letter, same old commit", "command": "node recoseal.mjs swap alice bob samples/swapped.txt", "tx": "0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0", "expected": "REFUSED", "detail": "then open bob: the hash is not the memo", "where": "evidence/m2-recoseal/run.txt" },
+        { "check": "Salted v2 commit, sealed to three readers", "command": "node recoseal.mjs seal alice bob samples/letter.txt --also candidate --recovery recovery", "tx": "A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE", "expected": "SUCCESS", "detail": "block 11218377, 3 Dec 2026 (after the deadline)", "where": "evidence/m3-salted/run.txt" },
+        { "check": "Office opens the v2 letter", "command": "node recoseal.mjs open bob", "tx": null, "expected": "MATCH", "detail": "salted v2", "where": "evidence/m3-salted/run.txt" },
+        { "check": "Candidate opens it", "command": "node recoseal.mjs open candidate", "tx": null, "expected": "MATCH", "detail": "as a reader", "where": "evidence/m3-salted/run.txt" },
+        { "check": "Recovery key opens it", "command": "node recoseal.mjs open recovery", "tx": null, "expected": "MATCH", "detail": "as the recovery key", "where": "evidence/m3-salted/run.txt" },
+        { "check": "Outsider (Eve) tries the v2 letter", "command": "node recoseal.mjs open eve", "tx": null, "expected": "REFUSED", "detail": "CANNOT OPEN", "where": "evidence/m3-salted/run.txt" },
+        { "check": "Different letter, same v2 commit", "command": "node recoseal.mjs swap alice bob samples/swapped.txt --also candidate --recovery recovery", "tx": "A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE", "expected": "REFUSED", "detail": "then open bob", "where": "evidence/m3-salted/run.txt" }
+      ]
+    }
+  ]
+}
