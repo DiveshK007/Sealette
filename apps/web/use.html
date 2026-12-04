@@ -37,6 +37,17 @@
     <p class="lede">Seal a letter to an office's key on chain, then open it with your own key file. Both happen in this tab. The page can only talk to this site and the testnet API, and it never signs: the commit is signed by the CLI or, experimentally, by the QoreX wallet.</p>
   </section>
 
+  <section class="explain" aria-labelledby="explain-h">
+    <h2 id="explain-h" class="sr-only">How it works, in five steps</h2>
+    <ol>
+      <li><b>01</b><span><strong>The office's key is on chain.</strong> Its ML-KEM-1024 key is registered on QoreChain testnet and bound to a recipient card it signed.</span></li>
+      <li><b>02</b><span><strong>You seal on your machine.</strong> This tab reads the key, checks the card and encrypts. The letter never leaves the tab in the clear.</span></li>
+      <li><b>03</b><span><strong>A blinded hash goes on chain.</strong> <code>sha256(salt ‖ letter)</code> in a hybrid-signed 1 uqor transfer to the office. The salt stays in the envelope.</span></li>
+      <li><b>04</b><span><strong>Only the office opens it</strong>, plus any reader you add (the candidate, a recovery key). The office gets MATCH.</span></li>
+      <li><b>05</b><span><strong>A swapped letter is REFUSED.</strong> Its hash is not the one on chain, and an outsider can't open the envelope at all.</span></li>
+    </ol>
+  </section>
+
   <section id="seal-real" class="split">
     <div class="split-copy">
       <span class="tag live">Reads the chain</span>
@@ -95,7 +106,7 @@
     </div>
   </section>
 </main>
-<footer class="site-foot"><div class="wrap"><span>Testnet qorechain-diana only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo (Apache-2.0). Sealette code: MIT.</span><span>Sealette, formerly RecoSeal</span></div></footer>
+<footer class="site-foot"><div class="wrap"><span>Testnet qorechain-diana only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo (Apache-2.0). Sealette code: MIT.</span><span>Sealette, formerly RecoSeal · <a href="https://recoseal.vercel.app">recoseal.vercel.app</a> · <a href="https://build.qorechain.io/p/sealette">Fest entry</a> · <a href="https://github.com/DiveshK007/Sealette">GitHub</a></span></div></footer>
 <noscript><p class="wrap lede">This page needs JavaScript. The CLI does the same: see apps/seal in the GitHub repo.</p></noscript>
 <script type="module" src="/use.js"></script>
 </body>
