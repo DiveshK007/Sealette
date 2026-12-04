@@ -90,6 +90,9 @@ export default async (t) => {
   if (await t.until(`["commit", "commitV2"].every((id) => document.getElementById(id).textContent.includes("Could not read this tx from the testnet API just now"))`, "commit pending notes (API down)"))
     t.check(await t.js(`!document.querySelector(".commit-body .verdict.bad") && ![...document.querySelectorAll(".commit-body")].some((e) => e.textContent.includes("does not match"))`),
       "content /proof (API down): neither commit card turns red; each shows the could-not-read note");
+  if (await t.until(`![...document.querySelectorAll("#addrs td")].some((td) => td.textContent === "…")`, "address reads (API down)"))
+    t.check(await t.js(`[...document.querySelectorAll("#addrs tr")].every((r) => r.cells[2].textContent === "?" && r.cells[3].textContent === "?")`),
+      "content /proof (API down): unread key cells show ?, not none");
   t.setApiUp(true);
 
   // /judges: both commits, the ledger and the live policy, six steps at most.

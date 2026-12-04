@@ -2,7 +2,7 @@
 
 Submitted: https://build.qorechain.io/p/sealette (created 2 Dec 2026, 22:28 IST; kits and features Verified on Check again).
 
-Last **Check again** before the lock, read on the fest page on 2 Dec 2026 at 23:33:59 IST: 15 of 15 commits counted; kits QoreSeal and QoreSign Verified; features hybrid tx, PQC key registration, QoreSeal registry and test tokens Verified (4 of 4). The home page's "4 / 4 features Verified" refers to this.
+Last **Check again** before the lock, read on the fest page on 2 Dec 2026 at 23:33:59 IST: kits QoreSeal and QoreSign Verified; features hybrid tx, PQC key registration, QoreSeal registry and test tokens Verified (4 of 4). At the lock the home page said "4 / 4 features Verified" from this reading; since 4 Dec it lists the 3 network features Sealette uses, each Verified (the fourth, test tokens, is the faucet claim).
 
 ## Locked state (2 Dec 2026, ~23:00 IST)
 
@@ -11,7 +11,7 @@ Last **Check again** before the lock, read on the fest page on 2 Dec 2026 at 23:
 | Code submitted | the commit tagged `submission-2026-12-02-locked` on GitHub (earlier states: `submission-2026-12-02` before the redesign, `submission-2026-12-02-final` before the cover/video re-theme) |
 | Live site | https://recoseal.vercel.app = Vercel deployment `dpl_9xdP68DNRZvh94WkdVByN9KBRjvY` (CLI deploy from the repo root, 2 Dec ~23:35 IST: redesign + pill-colour fix + new cover) |
 | Git auto-deploys | **off** (`vercel.json` → `git.deploymentEnabled: false`) so later pushes can't change the judged site. To redeploy on purpose: `vercel deploy --prod` from the repo root (uses root `vercel.json` + `.vercelignore`), or set it back to true. |
-| Video | https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4, SHA-256 `608efc6696fa566bac4a8f804d95f36a408545c396ca0eb20863c6d11a05ddce` (light "Ledger & Seal" cut, 2 Dec ~23:45 IST) |
+| Video | https://github.com/DiveshK007/Sealette/releases/download/v1.0/recoseal-demo-1080p.mp4, SHA-256 `608efc6696fa566bac4a8f804d95f36a408545c396ca0eb20863c6d11a05ddce` (light "Ledger & Seal" cut, uploaded to release `v1.0` 2 Dec ~23:33 IST) |
 | Letter commit tx | `0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0` (block 11155919) |
 
 ## After the deadline (3 Dec 2026)
@@ -21,18 +21,18 @@ Divesh chose to ship the roadmap now and put it on the production URL.
 | What | Value |
 | --- | --- |
 | Code | `main` from commit `749d49a` (more readers, recovery key, `/use`, browser test in CI). The judged code is still the tag `submission-2026-12-02-locked`. |
-| Live site | https://recoseal.vercel.app = deployment `dpl_3hP1eBn7eU271jndgB8FaW51ttDo` (4 Dec ~06:15 IST: Sealette 2.0 — /ledger, /use 2.0, /guide, /security, Trusted Types; checked live against the chain with no CSP or Trusted Types violation on any page; Lighthouse 100 in every category on /, /use, /ledger, /guide, /proof, /security). Before it: `dpl_6TNAYi9zr5LuERjJFVDc4ADTWb7C` (3 Dec, with the salted v2 run on `/proof`; checked live against the chain: both commit cards green, `/use` hybrid seal to three real accounts). Before it: `dpl_7AoCmF1wM2G9TQJzea4mExrcmdhD` (review fixes, card files, experimental QoreX commit), and `dpl_4BeQng3wLyYiLJ8XFuqDf8eYqfWx` (3 Dec ~14:35 IST). Lighthouse on `/use`: 100 in every category, mobile and desktop. |
+| Live site | https://recoseal.vercel.app = deployment `dpl_3hP1eBn7eU271jndgB8FaW51ttDo` (4 Dec ~06:15 IST: Sealette 2.0 — /ledger, /use 2.0, /guide, /security, Trusted Types; no CSP or Trusted Types violation on any page in the browser suite (`apps/seal/e2e/40-security.mjs`, production CSP, stubbed chain), while the live check against the chain was done by hand and not logged (unverified); Lighthouse 100 in every category on /, /use, /ledger, /guide, /proof, /security, measured 4 Dec on a local build with the production headers). Before it: `dpl_6TNAYi9zr5LuERjJFVDc4ADTWb7C` (3 Dec, with the salted v2 run on `/proof`; checked live against the chain: both commit cards green, `/use` hybrid seal to three real accounts). Before it: `dpl_7AoCmF1wM2G9TQJzea4mExrcmdhD` (review fixes, card files, experimental QoreX commit), and `dpl_4BeQng3wLyYiLJ8XFuqDf8eYqfWx` (3 Dec ~14:35 IST). Lighthouse on `/use` (3 Dec): 100 in every category, mobile and desktop (no report saved in the repo: unverified). |
 | Judged site | deployment `dpl_9xdP68DNRZvh94WkdVByN9KBRjvY`. To put it back: `vercel rollback dpl_9xdP68DNRZvh94WkdVByN9KBRjvY` (or Promote it in the Vercel dashboard). |
 | Fest page | read-only since 3 Dec 05:29 IST; unchanged. |
 | Add-on video | release `v1.1-whatsnew`: 25 s "New since the fest", 1080p + vertical. The fest page still links the judged `v1.0` video. |
-| Salted v2 chain run | done 3 Dec 2026: commit `A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE` (block 11218377), three readers, all checks passed; `evidence/m3-salted/run.txt`, `PROOF.md` M3, `/proof`. New testnet accounts: candidate `qor13s3hhjkx2fklvzt8kmu98uqnnukzrmmt2lvjm5`, recovery `qor1vrzkvy7a2e07g3vh5t2xm35d93ddusmq8xkur3`. The fest page text above was written before this and still says v2 was not broadcast (the page is read-only). |
+| Salted v2 chain run | done 3 Dec 2026: commit `A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE` (block 11218377), three readers, all checks passed; `evidence/m3-salted/run.txt`, `PROOF.md` M3, `/proof`. New testnet accounts: candidate `qor13s3hhjkx2fklvzt8kmu98uqnnukzrmmt2lvjm5`, recovery `qor1vrzkvy7a2e07g3vh5t2xm35d93ddusmq8xkur3`. The fest page Description below was written before this and still says the salted form has not been broadcast (the page is read-only). |
 
 
 **Category:** Encrypted Apps · **Country:** India · **Network:** Testnet
 
 **Name:** Sealette
 
-Formerly RecoSeal. Do not rename the memo prefix `recoseal-letter-v1`. The cover in this tree says Sealette. The released 61s mp4 was re-rendered with the Sealette name (picture and voice) on 2 Dec 2026 ~23:03 IST.
+Formerly RecoSeal. Do not rename the memo prefix `recoseal-letter-v1`. The cover in this tree says Sealette. The released 61s mp4 was re-rendered with the Sealette name (picture and voice) on 2 Dec 2026 ~23:03 IST, then re-themed to the light "Ledger & Seal" look with the same voice; that cut, uploaded to `v1.0` at ~23:33 IST (SHA-256 `608efc…`), is the released file.
 
 **Tagline:** A recommendation letter only one office can open, and the writer can't swap later.
 

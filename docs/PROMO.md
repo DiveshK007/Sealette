@@ -1,12 +1,12 @@
 # X drafts (not posted: Divesh approves each one)
 
-Rules: real links only, testnet only, no profit or token-price claims, `#BuildBeforeQDay`. People's Choice voting is 6–15 Dec 2026 on QoreX mainnet; the team cannot vote for its own project, so never ask teammates to vote for RecoSeal.
+Rules: real links only, testnet only, no profit or token-price claims, `#BuildBeforeQDay`. People's Choice voting is 6–15 Dec 2026 on QoreX mainnet; the team cannot vote for its own project, so never ask teammates to vote for Sealette.
 
 ## 1. Launch (after the page locks, 3 Dec)
 
-> Built RecoSeal for @QoreChain's Build Before Q-Day 🔏
+> Built Sealette (formerly RecoSeal) for @QoreChain's Build Before Q-Day 🔏
 >
-> A recommendation letter sealed to one office's address with post-quantum ML-KEM-1024. Its SHA-256 goes on chain, so a swapped letter is refused.
+> A recommendation letter sealed to one office's address with post-quantum ML-KEM-1024. Its salted SHA-256 goes on chain, so a swapped letter is refused.
 >
 > Try it in your browser: https://recoseal.vercel.app
 > Proof: https://recoseal.vercel.app/proof
@@ -29,13 +29,13 @@ Attach: `docs/media/recoseal-demo-720p.mp4`.
 
 > People's Choice voting for Build Before Q-Day is open on QoreX until 15 Dec.
 >
-> If a letter only one office can open sounds useful, RecoSeal is here: https://build.qorechain.io/p/sealette
+> If a letter only one office can open sounds useful, Sealette (formerly RecoSeal) is here: https://build.qorechain.io/p/sealette
 >
 > #BuildBeforeQDay
 
 ## 4. Proof-first (any time)
 
-> Every claim in RecoSeal is checkable with no keys:
+> Sealette's on-chain record (office keys, letter commits) is checkable with no keys:
 > `node verify-public.mjs samples/letter.txt` → MATCH
 > `node verify-public.mjs samples/swapped.txt` → REFUSED
 >

@@ -1,21 +1,21 @@
 # Changelog
 
-Sealette, formerly RecoSeal. QoreChain testnet `qorechain-diana` only. The judged submission is the tag `submission-2026-12-02-locked`; everything below it was added after the fest deadline.
+Sealette, formerly RecoSeal. QoreChain testnet `qorechain-diana` only. The judged submission is the tag `submission-2026-12-02-locked` (section 1.0); sections 1.1 and 2.0 were added after the fest deadline.
 
 ## 2.0 — 4 Dec 2026
 
 From "seal one letter" to letters an office can track.
 
-- **Letter ledger** (`/ledger`): every Sealette commit an office has received, or a writer has sent, read live from QoreChain testnet. Numbered oldest first, with time, block, who committed, the commitment and a testnet explorer link. A hash that reappears in a later transaction is flagged as a copy; the earliest commit counts.
+- **Letter ledger** (`/ledger`): the Sealette commits an office has received, or a writer has sent, read live from QoreChain testnet (the newest transfers first; Load older reads further back). Numbered oldest first, with time, block, who committed, the commitment and a testnet explorer link. A hash that reappears in a later transaction is flagged as a copy; the earliest commit counts.
 - **Status links for candidates** (`/ledger?office=…&writer=…`): "Yes — this writer committed a letter to this office at …, block …". Shows the commit, never the letter.
 - **Letters owed**: an office pastes the writers it expects and sees who has committed and who has not. Stays in the browser.
 - **Open with just the envelope** (`/use`): the record file is optional. The page opens the letter with your key file, computes its commitment and finds the commit on chain.
-- **Readiness lines** on `/use`: before sealing, see whether each recipient has an ML-DSA-87 key, an ML-KEM-1024 key and a valid recipient card on chain.
+- **Readiness lines** on `/use`: before sealing, see whether each recipient has an ML-DSA-87 key and an ML-KEM-1024 key on chain, and whether its recipient card (from this site or your file) checks against them.
 - **Save verified copy**: after a MATCH, download the letter with a verification footer (tx, block, who committed, office, ledger link). The salt is left out.
-- **Commit with QoreX** (experimental) now appears only when the wallet is detected, and the page hands you a status link to send the candidate.
+- **Commit with QoreX** (experimental) is now enabled only when the wallet is detected (otherwise the button stays disabled and the page points to the CLI), and after a QoreX commit the page hands you a status link to send the candidate.
 - **Get started** (`/guide`, `docs/GUIDE.md`): step-by-step for offices, writers, candidates and verifiers, with exact commands and a short FAQ.
 - **Security page** (`/security`): what is encrypted and how, what goes on chain, what MATCH checks, key files, the browser trust model, and what is not covered.
-- **Live network policy** on `/proof`: the chain's own PQC parameters (`hybrid_signature_mode_name: required`, `allow_classical_fallback: false`, …) and the latest block, read when you open the page.
+- **Live network policy** on `/proof`: the chain's own PQC parameters (`hybrid_signature_mode_name`, `allow_classical_fallback`, …) and the latest block, read when you open the page.
 - **Home** shows the salted v2 commit with its three readers; the judged v1 run stays one click away.
 - **Trusted Types** in the CSP (`require-trusted-types-for 'script'; trusted-types 'none'`), plus `Cross-Origin-Resource-Policy`, `Origin-Agent-Cluster` and DNS-prefetch-off headers.
 - **CLI**: `recoseal.mjs inbox <office>`, `history <writer>`, and `open <name> <envelope.qoreseal>` (commit found by hash), with the same rules as the web.

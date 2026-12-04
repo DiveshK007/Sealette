@@ -1,6 +1,6 @@
 # AI usage
 
-Tool: **Claude Code** (Claude Opus 5.5), in the terminal, on 2 Dec 2026.
+Tools: **Claude Code** (Claude Opus 5.5), in the terminal, 2–4 Dec 2026; a Cursor cloud agent (Grok) on 2 Dec (see the log).
 
 | What | Who |
 | --- | --- |
@@ -9,17 +9,18 @@ Tool: **Claude Code** (Claude Opus 5.5), in the terminal, on 2 Dec 2026.
 | `recoseal.mjs`, `letter.mjs`, tests, CI, `scripts/demo.sh`, doc drafts | Claude Code, reviewed by Divesh |
 | On-chain commit design (memo instead of a contract) | Claude Code proposed; Divesh accepted (time) |
 | Site (`apps/web`), cover, video pipeline, submission text | Claude Code, reviewed by Divesh |
-| Running the testnet demo, faucet, project page, video upload | Divesh |
+| Running the testnet demo, faucet, video upload | Divesh |
+| Fest registration and project page (filled in Divesh's browser with his go-ahead; he did the X post, GitHub passkey, Terms/age confirmation and final review) | Claude Code, reviewed by Divesh |
 
 Log
 - 20:40 IST — repo empty, gate missed; agent copied workshop, wrote hook + offline tests (3 pass).
 - 20:45–21:15 IST — agent added verify-public script, proof builder (logs → PROOF.md + site data, with a parser test), static site (browser QoreSeal demo, live chain verify, /proof), cover render, vhs video pipeline, submission sheet. Divesh asked for maximum build-out; Divesh does faucet, page, upload.
 - 21:47–22:25 IST — live testnet run (all steps passed; commit tx 0BC22963… block 11155919); PROOF.md generated from logs; site deployed to Vercel; found that explorer links open Mainnet by default and fixed them with `?network=testnet`; 61 s demo video built with HyperFrames (Claude Code + hyperframes skills), voiceover ElevenLabs (Brooklyn Narrator, eleven_v3, each line checked with whisper), music and sfx from the /brag skill's bundled assets.
 - Every on-chain value in the video is copied from `evidence/`; terminal shots are labelled as replays of the recorded run.
-- 22:20–22:55 IST — agent drove the fest registration (details, QoreX proof from alice) and project page in the user's browser with the user's go-ahead (the user did the X post and GitHub passkey); hardened the site (CSP, REST fallback, 404, meta), fixed a Vercel root-directory 404, rebuilt the video as a motion-graphics cut (v2), Lighthouse: home 100/100/100/100.
+- 22:20–22:55 IST — agent drove the fest registration (details, QoreX proof from alice) and project page in the user's browser with the user's go-ahead (the user did the X post and GitHub passkey); hardened the site (CSP, REST fallback, 404, meta), fixed a Vercel root-directory 404, rebuilt the video as a motion-graphics cut (v2), Lighthouse: home 100/100/100/100 (unverified: the report was not saved).
 - Human-only steps kept with Divesh: faucet sign-in, X post, GitHub passkey, Terms/age confirmation, final review.
 
-Every on-chain claim in this repo is backed by a tx hash in `PROOF.md`, from a real run.
+Every tx hash in this repo is in `PROOF.md`; all but the fest registration tx `B767A7A1…` (made in the browser) come from the run logs in `evidence/`. On-chain facts that are not a tx (key heights, Eve having no key, the PQC policy) are listed in `docs/claims.json`, and CI re-reads them from public REST (`scripts/verify-claims.mjs`).
 
 - 2 Dec 2026, later pass — Cursor cloud agent (Grok) compared the tree with the Encrypted Apps brief. It re-read the commit tx and the three KEM records from `api-testnet.qore.host`, confirmed the letter file hash, and found `recoseal.vercel.app` returning HTTP 404 at that moment (a later check the same day returned HTTP 200 with the old page). It added `SPEC.md`, `/judges`, `.env.example`, and `DEPLOY_STEPS.md`, and stopped labelling the rotation tx as a failed step. It did not run a new faucet claim or a new deploy.
 - 2 Dec 2026, comparison pass — the same agent renamed public copy to Sealette (RecoSeal only as "formerly"), kept the memo prefix, and added a salted v2 commitment that still verifies the unsalted recording. It did not broadcast a salted tx. Repo description and topics were left as commands in `DEPLOY_STEPS.md`.

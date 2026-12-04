@@ -5,7 +5,7 @@ import { CHAIN, PURPOSE, $, enc, dec, hex, sha, concat, frameLetter, parsePayloa
 
 const OPEN_KEY_TYPE = "sealette-open-key-v1"; // same format as apps/seal/letter.mjs openKeyJson
 // Typed or read from a file: a typo fails the bech32 checksum, so it is never read as "not registered".
-const notQor1 = (a) => `"${String(a).slice(0, 64)}" is not a valid qor1 address (checksum fails — check for a typo)`;
+const notQor1 = (a) => `"${String(a).slice(0, 64)}" is not a valid qor1 address (${/^qor1[02-9ac-hj-np-z]{38,58}$/.test(String(a)) ? "checksum fails — " : ""}check for a typo)`;
 const short = (a) => `${a.slice(0, 10)}…${a.slice(-6)}`;
 const log = (list, cls, msg) => say(list, cls, msg, false);
 // Status page for a writer -> office pair: it lists commits, never letters.

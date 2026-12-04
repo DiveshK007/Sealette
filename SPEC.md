@@ -14,7 +14,7 @@ A recommendation or internship letter sealed to one office `qor1`. Only that off
 
 ## Track
 
-QoreChain Build Before Q-Day, Encrypted Apps. Testnet `qorechain-diana` only (EVM chain ID 9800). Test QOR has no value. No mainnet, profit, or token-price claims.
+QoreChain Build Before Q-Day, Encrypted Apps. Testnet `qorechain-diana` only (its EVM chain ID is 9800 per QoreChain's QoreX dApp guide, `qorechain/qorechain-docs` `docs/qorex/dapp-integration.md`; Sealette itself uses no EVM). Test QOR has no value. No mainnet, profit, or token-price claims.
 
 ## Users
 

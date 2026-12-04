@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sealette — proof on QoreChain testnet</title>
-<meta name="description" content="On-chain proof for Sealette (formerly RecoSeal) on QoreChain testnet: keys, letter commit and every recorded step, re-read live.">
+<meta name="description" content="On-chain proof for Sealette (formerly RecoSeal) on QoreChain testnet: keys, both letter commits and the network policy re-read live, plus every recorded step from the run logs.">
 <meta property="og:title" content="Sealette — proof on QoreChain testnet">
 <meta property="og:description" content="QoreSeal (ML-KEM-1024) + an on-chain hash commit. QoreChain testnet only.">
 <meta property="og:image" content="https://recoseal.vercel.app/cover.png">
@@ -36,7 +36,7 @@
     <p class="lede">Every row comes from a real CLI run (logs in <code>evidence/</code>). Key status, both commits and the network policy are re-read live from public REST each time this page opens.</p>
     <div class="row"><a class="btn" href="/ledger?office=qor1lcqje9dnsx3n8wpwf7qyq6jg7lzn3rhuxu393d">Letters received by the office</a><a class="btn" href="#policy">Network policy, read live</a></div>
     <p id="generated" class="mono muted hashline"></p>
-    <p id="apiwarn" class="tag pending" role="status" hidden>Testnet API unreachable right now: the recorded run below is still valid; live re-reads show “?”.</p>
+    <p id="apiwarn" class="tag pending" role="status" hidden>Testnet API unreachable right now: the recorded run below is still valid; live re-reads show “?” or “Not read”.</p>
     <noscript><p class="tag pending">This page needs JavaScript for the live testnet reads. The recorded proof is in PROOF.md in the repo.</p></noscript>
   </section>
 
@@ -107,7 +107,7 @@ node verify-public.mjs --salt 4900b18800ba9dde1d89d949194ef1de6258499ad263f557a4
     </div>
   </section>
 </main>
-<footer class="site-foot"><div class="wrap"><span>Testnet qorechain-diana only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo. MIT.</span><span>Sealette, formerly RecoSeal</span></div></footer>
+<footer class="site-foot"><div class="wrap"><span>Testnet qorechain-diana only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo (Apache-2.0). Sealette code: MIT.</span><span>Sealette, formerly RecoSeal</span></div></footer>
 <script type="module" src="/proof.js"></script>
 </body>
 </html>

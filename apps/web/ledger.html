@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sealette — letter ledger</title>
-<meta name="description" content="Every Sealette letter commit an office has received, or a writer has sent, read live from QoreChain testnet. Addresses and hashes only, never letters.">
+<meta name="description" content="Sealette letter commits an office has received, or a writer has sent, read live from QoreChain testnet; the page says when older history was not read. Addresses and hashes only, never letters.">
 <meta property="og:title" content="Sealette — letter ledger">
 <meta property="og:description" content="Office inbox, writer history and a status link for candidates, read live from QoreChain testnet.">
 <meta property="og:image" content="https://recoseal.vercel.app/cover.png">
@@ -34,7 +34,7 @@
   <section class="page-head">
     <p class="eyebrow">Letter ledger · QoreChain testnet</p>
     <h1>Letter ledger</h1>
-    <p class="lede">Every Sealette letter commit an office has received, or a writer has sent, read live from QoreChain testnet. This page sees addresses and hashes, never letters.</p>
+    <p class="lede">Sealette letter commits an office has received, or a writer has sent, read live from QoreChain testnet; the page says when older history was not read. This page sees addresses and hashes, never letters.</p>
   </section>
 
   <section class="split ledger-top" aria-label="Look up">
@@ -100,7 +100,7 @@
       <h2 class="h-card">What a commit proves</h2>
       <ul>
         <li>Who signed which hash, to whom, and when: a transfer (1 uqor from Sealette) from the writer to the office with the hash in its memo.</li>
-        <li>It is hybrid-signed, secp256k1 + ML-DSA-87. This testnet requires both.</li>
+        <li>It is hybrid-signed, secp256k1 + ML-DSA-87: the ledger lists only commits that carry both. The chain's own parameter says hybrid signing is required (<a href="/proof#policy">Proof</a>).</li>
         <li>The earliest transaction with a hash is the commit: the earliest block, then the earlier position in that block. Later transactions with the same hash are copies. Copies are found within an office's inbox, so a hash first sent to another office is not caught here.</li>
       </ul>
     </div>
@@ -114,7 +114,7 @@
     </div>
   </section>
 </main>
-<footer class="site-foot"><div class="wrap"><span>Testnet qorechain-diana only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo. MIT.</span><span>Sealette, formerly RecoSeal</span></div></footer>
+<footer class="site-foot"><div class="wrap"><span>Testnet qorechain-diana only. Test QOR has no value. Built on the official QoreChain Workshop 3 QoreSeal demo (Apache-2.0). Sealette code: MIT.</span><span>Sealette, formerly RecoSeal</span></div></footer>
 <noscript><p class="wrap lede">This page needs JavaScript to read the testnet. The same transactions are on the explorer.</p></noscript>
 <script type="module" src="/ledger.js"></script>
 </body>
