@@ -25,6 +25,13 @@ The public name of this project is Sealette. It was formerly called RecoSeal. Th
 | `apps/seal/verify-public.test.mjs` | The public REST path against the recorded unsalted commit, plus a swapped-letter refusal. |
 | `apps/seal/web-entry.mjs` | Browser bundle entry for the same QoreSeal package. |
 | `apps/web/` | `/`, `/use`, `/ledger`, `/guide`, `/proof`, `/security`, `/judges`. Local salted demo labelled not on chain. Live verify of the v1 tx, and of the salted v2 tx with its published salt. `/use` seals to on-chain keys and opens with a key file; `/ledger` lists commits read live from testnet. |
+| `apps/seal/contract.test.mjs` | The claimed crypto, pinned to the recorded values: v1/v2 commitments vs the real memos, the envelope frame, truncated and tampered envelopes, three readers, purpose and chain binding. |
+| `apps/seal/parity.test.mjs` | The browser (`apps/web/letter.js`, `rest.js`) and the CLI (`letter.mjs`) apply the same rules: framing, memos, commit facts, earliest commit, paging, wrong network. |
+| `apps/seal/cli.test.mjs` | Runs `recoseal.mjs inbox`, `history` and `open` against a local test node: copies, partial reads, office conflicts, escaped output, wrong network. |
+| `apps/seal/ledger.live.test.mjs` | On the real testnet: both recorded commits are found by office and by writer, in both readers; a plain transfer is not a letter. Skipped with the reason when the API is unreachable. |
+| `apps/seal/e2e/*.mjs` | One browser-test file per feature (content, identity, ledger, use, security, guide), run by `e2e-web.mjs`. |
+| `scripts/verify-claims.mjs`, `docs/claims.json` | Re-reads every cited tx and the stated on-chain facts from public REST (CI). |
+| `scripts/build-proof-table.mjs`, `docs/proof-table.json` | The one juror proof table, written into `JUDGE.md`, `/judges` and `/proof`; CI checks they match. |
 | `apps/seal/e2e-web.mjs` | Headless-Chrome test of the site under the production CSP, testnet API stubbed. Runs in CI. |
 | `scripts/build-proof.mjs` | Run logs → `PROOF.md` table and `apps/web/proof.json`. Hashes are taken from the logs. |
 | `scripts/check-kits.mjs` | CI stand-in that the two kit names are in `package.json`. Not the fest checker. |
@@ -40,5 +47,6 @@ The public name of this project is Sealette. It was formerly called RecoSeal. Th
 4. A salted commitment so the public hash is not the letter, with the salt only in the ciphertext. The judged chain tx (M2, 2 Dec) is unsalted v1. A salted v2 tx with three readers was sent on 3 Dec, after the deadline (M3, `A4F28EEA…`, `PROOF.md`).
 5. A verifier that still accepts the unsalted recording.
 6. (3 Dec) One letter to several readers with roles (office, candidate, recovery key), a `commit` step for letters sealed on the website, and a decrypt-only key export for opening in the browser.
+7. (4 Dec) Tracking: the Sealette commits to an office or from a writer, read from the chain newest first, saying when older history was not read (`/ledger`, `inbox`, `history`); open with only the envelope (the commit is found by hash, the earliest counts, copies are flagged); reads refuse a node for another chain.
 
 The workshop path (`node seal.mjs` register, send, open, Eve, tamper, rotate) is still the copied demo. Sealette does not replace it.

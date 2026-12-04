@@ -30,6 +30,15 @@ Sealette, formerly RecoSeal. Testnet `qorechain-diana` only.
 
 **What Sealette does not hide** (same as QoreSeal): the writer and office addresses, timing, envelope size, recipient count, and (to whoever holds the envelope) whether a known address is one of its readers. The commit memo reveals a hash. For v1 that hash is the letter. For v2 it is the blinded commitment, and it still reveals that a commit happened.
 
+## A lost office key: what is and is not recovered
+
+An office's keys come from its mnemonic (`seal.mjs` derives every ML-KEM / X25519 key index from it). So:
+
+- **Mnemonic kept, key rotated** (`seal.mjs rotate`): nothing is lost. Older letters still open with the older derived key; `export-key` writes every past index into the open-key file.
+- **Mnemonic lost, letter sealed with `--recovery`**: the institution's recovery key opens the same envelope and gets the same MATCH. Only for letters that were sealed with it: adding a recovery key later does not reach letters sealed before.
+- **Mnemonic lost, no recovery key**: the letter cannot be opened by anyone. QoreSeal has no back door, and Sealette has no server and no copy of any key. The writer still has their own text and can seal it again.
+- **In every case the commit survives**: the hybrid-signed tx (writer → office, the hash, the time) stays on chain and on `/ledger`. It still proves what was committed and when, even when the letter itself is gone; the writer can seal a fresh copy to the office's new key (a new commit).
+
 **Not covered:** a writer who commits a letter they never send; a compromised writer machine (plaintext and salt exist there); key loss without a recovery recipient; a letter whose bytes happen to start with the 6-byte frame magic (the parser would treat it as v2); a compromised deploy, which controls the headers as well as the page. QoreSeal 0.1.0's README says its construction is pending external review before 1.0. Readers added with `--also` all see the same letter, and the envelope shows how many recipients it has.
 
 Testnet only. Keys are throwaways in `~/.config/qday-w3/`. Nothing here claims mainnet confidentiality. The salted commit on testnet uses the public sample letter, so its salt is published in `evidence/m3-salted/run.txt` on purpose.
