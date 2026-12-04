@@ -3,6 +3,7 @@
 // A salted v2 commit matches only when --salt is the 32 bytes from the opened envelope; with --salt the letter
 // is checked against proof.json commitV2 when one is recorded.
 //   node verify-public.mjs [--salt <64 hex>] [path/to/letter.txt]
+// Exit 0 = MATCH (and every key/commit check passed), 1 = REFUSED or a failed check, 2 = the API could not be reached.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -75,6 +76,12 @@ if (isMain) {
     }
     process.exit(bad ? 1 : 0);
   } catch (e) {
+    // A network failure is not a REFUSED: say so, and use a different exit code (2) so scripts can tell them apart.
+    if (e.code === "NETWORK_UNAVAILABLE" || /fetch failed|request to .* failed/.test(e.message)) {
+      console.error(c.r(`cannot reach the public testnet API from this network (${e.cause?.code ?? e.message}): nothing was verified`));
+      console.error("Try another network, or see the CI run of this repo, which re-reads the same data.");
+      process.exit(2);
+    }
     console.error(c.r(`error: ${e.message}`));
     process.exit(1);
   }

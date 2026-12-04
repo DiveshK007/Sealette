@@ -43,7 +43,7 @@ node verify-public.mjs samples/swapped.txt     # REFUSED, exit 1
 node seal.mjs help && node recoseal.mjs help
 ```
 
-`npm test` includes that public REST check. Optional env names are in the repo-root `.env.example`. The CLI reads the process environment. It does not load a `.env` file.
+`npm test` includes that public REST check. If your network cannot reach the public testnet API, `verify-public.mjs` exits 2 ("nothing was verified", not REFUSED) and `npm test` skips that one check with the reason; CI re-reads the chain on every push and pull request. Optional env names are in the repo-root `.env.example`. The CLI reads the process environment. It does not load a `.env` file.
 
 To seal a **new** letter you need three throwaway accounts and test QOR on the writer. Keys stay in `~/.config/qday-w3/` (or `$QDAY_DIR`), mode 0600, never printed, never committed.
 

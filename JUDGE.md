@@ -15,6 +15,8 @@ node verify-public.mjs samples/letter.txt     # MATCH, exit 0
 node verify-public.mjs samples/swapped.txt    # REFUSED, exit 1
 ```
 
+Exit 2 means your network could not reach the public testnet API (nothing was verified); `npm test` then skips its one live check and says why. CI re-reads the chain on every push.
+
 ## The proof table
 
 The same table is on [/judges](https://recoseal.vercel.app/judges) and [/proof](https://recoseal.vercel.app/proof); all three are generated from [`docs/proof-table.json`](docs/proof-table.json). Every tx in it is re-read from public testnet REST in CI (`scripts/verify-claims.mjs`). Explorer links need `?network=testnet`; without it the explorer opens mainnet.

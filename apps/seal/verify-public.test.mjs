@@ -1,4 +1,4 @@
-// Public REST path for the recorded unsalted v1 commit. Needs network.
+// Public REST path for the recorded commits (needs network; skipped with a reason when the API is unreachable).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { verifyPublic, parseArgs } from "./verify-public.mjs";
@@ -31,7 +31,19 @@ test("parseArgs reads a 32-byte salt and leaves the letter path", () => {
   assert.throws(() => parseArgs(["--salt", "abcd"]));
 });
 
-test("recorded commit is unsalted v1 on public REST; a swapped letter is refused", async () => {
+// The live test needs the public testnet API. On a network that cannot reach it (offline, or a firewall that
+// intercepts TLS), it is skipped with the reason printed, not passed. CI must read the chain: its verify-claims step
+// exits 2 ("nothing verified") when the API is unreachable, so a skip here never hides a missing check there.
+async function apiReachable() {
+  try {
+    const r = await fetch("https://api-testnet.qore.host/cosmos/base/tendermint/v1beta1/node_info", { signal: AbortSignal.timeout(8000) });
+    return r.ok ? null : `HTTP ${r.status}`;
+  } catch (e) { return e.cause?.code ?? e.message; }
+}
+
+test("recorded commit is unsalted v1 on public REST; a swapped letter is refused", async (t) => {
+  const down = await apiReachable();
+  if (down) return t.skip(`public testnet API unreachable from this network (${down}); this check runs in CI`);
   const ok = await verifyPublic({ letterPath: letter, proof, fetchJson });
   assert.equal(ok.bad, 0, ok.lines.join("\n"));
   assert.ok(ok.lines.some((l) => l.startsWith("MATCH unsalted v1")));
