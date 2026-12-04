@@ -52,6 +52,7 @@ if (proof.commit) addTx(proof.commit.tx, proof.commit, "11155919", true, "2026-1
 if (proof.commitV2) addTx(proof.commitV2.tx, proof.commitV2, "11218377", true, "2026-12-03T17:38:05Z");
 // Copied from the live /qorechain/pqc/v1/params answer on 4 Dec 2026.
 const PQC_PARAMS = { params: { pqc_primary: true, allow_classical_fallback: false, min_security_level: 5, default_migration_blocks: "1000000", default_signature_algo: 1, default_signature_algo_name: "dilithium5", hybrid_signature_mode: 2, hybrid_signature_mode_name: "required" } };
+const network = { name: "qorechain-diana" }; // what node_info answers; a test may switch it to another chain
 const routes = []; // extra stub routes from e2e/*.mjs plugins: (url: URL) => [status, body] | null
 // GET /cosmos/tx/v1beta1/txs?query=transfer.recipient='…' | message.sender='…' [AND tx.height>=N] with page=, limit=,
 // shaped like the live node (checked 4 Dec 2026): pagination.* ignored; no order_by = oldest first; within a block,
@@ -84,6 +85,7 @@ function api(url) {
   for (const r of routes) { const hit = r(u); if (hit) return hit; }
   if (p === "/cosmos/tx/v1beta1/txs") return search(u);
   if (p === "/qorechain/pqc/v1/params") return [200, PQC_PARAMS];
+  if (p === "/cosmos/base/tendermint/v1beta1/node_info") return [200, { default_node_info: { network: network.name } }];
   if (p === "/cosmos/base/tendermint/v1beta1/blocks/latest") return [200, { block: { header: { height: "11218800", time: "2026-12-04T00:00:00Z" } } }];
   let m;
   let a;
@@ -309,7 +311,7 @@ try {
 
   // Feature tests in e2e/*.mjs: each default-exports async (t) => { ... } and uses the helpers below.
   const t = { BASE, CHAIN, PURPOSE, proof, tmp, office, acct, reader, accounts, account, keyFile, openKeyPath, readerKeyPath, readerCardPath,
-    txs, addTx, routes, extra, pruned, go, click, js, text, until, logHas, setFile, pageClean, check, sleep, cdp,
+    txs, addTx, routes, extra, pruned, network, go, click, js, text, until, logHas, setFile, pageClean, check, sleep, cdp,
     setApiUp: (v) => { apiUp = v; } };
   const dir = new URL("./e2e/", import.meta.url);
   // E2E_ONLY=20-ledger.mjs runs one feature file (the core flow above always runs).
@@ -317,7 +319,7 @@ try {
   if (process.env.E2E_ONLY && process.env.E2E_ONLY !== "none" && !features.length) check(false, `E2E_ONLY=${process.env.E2E_ONLY} matched no file in e2e/`);
   for (const f of features) {
     console.log(`---- e2e/${f}`);
-    pruned.below = null;
+    pruned.below = null; network.name = "qorechain-diana";
     try { await (await import(new URL(f, dir))).default(t); } catch (e) { check(false, `e2e/${f} crashed: ${e.stack}`); }
     apiUp = true;
   }

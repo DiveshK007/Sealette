@@ -1,4 +1,4 @@
-import { commitFromResponse, isCommit } from "./letter.js";
+import { CHAIN, commitFromResponse, isCommit } from "./letter.js";
 
 // Public testnet REST, with the official second node as fallback (build.qorechain.io/faq). 8 s timeout per node.
 const NODES = ["https://api-testnet.qore.host", "https://api-testnet-2.qore.host"];
@@ -50,6 +50,12 @@ export async function listCommits({ office, writer, maxPages = 4, limit = 50 } =
   let last;
   for (const node of NODES) {
     try {
+      // The node must serve qorechain-diana, or its search would list another network's txs (same check as the CLI).
+      const info = await fetch(`${node}/cosmos/base/tendermint/v1beta1/node_info`, { signal: AbortSignal.timeout(8000) });
+      const ib = await info.json().catch(() => ({}));
+      if (!info.ok) throw new Error(`could not confirm the node's network${ib?.message ? `: ${ib.message}` : ""}`);
+      const net = ib?.default_node_info?.network;
+      if (net !== CHAIN) throw new Error(`wrong network: the REST node answers for ${net ?? "an unknown network"}, not ${CHAIN}`);
       let query = base, prunedBelow = null;
       const rows = new Map();
       let more = false;

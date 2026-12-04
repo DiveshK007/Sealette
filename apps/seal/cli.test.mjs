@@ -19,6 +19,7 @@ const KEYS = path.join(tmp, "keys");
 
 // ---- test node: tx search shaped like the live one (as in parity.test.mjs and the e2e stub), plus tx by hash ----
 let chain = [], below = null, searchDown = false; // chain: oldest first; below: pruned history; searchDown: search fails
+let network = "qorechain-diana"; // what node_info answers
 function search(u) {
   if (searchDown) return [500, { code: 13, message: "search is down" }];
   const m = /^(transfer\.recipient|message\.sender)='([^']+)'(?: AND tx\.height>=(\d+))?$/.exec(u.searchParams.get("query"));
@@ -34,6 +35,7 @@ function search(u) {
 }
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, "http://node");
+  if (u.pathname === "/cosmos/base/tendermint/v1beta1/node_info") { res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify({ default_node_info: { network } })); }
   const m = /^\/cosmos\/tx\/v1beta1\/txs\/([0-9A-F]{64})$/.exec(u.pathname), r = m && chain.find((t) => t.txhash === m[1]);
   const [status, body] = u.pathname === "/cosmos/tx/v1beta1/txs" ? search(u) : r ? [200, { tx: r.tx, tx_response: r }] : [404, { code: 5, message: "tx not found" }];
   res.writeHead(status, { "content-type": "application/json" });
@@ -253,4 +255,17 @@ test("history judges copies against each office's inbox: a copier's row is marke
   assert.match(r.out, new RegExp(`#2 .* to office ${reader} .* tx ${id(2)}\n`));
   r = await recoseal("inbox", reader);
   assert.match(r.out, new RegExp(`#1 .* tx ${id(2)}\n`));
+});
+
+test("wrong network: inbox and history refuse a REST node that serves another chain", async () => {
+  reset([tx(1, 100)]);
+  network = "qorechain-vladi";
+  try {
+    for (const cmd of [["inbox", office], ["history", writer]]) {
+      const r = await recoseal(...cmd);
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.out, /wrong network: the REST node answers for qorechain-vladi, not qorechain-diana/);
+      assert.doesNotMatch(r.out, /#1 /, "no rows listed from the wrong chain");
+    }
+  } finally { network = "qorechain-diana"; }
 });

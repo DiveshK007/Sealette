@@ -162,8 +162,9 @@ test("earliest commit: pickCommit (CLI) picks what earliestFirst (browser) puts 
 // A test node shaped like the live one (and the e2e stub): query transfer.recipient|message.sender [AND tx.height>=N],
 // page= and limit=; ORDER_BY_DESC is newest first with the later txs of a block first; a page past the end answers 500;
 // pruned history (below) answers 500 "lowest height is N" until the query has tx.height>=N. chain: oldest first.
-const testNode = (chain, below = null) => (url) => {
+const testNode = (chain, below = null, network = "qorechain-diana") => (url) => {
   const u = new URL(url, "http://node");
+  if (u.pathname === "/cosmos/base/tendermint/v1beta1/node_info") return [200, { default_node_info: { network } }];
   const m = /^(transfer\.recipient|message\.sender)='([^']+)'(?: AND tx\.height>=(\d+))?$/.exec(u.searchParams.get("query"));
   const from = Number(m[3] ?? 0);
   const all = chain.filter((r) => r.tx.body.messages[0][m[1] === "message.sender" ? "from_address" : "to_address"] === m[2]);
@@ -177,9 +178,10 @@ const testNode = (chain, below = null) => (url) => {
 // Run one read through both implementations, each on a fresh node from make(); record every answer's status.
 async function bothRead(make, who, maxPages, limit) {
   const cliNode = make(), cliStatus = [];
-  const c = await cli.listCommitsWith(async (p) => { const [status, body] = cliNode(p); cliStatus.push(status); return { ok: status < 300, body }; }, who, maxPages, limit);
+  const searchOnly = (url) => !String(url).includes("/node_info"); // statuses of the tx searches; the network check is tested on its own
+  const c = await cli.listCommitsWith(async (p) => { const [status, body] = cliNode(p); if (searchOnly(p)) cliStatus.push(status); return { ok: status < 300, body }; }, who, maxPages, limit);
   const webNode = make(), webStatus = [], saved = globalThis.fetch;
-  globalThis.fetch = async (url) => { const [status, body] = webNode(url); webStatus.push(status); return new Response(JSON.stringify(body), { status }); };
+  globalThis.fetch = async (url) => { const [status, body] = webNode(url); if (searchOnly(url)) webStatus.push(status); return new Response(JSON.stringify(body), { status }); };
   let w;
   try { w = await listCommits({ ...who, maxPages, limit }); } finally { globalThis.fetch = saved; }
   assert.deepEqual(c.commits, [...w.commits].reverse(), "CLI oldest first = web newest first, reversed");
@@ -217,7 +219,7 @@ test("listCommits (web, fetch stubbed) and listCommitsWith (CLI) read the same c
 
   // A tx lands between page 1 and page 2, so B is served again on page 2: both list it once.
   const D = tx("D", "300");
-  const landing = () => { const live = [A, B, C], read = testNode(live); let n = 0; return (url) => { const out = read(url); if (++n === 1) live.push(D); return out; }; };
+  const landing = () => { const live = [A, B, C], read = testNode(live); let n = 0; return (url) => { const out = read(url); if (!String(url).includes("/node_info") && ++n === 1) live.push(D); return out; }; };
   ({ c } = await bothRead(landing, { office: O }, 10, 2));
   assert.deepEqual(c.commits.map((r) => r.tx), ["A", "B", "C"]); // page 1 [C, B], page 2 [B, A]
   assert.equal(c.more, false);
@@ -234,4 +236,14 @@ test("listCommits (web, fetch stubbed) and listCommitsWith (CLI) read the same c
   const saved = globalThis.fetch;
   globalThis.fetch = async () => new Response(JSON.stringify({ message: "boom" }), { status: 500 });
   try { await assert.rejects(listCommits({ office: O }), /boom/); } finally { globalThis.fetch = saved; }
+});
+
+test("wrong network: web listCommits and CLI listCommitsWith both refuse a node that serves another chain (test data)", async () => {
+  const node = testNode([], null, "qorechain-vladi");
+  await assert.rejects(cli.listCommitsWith(async (p) => { const [status, body] = node(p); return { ok: status < 300, body }; }, { office: "qor1office" }),
+    /^Error: wrong network: the REST node answers for qorechain-vladi, not qorechain-diana$/);
+  const saved = globalThis.fetch;
+  globalThis.fetch = async (url) => { const [status, body] = node(url); return new Response(JSON.stringify(body), { status }); };
+  try { await assert.rejects(listCommits({ office: "qor1office" }), /^Error: wrong network: the REST node answers for qorechain-vladi, not qorechain-diana$/); }
+  finally { globalThis.fetch = saved; }
 });

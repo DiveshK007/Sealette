@@ -124,6 +124,13 @@ export default async (t) => {
         t.check((await t.text("status")).startsWith("2 letter commits"), `ledger: both count as letter commits (${await t.text("status")})`);
       }
     }
+    // A REST node that serves another chain: nothing is listed, and the page says which chain answered.
+    t.network.name = "qorechain-vladi";
+    await lookUp(bob, "");
+    if (await t.until(`!document.getElementById("errRow").hidden`, "ledger: wrong network"))
+      t.check((await t.text("status")).startsWith("The API answered for the wrong chain (the REST node answers for qorechain-vladi, not qorechain-diana)")
+        && await t.js(`document.getElementById("tableWrap").hidden`), `ledger: a node for another chain is refused, nothing listed (${await t.text("status")})`);
+    t.network.name = "qorechain-diana";
     // Status link: yes, copy-only, no.
     await t.go(`/ledger?office=${bob}&writer=${alice}`);
     if (await t.until(`document.getElementById("verdict").textContent.length > 0`, "ledger: status yes")) {

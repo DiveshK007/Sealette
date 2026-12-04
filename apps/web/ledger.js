@@ -83,13 +83,15 @@ async function load(older = false) {
       read: pages * PAGE, asc, first, originals: asc.filter((c) => first.get(key(c)) === c), now: head?.time ? ms(head.time) : Date.now(), head };
     render();
     hide("errRow");
-  } catch {
+  } catch (e) {
     if (run !== S.run) return;
     S.data = null;
     hide("olderBtn");
     $("tableWrap").hidden = $("liveTag").hidden = true;
     $("verdict").textContent = "";
-    $("status").textContent = "Could not reach the QoreChain testnet API (both public nodes). Your search is kept: try again in a moment.";
+    $("status").textContent = /^wrong network/.test(e?.message ?? "")
+      ? `The API answered for the wrong chain (${e.message.replace(/^wrong network: /, "")}), so nothing is shown.`
+      : "Could not reach the QoreChain testnet API (both public nodes). Your search is kept: try again in a moment.";
     $("errRow").hidden = false;
   } finally {
     if (run === S.run) { $("results").setAttribute("aria-busy", "false"); owed(); }

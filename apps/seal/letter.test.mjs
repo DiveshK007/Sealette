@@ -153,6 +153,7 @@ test("listCommitsWith: pages, oldest first, same-block tie, total, more, filters
   const serve = (pages, total) => {
     const asked = [];
     const get = async (p) => {
+      if (p === "/cosmos/base/tendermint/v1beta1/node_info") return { ok: true, body: { default_node_info: { network: "qorechain-diana" } } };
       asked.push(p);
       const page = pages[Number(new URL(p, "http://node").searchParams.get("page")) - 1];
       return page ? { ok: true, body: { tx_responses: page, total: String(total) } } : { ok: false, body: { message: "page past the end" } };
@@ -188,7 +189,10 @@ test("listCommitsWith: pages, oldest first, same-block tie, total, more, filters
   r = await listCommitsWith(s.get, { writer: W }, 10, 50);
   assert.deepEqual(s.asked, [searchPath(`message.sender='${W}'`, 1, 50)]);
   assert.deepEqual(r.commits.map((c) => c.tx), ["C", "D"]); // from the writer only (eve's F dropped), any office
-  await assert.rejects(listCommitsWith(async () => ({ ok: false, body: { message: "boom" } }), { office: O }), /tx search failed \(page 1\): boom/);
+  await assert.rejects(listCommitsWith(async () => ({ ok: false, body: { message: "boom" } }), { office: O }), /could not confirm the node's network: boom/);
+  const net = (network) => async (p) => p.endsWith("/node_info") ? { ok: true, body: { default_node_info: { network } } } : { ok: false, body: { message: "boom" } };
+  await assert.rejects(listCommitsWith(net("qorechain-diana"), { office: O }), /tx search failed \(page 1\): boom/);
+  await assert.rejects(listCommitsWith(net("qorechain-vladi"), { office: O }), /wrong network: the REST node answers for qorechain-vladi, not qorechain-diana/);
 });
 
 test("printable: control codes become visible \\xNN; a field stays on one line, a letter keeps \\n and \\t", () => {
