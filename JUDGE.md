@@ -40,7 +40,7 @@ The same table is on [/judges](https://recoseal.vercel.app/judges) and [/proof](
 | Office opens it | `node recoseal.mjs open bob` | — | **MATCH** — reads the commit above | `evidence/m2-recoseal/run.txt` |
 | Outsider (Eve) tries to open it | `node recoseal.mjs open eve` | — | **REFUSED** — CANNOT OPEN | `evidence/m2-recoseal/run.txt` |
 | One bit of an envelope flipped | `node seal.mjs tamper alice` | — | **REFUSED** — the envelope no longer opens | `evidence/m1-workshop/run.txt` |
-| Opened under the wrong purpose | `node --test letter.test.mjs` | — | **REFUSED** — test 'framed payload opens only for the office and only with the right purpose' | `apps/seal/letter.test.mjs` |
+| Opened under the wrong purpose or chain id | `node --test contract.test.mjs` | — | **REFUSED** — test 'purpose and chain are bound in'; the file also pins v1/v2 commitments, the envelope frame, truncated and tampered envelopes, and three readers | `apps/seal/contract.test.mjs` |
 | Different letter, same old commit | `node recoseal.mjs swap alice bob samples/swapped.txt` | [`0BC229633F…`](https://explore.qore.network/tx/0BC229633F85AD5432386D6BEE9DC2DB612D49E5FD1422DF7068900DCFA328E0?network=testnet) | **REFUSED** — then open bob: the hash is not the memo | `evidence/m2-recoseal/run.txt` |
 | Salted v2 commit, sealed to three readers | `node recoseal.mjs seal alice bob samples/letter.txt --also candidate --recovery recovery` | [`A4F28EEAF8…`](https://explore.qore.network/tx/A4F28EEAF8378381657FC92EC6EC494260EE58AED58696F5122E226E7A0EBBDE?network=testnet) | **SUCCESS** — block 11218377, 3 Dec 2026 (after the deadline) | `evidence/m3-salted/run.txt` |
 | Office opens the v2 letter | `node recoseal.mjs open bob` | — | **MATCH** — salted v2 | `evidence/m3-salted/run.txt` |
