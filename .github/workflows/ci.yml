@@ -1,5 +1,5 @@
 name: ci
-on: { push: { branches: [main] }, pull_request: {}, workflow_dispatch: {} }
+on: { push: { branches: [main] }, pull_request: {}, workflow_dispatch: {}, schedule: [{ cron: "17 6 * * *" }] } # daily 06:17 UTC
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -15,3 +15,14 @@ jobs:
       # Site under the production CSP in headless Chrome (preinstalled on ubuntu-latest); testnet API stubbed.
       - run: node e2e-web.mjs
         working-directory: apps/seal
+  # Daily and on manual runs, not on push (main can be ahead of a deploy): production serves main with its headers,
+  # and in a real browser against the real testnet API /proof and /ledger re-read the recorded commits.
+  live-site:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: node scripts/check-live-site.mjs
